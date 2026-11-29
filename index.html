@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>泉と吉〇家に行こうじゃないか</title>
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: #f5f1eb;
+    color: #333;
+    font-family: sans-serif;
+    text-align: center;
+  }
+
+  header {
+    background: #394650;
+    color: white;
+    padding: 18px 10px;
+  }
+
+  h1 {
+    font-size: 20px;
+    margin: 0;
+  }
+
+  main {
+    max-width: 480px;
+    margin: auto;
+    padding: 16px;
+  }
+
+  .character {
+    height: 320px;
+    background: #e5e0d9;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .character img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: bottom;
+  }
+
+  #placeholder {
+    color: #888;
+    line-height: 2;
+  }
+
+  .dialogue {
+    background: white;
+    border-radius: 12px;
+    padding: 16px;
+    margin: 12px 0;
+    min-height: 110px;
+    text-align: left;
+  }
+
+  .name {
+    color: #647986;
+    font-weight: bold;
+  }
+
+  button {
+    width: 100%;
+    padding: 16px;
+    margin: 6px 0;
+    border: none;
+    border-radius: 10px;
+    background: #394650;
+    color: white;
+    font-size: 17px;
+    cursor: pointer;
+  }
+
+  #result {
+    font-size: 24px;
+    font-weight: bold;
+    color: #b86832;
+    min-height: 36px;
+  }
+
+  footer {
+    padding: 20px;
+    font-size: 11px;
+    color: #888;
+  }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>泉と吉〇家に行こうじゃないか</h1>
+</header>
+
+<main>
+
+  <div class="character">
+    <div id="placeholder">
+      桂城 泉<br>
+      立ち絵制作中
+    </div>
+    <img id="izumi" alt="桂城泉" hidden>
+  </div>
+
+  <div class="dialogue">
+    <div class="name">桂城 泉</div>
+    <p id="dialogue">やぁ。今日は何を食べようか？</p>
+  </div>
+
+  <p id="result"></p>
+
+  <button onclick="recommend()">
+    泉に選んでもらう
+  </button>
+
+</main>
+
+<footer>
+  非公式ファン制作ゲーム<br>
+  Development Version 0.0.1
+</footer>
+
+<script>
+
+  // 立ち絵の読み込み
+  const image = document.getElementById("izumi");
+
+  image.addEventListener("load", () => {
+    image.hidden = false;
+    document.getElementById("placeholder").hidden = true;
+  });
+
+  image.src = "assets/characters/izumi.png";
+
+  // 仮の挨拶データ
+  const greetings = [
+    "やぁ。今日は何を食べようか？",
+    "お腹は空いているかい？",
+    "ふふっ、今日も一緒に食べようじゃないか。"
+  ];
+
+  // 仮のメニューデータ
+  const menus = [
+    "牛丼",
+    "牛鮭定食",
+    "牛皿定食",
+    "豚丼",
+    "から揚げ定食"
+  ];
+
+  function randomPick(array) {
+    return array[Math.floor(Math.random() * array.length)];
+  }
+
+  document.getElementById("dialogue").textContent =
+    randomPick(greetings);
+
+  // メニューをランダムに提案する
+  function recommend() {
+    const menu = randomPick(menus);
+
+    document.getElementById("result").textContent = menu;
+
+    document.getElementById("dialogue").textContent =
+      "今日は「" + menu + "」なんてどうだい？";
+  }
+
+</script>
+
+</body>
+</html>
