@@ -1,0 +1,35 @@
+{
+  "groups": [
+    {
+      "id": "izumi_01",
+      "portrait": "assets/characters/izumi_01.png",
+      "minLevel": 1,
+      "lines": [
+        { "id": "g001", "trigger": "greeting", "text": "やぁ。今日は何を食べようか？" },
+        { "id": "t001", "trigger": "talk", "text": "お腹は空いているかい？" },
+        { "id": "p001", "trigger": "proposal", "text": "今日は「{menu}」なんてどうだい？" },
+        { "id": "r001", "trigger": "record", "text": "ふふっ、食事の記録が増えたね。" }
+      ]
+    },
+    {
+      "id": "izumi_02",
+      "portrait": "assets/characters/izumi_02.png",
+      "minLevel": 1,
+      "lines": [
+        { "id": "g002", "trigger": "greeting", "text": "ふふっ、今日も一緒に食べようじゃないか。" },
+        { "id": "t002", "trigger": "talk", "text": "何を頼むか迷うのも楽しいものだね。" },
+        { "id": "p002", "trigger": "proposal", "text": "私のおすすめは「{menu}」だよ。" },
+        { "id": "t003", "trigger": "talk", "minLevel": 2, "text": "君と食事を選ぶのも、すっかり日課になったね。" }
+      ]
+    },
+    {
+      "id": "izumi_03",
+      "portrait": "assets/characters/izumi_03.png",
+      "minLevel": 3,
+      "lines": [
+        { "id": "g003", "trigger": "greeting", "text": "やぁ、待っていたよ。今日も楽しもうじゃないか。" },
+        { "id": "t004", "trigger": "talk", "text": "こうして一緒に過ごす時間も、悪くないね。" }
+      ]
+    }
+  ]
+}
