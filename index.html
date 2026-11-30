@@ -1,184 +1,33 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#394650">
 <title>泉と吉〇家に行こうじゃないか</title>
-
-<style>
-  * {
-    box-sizing: border-box;
-  }
-
-  body {
-    margin: 0;
-    background: #f5f1eb;
-    color: #333;
-    font-family: sans-serif;
-    text-align: center;
-  }
-
-  header {
-    background: #394650;
-    color: white;
-    padding: 18px 10px;
-  }
-
-  h1 {
-    font-size: 20px;
-    margin: 0;
-  }
-
-  main {
-    max-width: 480px;
-    margin: auto;
-    padding: 16px;
-  }
-
-  .character {
-    height: 320px;
-    background: #e5e0d9;
-    border-radius: 16px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-
-  .character img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    object-position: bottom;
-  }
-
-  #placeholder {
-    color: #888;
-    line-height: 2;
-  }
-
-  .dialogue {
-    background: white;
-    border-radius: 12px;
-    padding: 16px;
-    margin: 12px 0;
-    min-height: 110px;
-    text-align: left;
-  }
-
-  .name {
-    color: #647986;
-    font-weight: bold;
-  }
-
-  button {
-    width: 100%;
-    padding: 16px;
-    margin: 6px 0;
-    border: none;
-    border-radius: 10px;
-    background: #394650;
-    color: white;
-    font-size: 17px;
-    cursor: pointer;
-  }
-
-  #result {
-    font-size: 24px;
-    font-weight: bold;
-    color: #b86832;
-    min-height: 36px;
-  }
-
-  footer {
-    padding: 20px;
-    font-size: 11px;
-    color: #888;
-  }
-</style>
+<link rel="stylesheet" href="./style.css">
+<script defer src="./main.js"></script>
 </head>
-
 <body>
-
-<header>
-  <h1>泉と吉〇家に行こうじゃないか</h1>
-</header>
-
+<header class="top"><h1>泉と吉〇家に行こうじゃないか</h1><span>開発版 0.0.2</span></header>
 <main>
-
-  <div class="character">
-    <div id="placeholder">
-      桂城 泉<br>
-      立ち絵制作中
-    </div>
-    <img id="izumi" alt="桂城泉" hidden>
-  </div>
-
-  <div class="dialogue">
-    <div class="name">桂城 泉</div>
-    <p id="dialogue">やぁ。今日は何を食べようか？</p>
-  </div>
-
-  <p id="result"></p>
-
-  <button onclick="recommend()">
-    泉に選んでもらう
-  </button>
-
+  <p id="status" role="status">ゲームを読み込んでいます…</p>
+  <section id="home" class="page">
+    <div class="panel friendship"><div class="between"><strong id="level">友好度 Lv.1</strong><span id="points">0 / 100</span></div><progress id="friend-progress" max="100" value="0"></progress></div>
+    <div class="stage"><div id="portrait-placeholder">桂城 泉<br><small>立ち絵制作中</small></div><img id="portrait" alt="桂城泉" hidden></div>
+    <div class="panel dialogue"><strong>桂城 泉</strong><p id="line" aria-live="polite">…</p><button id="talk" class="quiet" type="button" disabled>話しかける</button></div>
+    <div class="panel"><label for="category">今日は何を食べよう？</label><select id="category"></select><button id="draw" class="primary" disabled>泉に選んでもらう</button><div id="proposal" hidden><h2 id="proposal-name"></h2><button id="accept" class="primary">この提案を注文記録へ</button><small>実際に注文してから記録を保存しよう。</small></div></div>
+    <div class="stats"><div class="panel"><small>来店回数</small><b id="visit-count">0 回</b></div><div class="panel"><small>実食メニュー</small><b id="menu-count">0 種類</b></div></div>
+  </section>
+  <section id="dictionary" class="page" hidden><h2>メニュー図鑑</h2><p class="muted">開発用の仮メニューです。</p><div id="menu-list"></div></section>
+  <section id="records" class="page" hidden><h2>来店・注文記録</h2>
+    <form id="visit-form" class="panel"><label for="visit-date">来店日</label><input id="visit-date" type="date" required><label for="store">店舗名（任意）</label><input id="store" maxlength="100" placeholder="店舗名"><div id="adopted-info" hidden></div><label>注文した商品</label><div id="order-items"></div><button type="button" id="add-item" class="quiet">＋ 商品を追加</button><label for="review">今回の感想（任意）</label><textarea id="review" maxlength="1000" rows="3"></textarea><button id="save-visit" type="submit" class="primary" disabled>来店を保存</button><button type="button" class="quiet" id="cancel-edit" hidden>編集を取り消す</button></form>
+    <h2>来店履歴</h2><div id="history"></div>
+  </section>
+  <section id="mochi" class="page" hidden><h2>もち</h2><div class="panel">もち図鑑・フォトスタジオは今後実装予定。</div></section>
+  <section id="other" class="page" hidden><h2>その他</h2><div class="panel"><h3>保存について</h3><p>記録はこのブラウザ内に保存されます。端末の変更やブラウザデータの削除で失われる場合があります。</p><button class="quiet" id="export">記録をJSONで書き出す</button><p class="muted">書き出しのみ対応。復元・同期は未実装です。</p></div><div class="panel"><p>非公式ファン制作ゲーム。注文・決済機能はありません。</p></div></section>
+  <footer>非公式ファン制作ゲーム / Development 0.0.2</footer>
 </main>
-
-<footer>
-  非公式ファン制作ゲーム<br>
-  Development Version 0.0.1
-</footer>
-
-<script>
-
-  // 立ち絵の読み込み
-  const image = document.getElementById("izumi");
-
-  image.addEventListener("load", () => {
-    image.hidden = false;
-    document.getElementById("placeholder").hidden = true;
-  });
-
-  image.src = "assets/characters/izumi.png";
-
-  // 仮の挨拶データ
-  const greetings = [
-    "やぁ。今日は何を食べようか？",
-    "お腹は空いているかい？",
-    "ふふっ、今日も一緒に食べようじゃないか。"
-  ];
-
-  // 仮のメニューデータ
-  const menus = [
-    "牛丼",
-    "牛鮭定食",
-    "牛皿定食",
-    "豚丼",
-    "から揚げ定食"
-  ];
-
-  function randomPick(array) {
-    return array[Math.floor(Math.random() * array.length)];
-  }
-
-  document.getElementById("dialogue").textContent =
-    randomPick(greetings);
-
-  // メニューをランダムに提案する
-  function recommend() {
-    const menu = randomPick(menus);
-
-    document.getElementById("result").textContent = menu;
-
-    document.getElementById("dialogue").textContent =
-      "今日は「" + menu + "」なんてどうだい？";
-  }
-
-</script>
-
+<nav aria-label="メインメニュー"><button type="button" data-page="home" aria-current="page">ホーム</button><button type="button" data-page="dictionary">図鑑</button><button type="button" data-page="records">記録</button><button type="button" data-page="mochi">もち</button><button type="button" data-page="other">その他</button></nav>
 </body>
 </html>
