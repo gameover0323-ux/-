@@ -1,0 +1,15 @@
+{
+  "categories": [
+    { "id": "bowl", "name": "丼" },
+    { "id": "set", "name": "定食" },
+    { "id": "side", "name": "サイド" }
+  ],
+  "menus": [
+    { "id": "gyudon", "name": "牛丼", "category": "bowl", "active": true, "description": "" },
+    { "id": "gyusake", "name": "牛鮭定食", "category": "set", "active": true, "description": "" },
+    { "id": "gyusara", "name": "牛皿定食", "category": "set", "active": true, "description": "" },
+    { "id": "butadon", "name": "豚丼", "category": "bowl", "active": true, "description": "" },
+    { "id": "karaage", "name": "から揚げ定食", "category": "set", "active": true, "description": "" },
+    { "id": "miso", "name": "みそ汁", "category": "side", "active": true, "description": "" }
+  ]
+}
