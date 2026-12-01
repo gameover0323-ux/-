@@ -218,11 +218,21 @@ function createMochiInstance(cfg,doc,win,id,state,offset,onSave,onError){
   const cancelTimeout=id=>{if(id!==null)win.clearTimeout(id);};
   const cancelInterval=id=>{if(id!==null)win.clearInterval(id);};
   function persist(){onSave();}
-  function bounds(){
-    const nav=doc.querySelector('nav');
-    const top=nav?.getBoundingClientRect().top;
+  // Mascots live in document coordinates, not viewport coordinates.
+  const scrollX=()=>win.scrollX||0;
+  const scrollY=()=>win.scrollY||0;
+  function viewportBounds(){
+    const top=doc.querySelector('nav')?.getBoundingClientRect().top;
     const bottom=Number.isFinite(top)&&top>0?Math.min(win.innerHeight,top):win.innerHeight;
     const maxX=Math.max(0,win.innerWidth-size-4),maxY=Math.max(0,bottom-size-4);
+    return {minX:scrollX()+Math.min(4,maxX),maxX:scrollX()+maxX,minY:scrollY()+Math.min(24,maxY),maxY:scrollY()+maxY};
+  }
+  function bounds(){
+    // Use normal-flow content, so an off-screen mascot cannot extend the page.
+    const mainBottom=doc.querySelector('main')?.getBoundingClientRect().bottom;
+    const height=Math.max(win.innerHeight,Number.isFinite(mainBottom)?mainBottom+scrollY():win.innerHeight);
+    const width=doc.documentElement?.clientWidth||win.innerWidth;
+    const maxX=Math.max(0,width-size-4),maxY=Math.max(0,height-size-4);
     return {minX:Math.min(4,maxX),maxX,minY:Math.min(24,maxY),maxY};
   }
   function clamp(v,min,max){return Math.max(min,Math.min(max,v));}
@@ -240,12 +250,12 @@ function createMochiInstance(cfg,doc,win,id,state,offset,onSave,onError){
     bubble.style.marginLeft=shift+'px';
   }
   function centerPosition(){
-    const b=bounds();position((b.minX+b.maxX)/2+offset,(b.minY+b.maxY)/2);
+    const b=viewportBounds();position(clamp((b.minX+b.maxX)/2+offset,b.minX,b.maxX),(b.minY+b.maxY)/2);
   }
   function center(){return {x:state.x+size/2,y:state.y+size/2};}
   function targetAt(x,y){
-    const b=bounds();
-    return {x:clamp(x-size/2+offset,b.minX,b.maxX)+size/2,y:clamp(y-size/2,b.minY,b.maxY)+size/2};
+    const b=viewportBounds();
+    return {x:clamp(scrollX()+x-size/2+offset,b.minX,b.maxX)+size/2,y:clamp(scrollY()+y-size/2,b.minY,b.maxY)+size/2};
   }
   function setFrame(file){
     if(img)img.src=frameUrl(file);
@@ -439,7 +449,8 @@ function createMochiInstance(cfg,doc,win,id,state,offset,onSave,onError){
     root.addEventListener('pointermove',e=>{
       if(!press||press.id!==e.pointerId||mode!=='drag')return;
       e.preventDefault();e.stopPropagation();
-      position(e.clientX-press.dx,e.clientY-press.dy);
+      const b=viewportBounds();
+      position(clamp(scrollX()+e.clientX-press.dx,b.minX,b.maxX),clamp(scrollY()+e.clientY-press.dy,b.minY,b.maxY));
     });
     root.addEventListener('pointerup',e=>{
       if(!press||press.id!==e.pointerId)return;
@@ -499,6 +510,20 @@ function createMochiInstance(cfg,doc,win,id,state,offset,onSave,onError){
   return {setEnabled,worldStart,worldMove,worldEnd,
     context(e){if(root&&(root.contains(e.target)||world))e.preventDefault();},
     resize(){if(root)position(state.x,state.y);},
+    scroll(){
+      if(!root)return;
+      if(world){
+        if(mode!=='follow'){endWorld();}
+        else{
+          target=targetAt(world.latestX,world.latestY);
+          if(arrived&&distance()>cfg.arriveDistance){
+            arrived=false;walking=false;cancelInterval(arriveJump);arriveJump=null;
+            stopAnimation();walk();
+          }
+        }
+      }
+      alignBubble();
+    },
     blur(){if(world)endWorld();if(press){press=null;cancelTimeout(holdTimer);holdTimer=null;startIdle();}},
     recall(){if(!root)return;endWorld();cancelTimeout(holdTimer);holdTimer=null;press=null;centerPosition();startIdle();},
     visible(){return !!root;}
@@ -580,7 +605,14 @@ function runMochiGroup(cfg,doc,win){
   doc.addEventListener('touchmove',e=>{for(const t of Array.from(e.changedTouches))each(m=>m.worldMove('touch',t.identifier,t.clientX,t.clientY,e));},{capture:true,passive:false});
   for(const type of ['touchend','touchcancel'])doc.addEventListener(type,e=>{for(const t of Array.from(e.changedTouches)){each(m=>m.worldEnd('touch',t.identifier,e));if(t.identifier===touchId)touchId=null;}},{capture:true,passive:false});
   doc.addEventListener('contextmenu',e=>each(m=>m.context(e)),true);
-  win.addEventListener('resize',()=>each(m=>m.resize()));win.addEventListener('blur',()=>each(m=>m.blur()));
+  win.addEventListener('resize',()=>each(m=>m.resize()));
+  win.addEventListener('scroll',()=>each(m=>m.scroll()),{passive:true});
+  // Navigation may shorten the page; keep mascots on reachable document space.
+  if(typeof win.ResizeObserver==='function'){
+    const main=doc.querySelector('main');
+    if(main){const observer=new win.ResizeObserver(()=>each(m=>m.resize()));observer.observe(main);}
+  }
+  win.addEventListener('blur',()=>each(m=>m.blur()));
   render();
 }
 runMochiGroup({

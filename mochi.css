@@ -1,5 +1,5 @@
 .mochi-root {
-  position: fixed;
+  position: absolute;
   width: 72px;
   height: 72px;
   z-index: 4;
