@@ -694,6 +694,22 @@ async function init() {
 
     canSave = loadVisits();
 
+window.menuPreferences.init(data, () => {
+
+  if (
+    currentProposal &&
+    !window.menuPreferences.allows(currentProposal.id)
+  ) {
+
+    currentProposal = null;
+
+    $('proposal').hidden = true;
+
+    speak('greeting');
+  }
+
+});
+
     $('category').append(
       option('all', '全メニュー')
     );
