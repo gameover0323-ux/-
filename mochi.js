@@ -204,63 +204,20 @@ const WALK_ANIMS = {
 };
 
 
-function runSingleMochi(cfg, doc, win) {
-  'use strict';
-  const toggle = doc.getElementById('mochi-toggle');
-  const recall = doc.getElementById('mochi-recall');
-  const message = doc.getElementById('mochi-status');
-  if (!toggle || !recall || !message) return;
-  const size = cfg.size;
-  const select = doc.getElementById('mochi-character');
-  const assetStatus = doc.getElementById('mochi-asset-status');
-  const heading = doc.getElementById('mochi-name');
-  const characters = win.mochiCharacters || {};
-  const youConfig = characters.you;
-  const chikaConfig = {...cfg,name:'ちかもち'};
-  let active = chikaConfig;
-  let youFrames = null;
-  let requested = 'chika';
-  const state = {enabled:false,x:null,y:null,character:'chika'};
-  const original = cfg;
-  let storageError = false;
-  try {
-    const raw = win.localStorage.getItem(cfg.key);
-    if(raw) {
-      const saved = JSON.parse(raw);
-      state.enabled = saved?.enabled === true;
-      requested = saved?.character === 'you' ? 'you' : 'chika';
-      if(Number.isFinite(saved?.x) && Number.isFinite(saved?.y)) {
-        state.x = saved.x;
-        state.y = saved.y;
-      }
-    }
-  } catch { storageError = true; }
+function createMochiInstance(cfg,doc,win,id,state,offset,onSave,onError){
+  const size=cfg.size;
   let root=null,img=null,bubble=null,mode='off',direction='normal';
   let frameTimer=null,frameToken=0,bubbleTimer=null,idleMotion=null,idleText=null;
   let holdTimer=null,followTimer=null,followTalk=null,arriveJump=null;
   let press=null,world=null,target=null,arrived=false,walking=false;
   let preloaded=[];
-  function frameUrl(file){return active.frames?.[file] || active.base+file;}
+  function frameUrl(file){return cfg.frames?.[file] || cfg.base+file;}
   const choose = a => a[Math.floor(Math.random()*a.length)];
   const timeout=(f,t)=>win.setTimeout(f,t);
   const interval=(f,t)=>win.setInterval(f,t);
   const cancelTimeout=id=>{if(id!==null)win.clearTimeout(id);};
   const cancelInterval=id=>{if(id!==null)win.clearInterval(id);};
-  function renderStatus() {
-    toggle.textContent = state.enabled ? 'もち機能：ON' : 'もち機能：OFF';
-    toggle.setAttribute('aria-pressed',String(state.enabled));
-    recall.disabled = !state.enabled;
-    if(heading) heading.textContent = active.name;
-    if(select) select.value = state.character;
-    message.textContent = storageError
-      ? '設定を端末に保存できない場合があります。'
-      : state.enabled ? active.name+'が画面に登場しています。' : 'もち機能はオフです。';
-  }
-  function persist(){
-    try { win.localStorage.setItem(cfg.key,JSON.stringify(state)); storageError=false; }
-    catch { storageError=true; }
-    renderStatus();
-  }
+  function persist(){onSave();}
   function bounds(){
     const nav=doc.querySelector('nav');
     const top=nav?.getBoundingClientRect().top;
@@ -273,15 +230,22 @@ function runSingleMochi(cfg, doc, win) {
     const b=bounds();
     state.x=clamp(x,b.minX,b.maxX);
     state.y=clamp(y,b.minY,b.maxY);
-    if(root){root.style.left=`${state.x}px`;root.style.top=`${state.y}px`;}
+    if(root){root.style.left=`${state.x}px`;root.style.top=`${state.y}px`;alignBubble();}
+  }
+  function alignBubble(){
+    if(!bubble||!root)return;
+    bubble.style.marginLeft='0px';
+    const r=bubble.getBoundingClientRect();
+    const shift=r.width>win.innerWidth-8?4-r.left:r.left<4?4-r.left:r.right>win.innerWidth-4?win.innerWidth-4-r.right:0;
+    bubble.style.marginLeft=shift+'px';
   }
   function centerPosition(){
-    const b=bounds();position((b.minX+b.maxX)/2,(b.minY+b.maxY)/2);
+    const b=bounds();position((b.minX+b.maxX)/2+offset,(b.minY+b.maxY)/2);
   }
   function center(){return {x:state.x+size/2,y:state.y+size/2};}
   function targetAt(x,y){
     const b=bounds();
-    return {x:clamp(x-size/2,b.minX,b.maxX)+size/2,y:clamp(y-size/2,b.minY,b.maxY)+size/2};
+    return {x:clamp(x-size/2+offset,b.minX,b.maxX)+size/2,y:clamp(y-size/2,b.minY,b.maxY)+size/2};
   }
   function setFrame(file){
     if(img)img.src=frameUrl(file);
@@ -312,6 +276,7 @@ function runSingleMochi(cfg, doc, win) {
     if(!bubble||!lines.length)return;
     cancelTimeout(bubbleTimer);
     bubble.textContent=choose(lines);bubble.classList.add('show');
+    alignBubble();
     bubbleTimer=timeout(()=>{bubble?.classList.remove('show');bubbleTimer=null;},ms);
   }
   function stopIdle(){
@@ -323,23 +288,23 @@ function runSingleMochi(cfg, doc, win) {
     idleMotion=interval(()=>{
       if(mode!=='idle'||frameTimer!==null||press||world)return;
       const r=Math.random();
-      if(r<0.3)play(active.anims.idleBlink,null,()=>{if(mode==='idle')normal();});
+      if(r<0.3)play(cfg.anims.idleBlink,null,()=>{if(mode==='idle')normal();});
       else if(r<0.6) {
-        play(active.anims.idleJump,null,()=>{
+        play(cfg.anims.idleJump,null,()=>{
           if(mode!=='idle')return;
-          if(Math.random()<0.5)play(active.anims.idleJump,null,()=>{if(mode==='idle')normal();});
+          if(Math.random()<0.5)play(cfg.anims.idleJump,null,()=>{if(mode==='idle')normal();});
           else normal();
         });
       }
     },5000);
     idleText=interval(()=>{
-      if(mode==='idle'&&!press&&!world&&Math.random()<0.3)say(active.idleTexts);
+      if(mode==='idle'&&!press&&!world&&Math.random()<0.3)say(cfg.idleTexts);
     },10000);
   }
   function tap(){
     if(!root||!state.enabled)return;
     stopIdle();mode='tap';
-    play(active.anims.tap,step=>{if(step.text)say(active.tapTexts,4000);},startIdle);
+    play(cfg.anims.tap,step=>{if(step.text)say(cfg.tapTexts,4000);},startIdle);
   }
   function directionToTarget(){
     const c=center(),dx=target.x-c.x,dy=target.y-c.y;
@@ -371,11 +336,11 @@ function runSingleMochi(cfg, doc, win) {
     if(arrived||mode!=='follow')return;
     arrived=true;walking=false;stopAnimation();
     setFrame(cfg.dir[direction]?.normal||'mochi_nomal.png');
-    say(active.arriveTexts,2500);
+    say(cfg.arriveTexts,2500);
     cancelInterval(arriveJump);
     arriveJump=interval(()=>{
       if(mode==='follow'&&arrived){
-        play(active.anims.idleJump,null,()=>{
+        play(cfg.anims.idleJump,null,()=>{
           if(mode==='follow'&&arrived)setFrame(cfg.dir[direction]?.normal||'mochi_nomal.png');
         });
       }
@@ -395,7 +360,7 @@ function runSingleMochi(cfg, doc, win) {
     walking=true;
     const next=directionToTarget(),turn=turnSteps(next);
     direction=next;
-    play([...turn,...(active.walk[next]||[])],step=>{if(step.move)moveStep();},()=>{
+    play([...turn,...(cfg.walk[next]||[])],step=>{if(step.move)moveStep();},()=>{
       walking=false;if(mode==='follow'&&!arrived)walk();
     });
   }
@@ -413,13 +378,13 @@ function runSingleMochi(cfg, doc, win) {
   }
   function worldStart(kind,id,x,y,el){
     if(!root||!state.enabled||world||press)return;
-    if(root.contains(el)||el?.closest?.('button,a,summary,input,textarea,select,label,[contenteditable],[role="button"]'))return;
+    if(root.contains(el)||el?.closest?.('.mochi-root,button,a,summary,input,textarea,select,label,[contenteditable],[role="button"]'))return;
     world={kind,id,x,y,latestX:x,latestY:y};
     followTimer=timeout(()=>{
       if(!world||press||!root)return;
       stopIdle();stopAnimation();mode='follow';
       target=targetAt(world.latestX,world.latestY);arrived=false;walking=false;
-      followTalk=interval(()=>{if(mode==='follow'&&!arrived)say(active.followTexts);},5000);
+      followTalk=interval(()=>{if(mode==='follow'&&!arrived)say(cfg.followTexts);},5000);
       walk();
     },cfg.followHold);
   }
@@ -468,7 +433,7 @@ function runSingleMochi(cfg, doc, win) {
       holdTimer=timeout(()=>{
         if(!press||!root)return;
         mode='drag';
-        play(active.anims.lift,null,()=>{if(mode==='drag')setFrame('mochi_up5.png');});
+        play(cfg.anims.lift,null,()=>{if(mode==='drag')setFrame('mochi_up5.png');});
       },cfg.hold);
     });
     root.addEventListener('pointermove',e=>{
@@ -483,7 +448,7 @@ function runSingleMochi(cfg, doc, win) {
       press=null;cancelTimeout(holdTimer);holdTimer=null;
       if(wasDrag){
         persist();mode='land';
-        play(active.anims.land,step=>{if(step.click)clickSafeUnderFoot();},startIdle);
+        play(cfg.anims.land,step=>{if(step.click)clickSafeUnderFoot();},startIdle);
       }else tap();
     });
     const cancel=e=>{
@@ -500,20 +465,21 @@ function runSingleMochi(cfg, doc, win) {
   function preload(){
     if(preloaded.length)return;
     const names=new Set(['mochi_nomal.png',...Object.values(cfg.dir).map(x=>x.normal)]);
-    [...Object.values(active.anims),...Object.values(active.walk)].forEach(steps=>steps.forEach(x=>names.add(x.file)));
+    [...Object.values(cfg.anims),...Object.values(cfg.walk)].forEach(steps=>steps.forEach(x=>names.add(x.file)));
     preloaded=[...names].map(name=>{const picture=new win.Image();picture.src=frameUrl(name);return picture;});
   }
   function create(){
     if(root)return;
-    root=doc.createElement('div');root.id='mochiRoot';root.className='mochi-root';
-    root.setAttribute('role','button');root.setAttribute('aria-label',active.name+'。タップで会話、長押しで移動');root.tabIndex=0;
+    root=doc.createElement('div');root.id='mochiRoot-'+id;root.className='mochi-root';root.dataset.mochiId=id;
+    root.setAttribute('role','button');root.setAttribute('aria-label',cfg.name+'。タップで会話、長押しで移動');root.tabIndex=0;
     bubble=doc.createElement('div');bubble.className='mochi-bubble';
-    img=doc.createElement('img');img.className='mochi-img';img.alt=active.name;img.draggable=false;
+    img=doc.createElement('img');img.className='mochi-img';img.alt=cfg.name;img.draggable=false;
+    const ownImage=img;
     img.addEventListener('error',()=>{
-      if(!img)return;
+      if(!img||img!==ownImage)return;
       const fallback=new URL(frameUrl('mochi_nomal.png'),doc.baseURI).href;
       if(img.src!==fallback)img.src=fallback;
-      else message.textContent='もち画像を読み込めませんでした。';
+      else onError(cfg.name+'の画像を読み込めませんでした。');
     });
     root.append(bubble,img);doc.body.append(root);
     if(Number.isFinite(state.x)&&Number.isFinite(state.y))position(state.x,state.y);
@@ -528,100 +494,96 @@ function runSingleMochi(cfg, doc, win) {
   function setEnabled(enabled){
     state.enabled=enabled===true;
     if(state.enabled)create();else remove();
-    persist();
   }
-  toggle.addEventListener('click',()=>setEnabled(!state.enabled));
-  recall.addEventListener('click',()=>{
-    if(!root)return;
-    endWorld();cancelTimeout(holdTimer);holdTimer=null;press=null;
-    centerPosition();persist();startIdle();
-  });
-  doc.addEventListener('pointerdown',e=>{
-    if(e.pointerType!=='touch'&&e.button===0)worldStart('pointer',e.pointerId,e.clientX,e.clientY,e.target);
-  },true);
-  doc.addEventListener('pointermove',e=>{
-    if(e.pointerType!=='touch')worldMove('pointer',e.pointerId,e.clientX,e.clientY,e);
-  },{capture:true,passive:false});
-  doc.addEventListener('pointerup',e=>worldEnd('pointer',e.pointerId,e),true);
-  doc.addEventListener('pointercancel',e=>worldEnd('pointer',e.pointerId,e),true);
-  doc.addEventListener('touchstart',e=>{
-    if(e.touches.length!==1){if(world?.kind==='touch')endWorld();return;}
-    const t=e.changedTouches[0];worldStart('touch',t.identifier,t.clientX,t.clientY,e.target);
-  },{capture:true,passive:true});
-  doc.addEventListener('touchmove',e=>{
-    if(world?.kind!=='touch')return;
-    const t=Array.from(e.changedTouches).find(t=>t.identifier===world.id);
-    if(t)worldMove('touch',t.identifier,t.clientX,t.clientY,e);
-  },{capture:true,passive:false});
-  for(const type of ['touchend','touchcancel']){
-    doc.addEventListener(type,e=>{
-      if(world?.kind!=='touch')return;
-      const t=Array.from(e.changedTouches).find(t=>t.identifier===world.id);
-      if(t)worldEnd('touch',t.identifier,e);
-    },{capture:true,passive:false});
-  }
-  doc.addEventListener('contextmenu',e=>{
-    if(root&&(root.contains(e.target)||world))e.preventDefault();
-  },true);
-  win.addEventListener('resize',()=>{if(root)position(state.x,state.y);});
-  win.addEventListener('blur',()=>{
-    if(world)endWorld();
-    if(press){press=null;cancelTimeout(holdTimer);holdTimer=null;startIdle();}
-  });
-  function selectCharacter(id,save=true){
-    if(id==='you'&&!youFrames){renderStatus();return;}
-    if(id!=='you'&&id!=='chika')return;
-    if(id==='you'){
-      const d=youConfig.dialogue;
-      const tap=[{file:'mochi_tap_start.png',frames:2},...original.anims.tap];
-      // Both diagonal groups use their actual chronological source-frame order.
-      const walk={...original.walk,
-        downRight:[{file:'msita_1.png',frames:6},{file:'msita_2.png',frames:6,move:true},{file:'msita_3.png',frames:6,move:true},{file:'msita_4.png',frames:6},{file:'msita_nomal.png',frames:10}],
-        downLeft:[{file:'hsita_1.png',frames:6},{file:'hsita_2.png',frames:6,move:true},{file:'hsita_3.png',frames:6,move:true},{file:'hsita_4.png',frames:6},{file:'hsita_nomal.png',frames:10}]
-      };
-      active={...original,name:youConfig.name,frames:youFrames,anims:{...original.anims,tap},walk,tapTexts:d.tap,idleTexts:d.idle,followTexts:d.follow,arriveTexts:d.arrive};
-    }else active=chikaConfig;
-    remove();preloaded=[];state.character=id;requested=id;
-    if(state.enabled)create();
-    if(save)persist();else renderStatus();
-  }
-  if(select) select.addEventListener('change',()=>selectCharacter(select.value));
-  function loadYou(){
-    if(!youConfig||!select)return;
-    const option=select.querySelector('option[value="you"]');
-    const picture=new win.Image();
-    picture.onload=()=>{
-      try{
-        if(picture.naturalWidth!==youConfig.width||picture.naturalHeight!==youConfig.height)throw Error('Unexpected atlas size');
-        const canvas=doc.createElement('canvas');
-        const n=youConfig.frameSize;
-        canvas.width=canvas.height=n;
-        const ctx=canvas.getContext('2d');
-        if(!ctx)throw Error('Canvas unavailable');
-        const frames={};
-        youConfig.frames.forEach((name,i)=>{
-          ctx.clearRect(0,0,n,n);
-          ctx.drawImage(picture,(i%youConfig.columns)*n,Math.floor(i/youConfig.columns)*n,n,n,0,0,n,n);
-          frames[name]=canvas.toDataURL('image/png');
-        });
-        const needed=new Set(['mochi_tap_start.png','mochi_nomal.png',...Object.values(original.dir).map(x=>x.normal)]);
-        [...Object.values(original.anims),...Object.values(original.walk)].forEach(steps=>steps.forEach(x=>needed.add(x.file)));
-        if([...needed].some(name=>!frames[name]))throw Error('Frame missing');
-        youFrames=frames;
-        if(option)option.disabled=false;
-        if(assetStatus)assetStatus.textContent='ちかもち・ようもちから選べます。';
-        if(requested==='you')selectCharacter('you',false);
-      }catch(error){if(assetStatus)assetStatus.textContent='ようもちの画像を読み込めませんでした。ちかもちで遊べます。';}
-    };
-    picture.onerror=()=>{if(assetStatus)assetStatus.textContent='ようもちの画像は準備中です。ちかもちで遊べます。';};
-    picture.src=youConfig.atlas;
-  }
-  renderStatus();
-  if(state.enabled)create();
-  loadYou();
+
+  return {setEnabled,worldStart,worldMove,worldEnd,
+    context(e){if(root&&(root.contains(e.target)||world))e.preventDefault();},
+    resize(){if(root)position(state.x,state.y);},
+    blur(){if(world)endWorld();if(press){press=null;cancelTimeout(holdTimer);holdTimer=null;startIdle();}},
+    recall(){if(!root)return;endWorld();cancelTimeout(holdTimer);holdTimer=null;press=null;centerPosition();startIdle();},
+    visible(){return !!root;}
+  };
 }
 
-runSingleMochi({
+function runMochiGroup(cfg,doc,win){
+  const toggle=doc.getElementById('mochi-toggle'),recall=doc.getElementById('mochi-recall'),message=doc.getElementById('mochi-status'),assetStatus=doc.getElementById('mochi-asset-status'),list=doc.getElementById('mochi-character-list');
+  if(!toggle||!recall||!message||!assetStatus||!list)return;
+  const defs=win.mochiCharacters||{};
+  const key='izumi_mochi_group_v1';
+  let storageError=false,enabled=false;
+  const entries={},instances={},buttons={};
+  const keys=Object.keys(defs);
+  function read(){
+    try{
+      const raw=win.localStorage.getItem(key);
+      if(raw){
+        const s=JSON.parse(raw);enabled=s.enabled===true;
+        for(const id of keys){const v=s.entries?.[id];entries[id]={selected:v?.selected===true,x:Number.isFinite(v?.x)?v.x:null,y:Number.isFinite(v?.y)?v.y:null,enabled:false};}
+      }else{
+        const old=JSON.parse(win.localStorage.getItem(cfg.key)||'{}');
+        enabled=old.enabled===true;
+        for(const id of keys)entries[id]={selected:id===(old.character==='you'?'you':'chika'),x:id===(old.character==='you'?'you':'chika')&&Number.isFinite(old.x)?old.x:null,y:id===(old.character==='you'?'you':'chika')&&Number.isFinite(old.y)?old.y:null,enabled:false};
+      }
+    }catch{storageError=true;for(const id of keys)entries[id]={selected:id==='chika',x:null,y:null,enabled:false};}
+  }
+  function render(){
+    toggle.textContent=enabled?'もち機能：ON':'もち機能：OFF';toggle.setAttribute('aria-pressed',String(enabled));
+    const visible=keys.filter(id=>instances[id]?.visible());
+    recall.disabled=!visible.length;
+    message.textContent=(storageError?'設定を保存できない場合があります。 ':'')+(enabled?(visible.length?visible.map(id=>defs[id].name).join('・')+'が登場しています。':'表示するもちを選んでください。'):'もち機能はオフです。');
+    for(const id of keys){const b=buttons[id];if(!b)continue;b.disabled=!instances[id];b.textContent=defs[id].name+'：'+(entries[id].selected?'ON':'OFF')+(instances[id]?'':'（画像準備中）');b.setAttribute('aria-pressed',String(entries[id].selected));}
+  }
+  function save(){
+    try{const saved={enabled,entries:{}};for(const id of keys){const {selected,x,y}=entries[id];saved.entries[id]={selected,x,y};}win.localStorage.setItem(key,JSON.stringify(saved));storageError=false;}catch{storageError=true;}
+    render();
+  }
+  function sync(){for(const id of keys){const m=instances[id],s=entries[id];if(m&&m.visible()!==(enabled&&s.selected))m.setEnabled(enabled&&s.selected);}render();}
+  function register(id,character){
+    const index=keys.indexOf(id),offset=(index-(keys.length-1)/2)*(cfg.size+12);
+    instances[id]=createMochiInstance(character,doc,win,id,entries[id],offset,save,t=>{assetStatus.textContent=t;});sync();
+  }
+  function loadAtlas(id,d){
+    const pic=new win.Image();
+    pic.onload=()=>{
+      try{
+        if(pic.naturalWidth!==d.width||pic.naturalHeight!==d.height)throw Error('画像サイズ不一致');
+        const n=d.frameSize,canvas=doc.createElement('canvas');canvas.width=canvas.height=n;
+        const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');
+        const frames={};
+        d.frames.forEach((name,i)=>{ctx.clearRect(0,0,n,n);ctx.drawImage(pic,(i%d.columns)*n,Math.floor(i/d.columns)*n,n,n,0,0,n,n);frames[name]=canvas.toDataURL('image/png');});
+        const needed=new Set(['mochi_tap_start.png','mochi_nomal.png',...Object.values(cfg.dir).map(x=>x.normal)]);
+        [...Object.values(cfg.anims),...Object.values(cfg.walk)].forEach(steps=>steps.forEach(x=>needed.add(x.file)));
+        if([...needed].some(name=>!frames[name]))throw Error('画像不足');
+        const tap=[{file:'mochi_tap_start.png',frames:2},...cfg.anims.tap];
+        const walk={...cfg.walk,downRight:[{file:'msita_1.png',frames:6},{file:'msita_2.png',frames:6,move:true},{file:'msita_3.png',frames:6,move:true},{file:'msita_4.png',frames:6},{file:'msita_nomal.png',frames:10}],downLeft:[{file:'hsita_1.png',frames:6},{file:'hsita_2.png',frames:6,move:true},{file:'hsita_3.png',frames:6,move:true},{file:'hsita_4.png',frames:6},{file:'hsita_nomal.png',frames:10}]};
+        register(id,{...cfg,name:d.name,frames,anims:{...cfg.anims,tap},walk,tapTexts:d.dialogue.tap,idleTexts:d.dialogue.idle,followTexts:d.dialogue.follow,arriveTexts:d.dialogue.arrive});
+        assetStatus.textContent=d.name+'の画像を読み込みました。';
+      }catch(e){assetStatus.textContent=d.name+'の画像を処理できません：'+e.message;}
+    };
+    pic.onerror=()=>{assetStatus.textContent=d.name+'の画像が見つかりません。you-mochi.png をリポジトリ直下に登録してください。';};
+    pic.src=d.atlas;
+  }
+  read();
+  for(const id of keys){
+    const d=defs[id],b=doc.createElement('button');b.type='button';b.className='quiet';b.disabled=true;b.id='mochi-choice-'+id;buttons[id]=b;
+    b.addEventListener('click',()=>{if(!instances[id])return;entries[id].selected=!entries[id].selected;sync();save();});list.append(b);
+  }
+  for(const id of keys){const d=defs[id];if(d.assetType==='files')register(id,{...cfg,name:d.name,base:d.base});else if(d.assetType==='atlas')loadAtlas(id,d);}
+  toggle.addEventListener('click',()=>{enabled=!enabled;sync();save();});
+  recall.addEventListener('click',()=>{for(const m of Object.values(instances))m.recall();save();});
+  const each=f=>Object.values(instances).forEach(f);
+  doc.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&e.button===0)each(m=>m.worldStart('pointer',e.pointerId,e.clientX,e.clientY,e.target));},true);
+  doc.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')each(m=>m.worldMove('pointer',e.pointerId,e.clientX,e.clientY,e));},{capture:true,passive:false});
+  for(const type of ['pointerup','pointercancel'])doc.addEventListener(type,e=>each(m=>m.worldEnd('pointer',e.pointerId,e)),true);
+  let touchId=null;
+  doc.addEventListener('touchstart',e=>{if(e.touches.length!==1){if(touchId!==null)each(m=>m.worldEnd('touch',touchId));touchId=null;return;}const t=e.changedTouches[0];touchId=t.identifier;each(m=>m.worldStart('touch',t.identifier,t.clientX,t.clientY,e.target));},{capture:true,passive:true});
+  doc.addEventListener('touchmove',e=>{for(const t of Array.from(e.changedTouches))each(m=>m.worldMove('touch',t.identifier,t.clientX,t.clientY,e));},{capture:true,passive:false});
+  for(const type of ['touchend','touchcancel'])doc.addEventListener(type,e=>{for(const t of Array.from(e.changedTouches)){each(m=>m.worldEnd('touch',t.identifier,e));if(t.identifier===touchId)touchId=null;}},{capture:true,passive:false});
+  doc.addEventListener('contextmenu',e=>each(m=>m.context(e)),true);
+  win.addEventListener('resize',()=>each(m=>m.resize()));win.addEventListener('blur',()=>each(m=>m.blur()));
+  render();
+}
+runMochiGroup({
   key:MOCHI_STORAGE_KEY,base:MOCHI_BASE_PATH,size:MOCHI_SIZE,frameMs:MOCHI_FRAME_MS,
   hold:HOLD_MS,followHold:FOLLOW_HOLD_MS,cancelDistance:FOLLOW_MOVE_CANCEL_DISTANCE,
   stepDistance:STEP_DISTANCE,arriveDistance:ARRIVE_DISTANCE,

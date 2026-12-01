@@ -8,7 +8,7 @@ window.mochiCharacters = {
   "you": {
     "name": "ようもち",
     "assetType": "atlas",
-    "atlas": "./you-mochi.png?v=007",
+    "atlas": "./you-mochi.png?v=008",
     "width": 1536,
     "height": 1152,
     "frameSize": 192,

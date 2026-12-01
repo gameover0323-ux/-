@@ -51,3 +51,6 @@
 
 /* Single-line speech, independent of mascot width. */
 .mochi-root .mochi-bubble { width:max-content; max-width:none; min-width:max-content; white-space:nowrap; overflow-wrap:normal; word-break:normal; }
+
+#mochi-character-list { display:grid; gap:8px; margin-bottom:10px; }
+#mochi-character-list button[aria-pressed='true']:not(:disabled) { background:#394650; color:white; }
