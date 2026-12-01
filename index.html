@@ -6,12 +6,14 @@
 <meta name="theme-color" content="#394650">
 <title>泉と吉〇家に行こうじゃないか</title>
 <link rel="stylesheet" href="./style.css">
+<link rel="stylesheet" href="./mochi.css">
 <script defer src="./preferences.js"></script>
 <script defer src="./main.js"></script>
 <script defer src="./profile.js"></script>
+<script defer src="./mochi.js"></script>
 </head>
 <body>
-<header class="top"><h1>泉と吉〇家に行こうじゃないか</h1><span>開発版 0.0.2 ／ 書き込みテスト</span></header>
+<header class="top"><h1>泉と吉〇家に行こうじゃないか</h1><span>開発版 0.0.6</span></header>
 <main>
   <p id="status" role="status">ゲームを読み込んでいます…</p>
   <section id="home" class="page">
@@ -26,9 +28,15 @@
     <form id="visit-form" class="panel"><label for="visit-date">来店日</label><input id="visit-date" type="date" required><label for="store">店舗名（任意）</label><input id="store" maxlength="100" placeholder="店舗名"><div id="adopted-info" hidden></div><label>注文した商品</label><div id="order-items"></div><button type="button" id="add-item" class="quiet">＋ 商品を追加</button><label for="review">今回の感想（任意）</label><textarea id="review" maxlength="1000" rows="3"></textarea><button id="save-visit" type="submit" class="primary" disabled>来店を保存</button><button type="button" class="quiet" id="cancel-edit" hidden>編集を取り消す</button></form>
     <h2>来店履歴</h2><div id="history"></div>
   </section>
-  <section id="mochi" class="page" hidden><h2>もち</h2><div class="panel">もち図鑑・フォトスタジオは今後実装予定。</div></section>
+  <section id="mochi" class="page" hidden><h2>もち</h2>
+    <div class="panel"><h3>ちかもち</h3><p>もちと一緒にゲームを楽しもう。</p>
+      <button id="mochi-toggle" type="button" class="primary" aria-pressed="false">もち機能：OFF</button>
+      <button id="mochi-recall" type="button" class="quiet" disabled>もちを呼び戻す</button>
+      <p id="mochi-status" class="muted" role="status"></p>
+      <p class="muted">タップで会話。もちを長押しして持ち上げ、ドラッグで移動できます。画面の操作ボタン以外を約1秒長押しすると、もちが指を追いかけます。</p>
+    </div><div class="panel">もち図鑑・フォトスタジオは今後実装予定。</div></section>
   <section id="other" class="page" hidden><h2>その他</h2><div class="panel"><h3>保存について</h3><p>記録はこのブラウザ内に保存されます。端末の変更やブラウザデータの削除で失われる場合があります。</p><button class="quiet" id="export">記録をJSONで書き出す</button><p class="muted">書き出しのみ対応。復元・同期は未実装です。</p></div><div class="panel"><p>非公式ファン制作ゲーム。注文・決済機能はありません。</p></div></section>
-  <footer>非公式ファン制作ゲーム / Development 0.0.2</footer>
+  <footer>非公式ファン制作ゲーム / Development 0.0.6</footer>
 </main>
 <nav aria-label="メインメニュー"><button type="button" data-page="home" aria-current="page">ホーム</button><button type="button" data-page="dictionary">図鑑</button><button type="button" data-page="records">記録</button><button type="button" data-page="mochi">もち</button><button type="button" data-page="other">その他</button></nav>
 </body>
