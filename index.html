@@ -10,25 +10,26 @@
 <script defer src="./preferences.js?v=011"></script>
 <script defer src="./budget.js?v=010"></script>
 <script defer src="./courses.js?v=012"></script>
-<script defer src="./main.js?v=012"></script>
+<script defer src="./meal-service.js?v=013"></script>
+<script defer src="./main.js?v=013"></script>
 <script defer src="./profile.js"></script>
 <script defer src="./mochi-characters.js?v=008"></script>
 <script defer src="./mochi.js?v=009"></script>
 </head>
 <body>
-<header class="top"><h1>泉と吉〇家に行こうじゃないか</h1><span>開発版 0.0.12</span></header>
+<header class="top"><h1>泉と吉〇家に行こうじゃないか</h1><span>開発版 0.0.13</span></header>
 <main>
   <p id="status" role="status">ゲームを読み込んでいます…</p>
   <section id="home" class="page">
     <div class="panel friendship"><div class="between"><strong id="level">友好度 Lv.1</strong><span id="points">0 / 100</span></div><progress id="friend-progress" max="100" value="0"></progress></div>
     <div class="stage"><div id="portrait-placeholder">桂城 泉<br><small>立ち絵制作中</small></div><img id="portrait" alt="桂城泉" hidden></div>
     <div class="panel dialogue"><strong>桂城 泉</strong><p id="line" aria-live="polite">…</p><button id="talk" class="quiet" type="button" disabled>話しかける</button></div>
-    <div class="panel"><label for="proposal-mode">提案モード</label><select id="proposal-mode"><option value="single">通常提案（1品）</option><option value="casual">泉カジュアルコース</option><option value="full">泉おまかせフルコース</option></select><p id="course-guide" class="muted"></p><label for="category">今日は何を食べよう？</label><select id="category"></select><label for="budget-enabled" style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="budget-enabled" style="width:20px;height:20px;min-height:20px;flex-shrink:0">予算を設定する</label><label for="budget-limit">今回の予算（円）</label><input type="number" id="budget-limit" min="1" max="1000000" step="1" inputmode="numeric" value="1000" disabled><p id="budget-info" class="muted" role="status"></p><p class="muted">店内税込の参考価格（並盛・通常サイズ）。店舗・時期・サイズで異なります。朝食・店舗限定品の提供条件は店舗でご確認ください。</p><button id="draw" class="primary" disabled>泉に選んでもらう</button><div id="proposal" hidden><h2 id="proposal-name"></h2><ul id="proposal-items" hidden style="text-align:left;padding-left:22px"></ul><p id="proposal-price" style="font-size:20px;font-weight:700"></p><p id="proposal-remaining" class="muted" hidden></p><button id="accept" class="primary">この提案を注文記録へ</button><small>実際に注文してから記録を保存しよう。</small></div></div>
+    <div class="panel"><label for="meal-service">利用方法</label><select id="meal-service"><option value="dinein">店内飲食</option><option value="takeout">テイクアウト</option></select><label for="proposal-mode">提案モード</label><select id="proposal-mode"><option value="single">通常提案（1品）</option><option value="casual">泉カジュアルコース</option><option value="full">泉おまかせフルコース</option></select><p id="course-guide" class="muted"></p><label for="category">今日は何を食べよう？</label><select id="category"></select><label for="budget-enabled" style="display:flex;align-items:center;gap:10px"><input type="checkbox" id="budget-enabled" style="width:20px;height:20px;min-height:20px;flex-shrink:0">予算を設定する</label><label for="budget-limit">今回の予算（円）</label><input type="number" id="budget-limit" min="1" max="1000000" step="1" inputmode="numeric" value="1000" disabled><p id="budget-info" class="muted" role="status"></p><p class="muted" id="price-guide">店内税込参考価格。</p><button id="draw" class="primary" disabled>泉に選んでもらう</button><div id="proposal" hidden><p id="proposal-service" class="muted"></p><h2 id="proposal-name"></h2><ul id="proposal-items" hidden style="text-align:left;padding-left:22px"></ul><p id="proposal-price" style="font-size:20px;font-weight:700"></p><p id="proposal-remaining" class="muted" hidden></p><button id="accept" class="primary">この提案を注文記録へ</button><small>実際に注文してから記録を保存しよう。</small></div></div>
     <div class="stats"><div class="panel"><small>来店回数</small><b id="visit-count">0 回</b></div><div class="panel"><small>実食メニュー</small><b id="menu-count">0 種類</b></div></div>
   </section>
   <section id="dictionary" class="page" hidden><h2>メニュー図鑑</h2><p class="muted">価格は店内税込の参考価格（並盛・通常サイズ）。調査日：2026/12/01。過去の資料を含むため、最新の価格・販売状況は<a href="https://www.yoshinoya.com/menu/" target="_blank" rel="noopener noreferrer">公式メニュー</a>や店舗でご確認ください。</p><div id="menu-list"></div></section>
   <section id="records" class="page" hidden><h2>来店・注文記録</h2>
-    <form id="visit-form" class="panel"><label for="visit-date">来店日</label><input id="visit-date" type="date" required><label for="store">店舗名（任意）</label><input id="store" maxlength="100" placeholder="店舗名"><div id="adopted-info" hidden></div><label>注文した商品</label><div id="order-items"></div><button type="button" id="add-item" class="quiet">＋ 商品を追加</button><label for="review">今回の感想（任意）</label><textarea id="review" maxlength="1000" rows="3"></textarea><button id="save-visit" type="submit" class="primary" disabled>来店を保存</button><button type="button" class="quiet" id="cancel-edit" hidden>編集を取り消す</button></form>
+    <form id="visit-form" class="panel"><label for="visit-date">来店日</label><input id="visit-date" type="date" required><label for="store">店舗名（任意）</label><input id="store" maxlength="100" placeholder="店舗名"><label for="visit-service">利用方法</label><select id="visit-service"><option value="dinein">店内飲食</option><option value="takeout">テイクアウト</option><option value="unknown">未記録</option></select><div id="adopted-info" hidden></div><label>注文した商品</label><div id="order-items"></div><button type="button" id="add-item" class="quiet">＋ 商品を追加</button><label for="review">今回の感想（任意）</label><textarea id="review" maxlength="1000" rows="3"></textarea><button id="save-visit" type="submit" class="primary" disabled>来店を保存</button><button type="button" class="quiet" id="cancel-edit" hidden>編集を取り消す</button></form>
     <h2>来店履歴</h2><div id="history"></div>
   </section>
   <section id="mochi" class="page" hidden><h2>もち</h2>
@@ -42,7 +43,7 @@
       <p class="muted">タップで会話。もちを長押しして持ち上げ、ドラッグで移動できます。スクロールしても、もちは置いた場所に残ります。画面の操作ボタン以外を約1秒長押しすると、画面外からでももちが指を追いかけます。</p>
     </div><div class="panel">もち図鑑・フォトスタジオは今後実装予定。</div></section>
   <section id="other" class="page" hidden><h2>その他</h2><div class="panel"><h3>保存について</h3><p>記録はこのブラウザ内に保存されます。端末の変更やブラウザデータの削除で失われる場合があります。</p><button class="quiet" id="export">記録をJSONで書き出す</button><p class="muted">書き出しのみ対応。復元・同期は未実装です。</p></div><div class="panel"><p>非公式ファン制作ゲーム。注文・決済機能はありません。</p></div></section>
-  <footer>非公式ファン制作ゲーム / Development 0.0.12</footer>
+  <footer>非公式ファン制作ゲーム / Development 0.0.13</footer>
 </main>
 <nav aria-label="メインメニュー"><button type="button" data-page="home" aria-current="page">ホーム</button><button type="button" data-page="dictionary">図鑑</button><button type="button" data-page="records">記録</button><button type="button" data-page="mochi">もち</button><button type="button" data-page="other">その他</button></nav>
 </body>

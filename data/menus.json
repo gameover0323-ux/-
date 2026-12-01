@@ -39,7 +39,13 @@
       "price": 498,
       "priceUnit": "並盛",
       "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 489,
+        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "nikudaku_gyudon",
@@ -50,7 +56,13 @@
       "price": 720,
       "priceUnit": "並盛",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 707,
+        "source": "https://www.yoshinoya.com/menu/gyudon/nikudaku-gyu-don/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "negidaku_gyudon",
@@ -61,7 +73,13 @@
       "price": 660,
       "priceUnit": "並盛",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 648,
+        "source": "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "omori_negidaku_gyoku",
@@ -78,7 +96,13 @@
         "gyudon",
         "negidaku",
         "egg"
-      ]
+      ],
+      "takeout": {
+        "available": true,
+        "price": 1001,
+        "source": "https://www.yoshinoya.com/menu/gyudon/omori-negidaku-gyoku/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "negitama_gyudon",
@@ -89,7 +113,13 @@
       "price": 660,
       "priceUnit": "並盛",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 648,
+        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-negitama-don/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "cheese_gyudon",
@@ -100,7 +130,13 @@
       "price": 660,
       "priceUnit": "並盛",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 648,
+        "source": "https://www.yoshinoya.com/menu/gyudon/cheese-gyu-don/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "kimchi_gyudon",
@@ -111,7 +147,13 @@
       "price": 660,
       "priceUnit": "並盛",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 648,
+        "source": "https://www.yoshinoya.com/menu/gyudon/kimuchi-gyu-don/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "ponzu_gyudon",
@@ -122,7 +164,13 @@
       "price": 660,
       "priceUnit": "並盛",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 648,
+        "source": "https://www.yoshinoya.com/menu/gyudon/onioroshi-ponzu-gyudon/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "negirayuu_gyudon",
@@ -133,7 +181,13 @@
       "price": 660,
       "priceUnit": "並盛",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 648,
+        "source": "https://www.yoshinoya.com/menu/gyudon/negirayu-gyu-don/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "mentai_gyudon",
@@ -144,7 +198,13 @@
       "price": 660,
       "priceUnit": "並盛",
       "priceSource": "https://www.yoshinoya.com/campaign/gyudon_fes_202610/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 648,
+        "source": "https://www.yoshinoya.com/menu/gyudon/mentaitakanamayo-gyu-don/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "butadon",
@@ -155,7 +215,13 @@
       "price": 465,
       "priceUnit": "並盛",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 456,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-don/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "cheese_butadon",
@@ -222,7 +288,13 @@
       "price": 619,
       "priceUnit": "並盛",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 608,
+        "source": "https://www.yoshinoya.com/menu/karaage/karaage-don/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "karagyu",
@@ -280,7 +352,12 @@
       "price": 844,
       "priceUnit": "通常",
       "priceSource": "https://www.yoshinoya.com/menu/set/gyushake_tei/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/set/gyushake_tei/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "gyusaba",
@@ -393,7 +470,12 @@
       "price": 1064,
       "priceUnit": "通常",
       "priceSource": "https://www.yoshinoya.com/menu/set/gyusara-negishiogyukarubi-tei/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/set/gyusara-negishiogyukarubi-tei/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "double_karaage",
@@ -405,7 +487,12 @@
       "price": 1064,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/karaage/gyusara-karaage-tei/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "miso",
@@ -416,7 +503,13 @@
       "price": 96,
       "priceUnit": "通常",
       "priceSource": "https://www.yoshinoya.com/menu/sidemenu/miso-siru/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 95,
+        "source": "https://www.yoshinoya.com/menu/sidemenu/miso-siru/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "tonjiru",
@@ -427,7 +520,13 @@
       "price": 250,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 246,
+        "source": "https://www.yoshinoya.com/menu/sidemenu/ton-jiru/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "egg",
@@ -438,7 +537,13 @@
       "price": 118,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 116,
+        "source": "https://www.yoshinoya.com/menu/sidemenu/egg/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "soft_egg",
@@ -449,7 +554,13 @@
       "price": 118,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 116,
+        "source": "https://www.yoshinoya.com/menu/sidemenu/hanjyuku-egg/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "negitama",
@@ -460,7 +571,13 @@
       "price": 162,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 159,
+        "source": "https://www.yoshinoya.com/menu/sidemenu/negi-egg/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "oshinko",
@@ -471,7 +588,13 @@
       "price": 162,
       "priceUnit": "通常",
       "priceSource": "https://www.yoshinoya.com/menu/sidemenu/oshinko/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 159,
+        "source": "https://www.yoshinoya.com/menu/sidemenu/oshinko/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "kimchi",
@@ -493,7 +616,13 @@
       "price": 162,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 159,
+        "source": "https://www.yoshinoya.com/menu/sidemenu/salad/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "potato_salad",
@@ -504,7 +633,13 @@
       "price": 195,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 192,
+        "source": "https://www.yoshinoya.com/menu/sidemenu/potatosalad/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "natto",
@@ -515,7 +650,13 @@
       "price": 129,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 127,
+        "source": "https://www.yoshinoya.com/menu/sidemenu/natto/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "nori",
@@ -537,7 +678,13 @@
       "price": 217,
       "priceUnit": "通常",
       "priceSource": "https://www.yoshinoya.com/menu/sidemenu/rice/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 213,
+        "source": "https://www.yoshinoya.com/menu/sidemenu/rice/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "cheese",
@@ -559,7 +706,13 @@
       "price": 162,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 159,
+        "source": "https://www.yoshinoya.com/menu/sidemenu/negirayu-single/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "negidaku",
@@ -570,7 +723,13 @@
       "price": 162,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 159,
+        "source": "https://www.yoshinoya.com/menu/sidemenu/negidaku/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "nikudaku",
@@ -615,7 +774,13 @@
       "price": 162,
       "priceUnit": "1個",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 159,
+        "source": "https://www.yoshinoya.com/menu/sidemenu/karaage_single_one/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "salad_set",
@@ -626,7 +791,13 @@
       "price": 217,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 213,
+        "source": "https://www.yoshinoya.com/menu/sidemenu/saladset/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "potato_salad_set",
@@ -648,7 +819,13 @@
       "price": 217,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 213,
+        "source": "https://www.yoshinoya.com/menu/sidemenu/oshinkoset/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "kimchi_set",
@@ -695,7 +872,13 @@
       "price": 707,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 694,
+        "source": "https://www.yoshinoya.com/menu/karaage/karaage_blackcurry/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "asagyu",
@@ -717,7 +900,12 @@
       "price": 430,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/nattou-tei/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "natto_gyu_set",
@@ -728,7 +916,12 @@
       "price": 468,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/natto-gyu-tei/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "ham_natto_set",
@@ -739,7 +932,12 @@
       "price": 468,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/hamegg-natto-tei/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "ham_gyu_set",
@@ -750,7 +948,12 @@
       "price": 567,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/hamegg-gyu-tei/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "double_ham_natto",
@@ -794,7 +997,12 @@
       "price": 666,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/sakana-gyu-tei/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "tokuasa",
@@ -805,7 +1013,12 @@
       "price": 630,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/tokuasa-tei/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "shiosaba_set",
@@ -849,7 +1062,13 @@
       "price": 444,
       "priceUnit": "並盛",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 436,
+        "source": "https://www.yoshinoya.com/menu/yoshinomi/gyusara/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "buta_plate",
@@ -926,7 +1145,13 @@
       "price": 899,
       "priceUnit": "通常",
       "priceSource": "https://www.yoshinoya.com/2026/1019_01/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 883,
+        "source": "https://www.yoshinoya.com/2026/1019_01/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "sundubu_nabe",
@@ -959,7 +1184,13 @@
       "price": 498,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": true,
+        "price": 489,
+        "source": "https://www.yoshinoya.com/menu/curry/blackcurry/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "gyu_black_curry",
@@ -970,7 +1201,13 @@
       "price": 652,
       "priceUnit": "通常",
       "priceSource": "https://www.yoshinoya.com/menu/curry/gyu-blackcurry/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 640,
+        "source": "https://www.yoshinoya.com/menu/curry/gyu-blackcurry/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "gyudon_small",
@@ -984,7 +1221,13 @@
       "priceSourceType": "official",
       "requiresAllowed": [
         "gyudon"
-      ]
+      ],
+      "takeout": {
+        "available": true,
+        "price": 456,
+        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "gyudon_head",
@@ -998,7 +1241,13 @@
       "priceSourceType": "official",
       "requiresAllowed": [
         "gyudon"
-      ]
+      ],
+      "takeout": {
+        "available": true,
+        "price": 661,
+        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "gyudon_large",
@@ -1012,7 +1261,13 @@
       "priceSourceType": "official",
       "requiresAllowed": [
         "gyudon"
-      ]
+      ],
+      "takeout": {
+        "available": true,
+        "price": 726,
+        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "gyudon_extra",
@@ -1026,7 +1281,13 @@
       "priceSourceType": "official",
       "requiresAllowed": [
         "gyudon"
-      ]
+      ],
+      "takeout": {
+        "available": true,
+        "price": 921,
+        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "gyudon_mega",
@@ -1040,7 +1301,13 @@
       "priceSourceType": "official",
       "requiresAllowed": [
         "gyudon"
-      ]
+      ],
+      "takeout": {
+        "available": true,
+        "price": 1039,
+        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "negidaku_gyudon_large",
@@ -1056,7 +1323,13 @@
         "gyudon",
         "negidaku_gyudon",
         "negidaku"
-      ]
+      ],
+      "takeout": {
+        "available": true,
+        "price": 885,
+        "source": "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
+        "checkedOn": "2026-12-01"
+      }
     },
     {
       "id": "asari",
@@ -1067,7 +1340,13 @@
       "price": 228,
       "priceUnit": "通常",
       "priceSource": "https://www.yoshinoya.com/menu/sidemenu/asari-jiru/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 224,
+        "source": "https://www.yoshinoya.com/menu/sidemenu/asari-jiru/",
+        "checkedOn": "2026-12-01"
+      }
     }
   ],
   "priceInfo": {
@@ -1080,5 +1359,10 @@
       "https://www.umenu.jp/menus/19.html",
       "https://ascii.jp/elem/000/004/454/4454631/"
     ]
+  },
+  "takeoutInfo": {
+    "checkedOn": "2026-12-01",
+    "basis": "公式掲載の通常・税込テイクアウト価格。未確認品と持ち帰り不可商品は抽選対象外。店舗・時期によって異なる。",
+    "note": "店内価格は既存データを維持。弁当として別掲載される商品は未登録。"
   }
 }

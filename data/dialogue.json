@@ -48,6 +48,36 @@
           "id": "course_full_01",
           "trigger": "course_full",
           "text": "さぁ、私のおまかせフルコースだよ。……ほう、随分と賑やかな食卓になりそうだね。"
+        },
+        {
+          "id": "takeout_01",
+          "trigger": "takeout",
+          "minLevel": 1,
+          "text": "今日は寮の部屋でいただこうかな。たまにはゆっくりと、自分の時間を楽しむのもいいものだよ。"
+        },
+        {
+          "id": "takeout_02",
+          "trigger": "takeout",
+          "minLevel": 1,
+          "text": "部のみんなにも何か差し入れを持って帰ろうか。ふふっ、どんな顔をするか楽しみだね。"
+        },
+        {
+          "id": "takeout_03",
+          "trigger": "takeout",
+          "minLevel": 1,
+          "text": "セラスはもう食事を済ませたかな？　せっかくだし、帰る前に聞いてみようか。"
+        },
+        {
+          "id": "takeout_04",
+          "trigger": "takeout",
+          "minLevel": 1,
+          "text": "やぁ、君。この後の予定は空いているかい？　せっかく持ち帰るんだ。私と一緒に食べようじゃないか。"
+        },
+        {
+          "id": "takeout_05",
+          "trigger": "takeout",
+          "minLevel": 1,
+          "text": "さて、寮に帰るとしようか。……ふふっ、この袋を見たら花帆さんがどんな反応をするのかな。"
         }
       ]
     },
@@ -86,6 +116,36 @@
           "id": "course_full_02",
           "trigger": "course_full",
           "text": "君が私に任せると言ったんじゃないか。ふふっ、さて、どれからいただこうか？"
+        },
+        {
+          "id": "takeout_06",
+          "trigger": "takeout",
+          "minLevel": 1,
+          "text": "今日は私の部屋でのんびり過ごすとしよう。食事まで用意できたことだしね。"
+        },
+        {
+          "id": "takeout_07",
+          "trigger": "takeout",
+          "minLevel": 1,
+          "text": "おや、私と一緒に食べてくれるのかい？　……そうか。ふふっ、嬉しいものだね。"
+        },
+        {
+          "id": "takeout_08",
+          "trigger": "takeout",
+          "minLevel": 1,
+          "text": "みんな、練習でお腹を空かせている頃かな。たまには私が食事の係を務めるのも悪くないだろう？"
+        },
+        {
+          "id": "takeout_09",
+          "trigger": "takeout",
+          "minLevel": 1,
+          "text": "持ち帰りの袋を提げていると、どうにも寄り道したくなるね。……いや、温かいうちにいただくとしようか。"
+        },
+        {
+          "id": "takeout_10",
+          "trigger": "takeout",
+          "minLevel": 1,
+          "text": "私が選んだものを君と食べる、か。……なんだか面映ゆいね。さぁ、どこでいただこうか？"
         }
       ]
     },

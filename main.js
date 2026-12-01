@@ -9,6 +9,7 @@ let data, dialogue, visits = [],
     formProposal = null,
     formProposalItems = [],
     formProposalMode = 'single',
+    formProposalService = null,
     lastLine = null,
     portraitToken = 0,
     storageWarning = '';
@@ -280,7 +281,8 @@ function renderDictionary() {
         'p',
         `注文数：${counts.get(m.id) || 0} 点`
       ),
-      node('p', window.menuBudget.label(m), 'menu-price')
+      node('p', window.menuBudget.label(m), 'menu-price'),
+      node('p', 'テイクアウト：'+window.menuService.price(m,'takeout'),'muted')
     );
 
     if (m.description) {
@@ -334,7 +336,7 @@ function renderHistory() {
       )
     );
 
-    card.append(items);
+    card.append(node('p', '利用方法：'+(window.menuService.names[v.service]||'未記録'),'muted'),items);
 
     if (v.review) {
       card.append(node('p', v.review));
@@ -422,7 +424,7 @@ function addItem(id = '', qty = 1) {
   data.menus
     .filter(m => m.active || m.id === id)
     .forEach(m =>
-      select.append(option(m.id, m.name + ' / ' + window.menuBudget.label(m)))
+      select.append(option(m.id, m.name + ' / ' + window.menuService.price(m,$('visit-service').value)))
     );
 
   if (id && !menuById(id)) {
@@ -476,6 +478,8 @@ function loadForm(v = null, proposal = null) {
     ? (Array.isArray(v.proposalItems) ? v.proposalItems : v.proposalId ? [{menuId:v.proposalId,qty:1}] : [])
     : proposal ? proposal.items.map(m=>({menuId:m.id,qty:1})) : [];
   formProposalMode = v?.proposalMode || proposal?.mode || 'single';
+  formProposalService = v ? (v.proposalService || null) : (proposal?.service || null);
+  $('visit-service').value = v ? (['dinein','takeout'].includes(v.service)?v.service:'unknown') : (proposal?.service || $('meal-service').value || 'dinein');
   formProposal = formProposalMode==='single' ? (formProposalItems[0]?.menuId || null) : null;
 
   $('visit-date').value =
@@ -510,10 +514,12 @@ function loadForm(v = null, proposal = null) {
 
 // Menu proposal
 function readBudget(){return window.menuBudget.parse($('budget-enabled').checked,$('budget-limit').value);}
-function proposalPlan(limit){return window.menuCourses.prepare(data.menus,$('proposal-mode').value,$('category').value,limit,id=>window.menuPreferences.allows(id));}
+function serviceMenus(){return window.menuService.menus(data.menus,$('meal-service').value);}
+function proposalPlan(limit){return window.menuCourses.prepare(serviceMenus(),$('proposal-mode').value,$('category').value,limit,id=>window.menuPreferences.allows(id));}
 function clearProposal(){currentProposal=null;$('proposal').hidden=true;}
 function updateBudget(){
- const enabled=$('budget-enabled').checked,mode=$('proposal-mode').value;
+ const enabled=$('budget-enabled').checked,mode=$('proposal-mode').value,service=$('meal-service').value;
+ $('price-guide').textContent=service==='takeout'?'持ち帰り税込参考価格。公式価格を確認済みの商品だけが対象です。店舗・時期・提供時間で異なります。':'店内税込参考価格。店舗・時期・サイズで異なります。朝食・店舗限定品は提供条件をご確認ください。';
  $('budget-limit').disabled=!enabled;
  for(const o of $('category').options)o.disabled=mode==='casual'&&['side','plate'].includes(o.value);
  if(mode==='casual'&&['side','plate'].includes($('category').value))$('category').value='main';
@@ -521,15 +527,15 @@ function updateBudget(){
  const b=readBudget(),plan=b.ok?proposalPlan(b.limit):null;
  $('budget-info').textContent=!b.ok?'1〜1,000,000円の整数を入力してください。':(mode==='single'?'提案対象：':'コースの起点候補：')+plan.count+'種類'+(enabled?'（予算内）':'');
  if(currentProposal){
-  const available=new Set(window.menuBudget.pool(data.menus,'all',b.limit,id=>window.menuPreferences.allows(id)).map(m=>m.id));
-  const anchor=window.menuBudget.pool(data.menus,$('category').value,b.limit,id=>window.menuPreferences.allows(id));
-  if(!b.ok||currentProposal.mode!==mode||!window.menuCourses.fits(currentProposal.items,b.limit)||!currentProposal.items.every(m=>available.has(m.id))||!anchor.some(m=>m.id===currentProposal.items[0].id)){clearProposal();speak('greeting');}
+  const available=new Set(window.menuBudget.pool(serviceMenus(),'all',b.limit,id=>window.menuPreferences.allows(id)).map(m=>m.id));
+  const anchor=window.menuBudget.pool(serviceMenus(),$('category').value,b.limit,id=>window.menuPreferences.allows(id));
+  if(!b.ok||currentProposal.mode!==mode||currentProposal.service!==service||!window.menuCourses.fits(currentProposal.items,b.limit)||!currentProposal.items.every(m=>available.has(m.id))||!anchor.some(m=>m.id===currentProposal.items[0].id)){clearProposal();speak('greeting');}
   else renderProposalPrice(b.limit);
  }
 }
 function renderProposalPrice(limit){
  const p=currentProposal;
- $('proposal-price').textContent=p.mode==='single'?window.menuBudget.label(p.items[0]):'合計：'+window.menuBudget.yen(p.price)+'（店内税込参考価格）';
+ $('proposal-price').textContent=p.mode==='single'?window.menuService.price(p.items[0],p.service):'合計：'+window.menuBudget.yen(p.price)+'（'+(p.service==='takeout'?'持ち帰り':'店内')+'税込参考価格）';
  $('proposal-remaining').textContent=limit===null?'':'予算残り：'+window.menuBudget.yen(limit-p.price);
  $('proposal-remaining').hidden=limit===null;
 }
@@ -538,12 +544,13 @@ function draw(){
  if(!b.ok){clearProposal();speak('greeting');status('予算を1〜1,000,000円の整数で入力してください。');return;}
  const p=proposalPlan(b.limit).draw(Math.random);
  if(!p){clearProposal();speak('greeting');status('条件に合う提案がありません。予算・カテゴリ・食事制限を確認してください。');return;}
- status();currentProposal=p;$('proposal-name').textContent=p.name;
+ status();p.service=$('meal-service').value;currentProposal=p;$('proposal-name').textContent=p.name;
+ $('proposal-service').textContent=window.menuService.names[p.service];
  const list=$('proposal-items');list.replaceChildren();list.hidden=p.mode==='single';
  if(p.mode!=='single')p.items.forEach(m=>list.append(node('li',m.name+'　'+window.menuBudget.yen(m.price))));
  renderProposalPrice(b.limit);$('proposal').hidden=false;
  const event=window.menuCourses.event(p.items);
- speak(event?'secret_negidaku':p.mode==='single'?'proposal':'course_'+p.mode,{menu:p.name,menuId:event?'omori_negidaku_gyoku':p.items[0].id});
+ speak(event?'secret_negidaku':p.service==='takeout'?'takeout':p.mode==='single'?'proposal':'course_'+p.mode,{menu:p.name,menuId:event?'omori_negidaku_gyoku':p.items[0].id});
  if(event)$('line').scrollIntoView({block:'start',behavior:'instant'});
 }
 
@@ -597,6 +604,8 @@ function saveVisit(e) {
     proposalId: formProposal,
     proposalItems: formProposalItems.map(i=>({...i})),
     proposalMode: formProposalMode,
+    service: $('visit-service').value,
+    proposalService: formProposalService,
 
     items: [...combined].map(([menuId, qty]) => ({
       menuId,
@@ -690,8 +699,8 @@ async function init() {
   try {
 
     [data, dialogue] = await Promise.all([
-      getJSON('./data/menus.json?v=012'),
-      getJSON('./data/dialogue.json?v=012')
+      getJSON('./data/menus.json?v=013'),
+      getJSON('./data/dialogue.json?v=013')
     ]);
 
     if (
@@ -721,6 +730,10 @@ window.menuPreferences.init(data, updateBudget);
     $('budget-limit').addEventListener('input', updateBudget);
     $('category').addEventListener('change', updateBudget);
     $('proposal-mode').addEventListener('change', updateBudget);
+    $('meal-service').addEventListener('change', updateBudget);
+    $('visit-service').addEventListener('change',()=>{
+      for(const row of $('order-items').children){for(const opt of row.querySelector('select').options){const m=menuById(opt.value);if(m)opt.textContent=m.name+' / '+window.menuService.price(m,$('visit-service').value);}}
+    });
     updateBudget();
     loadForm();
     refresh();
