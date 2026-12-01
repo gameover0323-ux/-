@@ -142,6 +142,10 @@ function showPortrait(path) {
 
 function speak(trigger, vars = {}) {
 
+  const line = $('line');
+  const special = trigger === 'secret_negidaku';
+  line.style.whiteSpace = special ? 'pre-wrap' : '';
+
   const candidates = dialogue.groups.flatMap(g =>
     (g.minLevel || 1) <= level()
       ? g.lines.filter(l =>
@@ -162,7 +166,7 @@ function speak(trigger, vars = {}) {
     pool.filter(x => x.l.id !== lastLine);
 
   const chosen =
-    pick(other.length ? other : pool);
+    pick(special ? pool : (other.length ? other : pool));
 
   if (!chosen) {
     $('line').textContent =
@@ -565,10 +569,12 @@ function draw() {
   renderProposalPrice(budget.limit);
   $('proposal').hidden = false;
 
-  speak('proposal', {
+  const event = currentProposal.id === 'omori_negidaku_gyoku';
+  speak(event ? 'secret_negidaku' : 'proposal', {
     menu: currentProposal.name,
     menuId: currentProposal.id
   });
+  if (event) $('line').scrollIntoView({block: 'start', behavior: 'instant'});
 }
 
 
@@ -713,8 +719,8 @@ async function init() {
   try {
 
     [data, dialogue] = await Promise.all([
-      getJSON('./data/menus.json?v=010'),
-      getJSON('./data/dialogue.json')
+      getJSON('./data/menus.json?v=011'),
+      getJSON('./data/dialogue.json?v=011')
     ]);
 
     if (

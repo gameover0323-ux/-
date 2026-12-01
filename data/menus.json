@@ -64,6 +64,23 @@
       "priceSourceType": "secondary"
     },
     {
+      "id": "omori_negidaku_gyoku",
+      "name": "大盛ねぎだくギョク",
+      "category": "bowl",
+      "active": true,
+      "description": "牛丼（大盛）＋ねぎだく＋玉子",
+      "price": 1020,
+      "priceUnit": "通常",
+      "priceSource": "https://www.yoshinoya.com/campaign/gyudon_fes_202610/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-01",
+      "requiresAllowed": [
+        "gyudon",
+        "negidaku",
+        "egg"
+      ]
+    },
+    {
       "id": "negitama_gyudon",
       "name": "ねぎ玉牛丼",
       "category": "bowl",
