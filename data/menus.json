@@ -971,6 +971,103 @@
       "priceUnit": "通常",
       "priceSource": "https://www.yoshinoya.com/menu/curry/gyu-blackcurry/",
       "priceSourceType": "official"
+    },
+    {
+      "id": "gyudon_small",
+      "name": "牛丼（小盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 465,
+      "priceUnit": "小盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+      "priceSourceType": "official",
+      "requiresAllowed": [
+        "gyudon"
+      ]
+    },
+    {
+      "id": "gyudon_head",
+      "name": "牛丼（アタマの大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 674,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+      "priceSourceType": "official",
+      "requiresAllowed": [
+        "gyudon"
+      ]
+    },
+    {
+      "id": "gyudon_large",
+      "name": "牛丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 740,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+      "priceSourceType": "official",
+      "requiresAllowed": [
+        "gyudon"
+      ]
+    },
+    {
+      "id": "gyudon_extra",
+      "name": "牛丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 938,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+      "priceSourceType": "official",
+      "requiresAllowed": [
+        "gyudon"
+      ]
+    },
+    {
+      "id": "gyudon_mega",
+      "name": "牛丼（超特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1059,
+      "priceUnit": "超特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+      "priceSourceType": "official",
+      "requiresAllowed": [
+        "gyudon"
+      ]
+    },
+    {
+      "id": "negidaku_gyudon_large",
+      "name": "ねぎだく牛丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 902,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
+      "priceSourceType": "official",
+      "requiresAllowed": [
+        "gyudon",
+        "negidaku_gyudon",
+        "negidaku"
+      ]
+    },
+    {
+      "id": "asari",
+      "name": "あさり汁",
+      "category": "side",
+      "active": true,
+      "description": "",
+      "price": 228,
+      "priceUnit": "通常",
+      "priceSource": "https://www.yoshinoya.com/menu/sidemenu/asari-jiru/",
+      "priceSourceType": "official"
     }
   ],
   "priceInfo": {

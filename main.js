@@ -7,6 +7,8 @@ let data, dialogue, visits = [],
     currentProposal = null,
     editingId = null,
     formProposal = null,
+    formProposalItems = [],
+    formProposalMode = 'single',
     lastLine = null,
     portraitToken = 0,
     storageWarning = '';
@@ -32,8 +34,7 @@ const menuById = id =>
 const friendship = () =>
   visits.reduce((sum, v) =>
     sum + 10 + (
-      v.proposalId &&
-      v.items.some(i => i.menuId === v.proposalId)
+      window.menuCourses.adopted(v)
       ? 5 : 0
     ), 0);
 
@@ -340,11 +341,10 @@ function renderHistory() {
     }
 
     if (
-      v.proposalId &&
-      v.items.some(i => i.menuId === v.proposalId)
+      window.menuCourses.adopted(v)
     ) {
       card.append(
-        node('small', '泉の提案を採用')
+        node('small', v.proposalMode && v.proposalMode !== 'single' ? (window.menuCourses.names[v.proposalMode]||'泉のコース')+'を採用' : '泉の提案を採用')
       );
     }
 
@@ -472,8 +472,11 @@ function loadForm(v = null, proposal = null) {
 
   editingId = v?.id || null;
 
-  formProposal =
-    v?.proposalId || proposal || null;
+  formProposalItems = v
+    ? (Array.isArray(v.proposalItems) ? v.proposalItems : v.proposalId ? [{menuId:v.proposalId,qty:1}] : [])
+    : proposal ? proposal.items.map(m=>({menuId:m.id,qty:1})) : [];
+  formProposalMode = v?.proposalMode || proposal?.mode || 'single';
+  formProposal = formProposalMode==='single' ? (formProposalItems[0]?.menuId || null) : null;
 
   $('visit-date').value =
     v?.date || today();
@@ -490,15 +493,13 @@ function loadForm(v = null, proposal = null) {
       addItem(i.menuId, i.qty)
     );
   } else {
-    addItem(proposal || '');
+    if(formProposalItems.length)formProposalItems.forEach(i=>addItem(i.menuId,i.qty));
+    else addItem();
   }
 
-  $('adopted-info').hidden = !formProposal;
-
-  $('adopted-info').textContent =
-    formProposal
-      ? `提案：${menuById(formProposal)?.name || formProposal}（実際に注文した場合に採用として記録）`
-      : '';
+  $('adopted-info').hidden = !formProposalItems.length;
+  $('adopted-info').textContent = formProposalItems.length
+    ? '提案：'+formProposalItems.map(i=>menuById(i.menuId)?.name||i.menuId).join('＋')+'（全品を実際に注文した場合に採用として記録）' : '';
 
   $('save-visit').textContent =
     editingId ? '変更を保存' : '来店を保存';
@@ -508,75 +509,43 @@ function loadForm(v = null, proposal = null) {
 
 
 // Menu proposal
-
-function readBudget() {
-  return window.menuBudget.parse($('budget-enabled').checked, $('budget-limit').value);
+function readBudget(){return window.menuBudget.parse($('budget-enabled').checked,$('budget-limit').value);}
+function proposalPlan(limit){return window.menuCourses.prepare(data.menus,$('proposal-mode').value,$('category').value,limit,id=>window.menuPreferences.allows(id));}
+function clearProposal(){currentProposal=null;$('proposal').hidden=true;}
+function updateBudget(){
+ const enabled=$('budget-enabled').checked,mode=$('proposal-mode').value;
+ $('budget-limit').disabled=!enabled;
+ for(const o of $('category').options)o.disabled=mode==='casual'&&['side','plate'].includes(o.value);
+ if(mode==='casual'&&['side','plate'].includes($('category').value))$('category').value='main';
+ $('course-guide').textContent=mode==='casual'?'主食1品＋副菜1〜2品。カテゴリは主食の種類です。':mode==='full'?'全カテゴリから3〜5品。カテゴリ指定時は最低1品が該当します。無理に完食する必要はありません。':'選んだカテゴリから1品を提案します。';
+ const b=readBudget(),plan=b.ok?proposalPlan(b.limit):null;
+ $('budget-info').textContent=!b.ok?'1〜1,000,000円の整数を入力してください。':(mode==='single'?'提案対象：':'コースの起点候補：')+plan.count+'種類'+(enabled?'（予算内）':'');
+ if(currentProposal){
+  const available=new Set(window.menuBudget.pool(data.menus,'all',b.limit,id=>window.menuPreferences.allows(id)).map(m=>m.id));
+  const anchor=window.menuBudget.pool(data.menus,$('category').value,b.limit,id=>window.menuPreferences.allows(id));
+  if(!b.ok||currentProposal.mode!==mode||!window.menuCourses.fits(currentProposal.items,b.limit)||!currentProposal.items.every(m=>available.has(m.id))||!anchor.some(m=>m.id===currentProposal.items[0].id)){clearProposal();speak('greeting');}
+  else renderProposalPrice(b.limit);
+ }
 }
-
-function proposalPool(limit) {
-  return window.menuBudget.pool(data.menus, $('category').value, limit, id => window.menuPreferences.allows(id));
+function renderProposalPrice(limit){
+ const p=currentProposal;
+ $('proposal-price').textContent=p.mode==='single'?window.menuBudget.label(p.items[0]):'合計：'+window.menuBudget.yen(p.price)+'（店内税込参考価格）';
+ $('proposal-remaining').textContent=limit===null?'':'予算残り：'+window.menuBudget.yen(limit-p.price);
+ $('proposal-remaining').hidden=limit===null;
 }
-
-function updateBudget() {
-  const enabled = $('budget-enabled').checked;
-  $('budget-limit').disabled = !enabled;
-  const b = readBudget();
-  const pool = b.ok ? proposalPool(b.limit) : [];
-  $('budget-info').textContent = !b.ok ? '1〜1,000,000円の整数を入力してください。' :
-    '提案対象：' + pool.length + '種類' + (enabled ? '（予算内・価格登録済み）' : '');
-  if(currentProposal && !pool.some(m=>m.id===currentProposal.id)){
-    currentProposal=null;
-    $('proposal').hidden=true;
-    speak('greeting');
-  }else if(currentProposal){
-    renderProposalPrice(b.limit);
-  }
+function draw(){
+ const b=readBudget();
+ if(!b.ok){clearProposal();speak('greeting');status('予算を1〜1,000,000円の整数で入力してください。');return;}
+ const p=proposalPlan(b.limit).draw(Math.random);
+ if(!p){clearProposal();speak('greeting');status('条件に合う提案がありません。予算・カテゴリ・食事制限を確認してください。');return;}
+ status();currentProposal=p;$('proposal-name').textContent=p.name;
+ const list=$('proposal-items');list.replaceChildren();list.hidden=p.mode==='single';
+ if(p.mode!=='single')p.items.forEach(m=>list.append(node('li',m.name+'　'+window.menuBudget.yen(m.price))));
+ renderProposalPrice(b.limit);$('proposal').hidden=false;
+ const event=window.menuCourses.event(p.items);
+ speak(event?'secret_negidaku':p.mode==='single'?'proposal':'course_'+p.mode,{menu:p.name,menuId:event?'omori_negidaku_gyoku':p.items[0].id});
+ if(event)$('line').scrollIntoView({block:'start',behavior:'instant'});
 }
-
-function renderProposalPrice(limit) {
-  $('proposal-price').textContent = window.menuBudget.label(currentProposal);
-  $('proposal-remaining').textContent = limit===null ? '' : '予算残り：' + window.menuBudget.yen(limit-currentProposal.price);
-  $('proposal-remaining').hidden = limit===null;
-}
-
-function draw() {
-
-  const budget = readBudget();
-  if (!budget.ok) {
-    currentProposal = null;
-    $('proposal').hidden = true;
-    status('予算を1〜1,000,000円の整数で入力してください。');
-    return;
-  }
-  const pool = proposalPool(budget.limit);
-
-  if (!pool.length) {
-    currentProposal = null;
-    $('proposal').hidden = true;
-
-    status(budget.limit===null ? 'このカテゴリには提案できる商品がありません。' : '予算内で提案できる商品がありません。予算やカテゴリ、食事制限を確認してください。');
-
-    return;
-  }
-
-  status();
-
-  currentProposal = pick(pool);
-
-  $('proposal-name').textContent =
-    currentProposal.name;
-
-  renderProposalPrice(budget.limit);
-  $('proposal').hidden = false;
-
-  const event = currentProposal.id === 'omori_negidaku_gyoku';
-  speak(event ? 'secret_negidaku' : 'proposal', {
-    menu: currentProposal.name,
-    menuId: currentProposal.id
-  });
-  if (event) $('line').scrollIntoView({block: 'start', behavior: 'instant'});
-}
-
 
 // Save visit
 
@@ -626,6 +595,8 @@ function saveVisit(e) {
     review: $('review').value.trim(),
 
     proposalId: formProposal,
+    proposalItems: formProposalItems.map(i=>({...i})),
+    proposalMode: formProposalMode,
 
     items: [...combined].map(([menuId, qty]) => ({
       menuId,
@@ -719,8 +690,8 @@ async function init() {
   try {
 
     [data, dialogue] = await Promise.all([
-      getJSON('./data/menus.json?v=011'),
-      getJSON('./data/dialogue.json?v=011')
+      getJSON('./data/menus.json?v=012'),
+      getJSON('./data/dialogue.json?v=012')
     ]);
 
     if (
@@ -749,6 +720,7 @@ window.menuPreferences.init(data, updateBudget);
     $('budget-enabled').addEventListener('change', updateBudget);
     $('budget-limit').addEventListener('input', updateBudget);
     $('category').addEventListener('change', updateBudget);
+    $('proposal-mode').addEventListener('change', updateBudget);
     updateBudget();
     loadForm();
     refresh();
@@ -774,7 +746,7 @@ window.menuPreferences.init(data, updateBudget);
         return;
       }
 
-      loadForm(null, currentProposal.id);
+      loadForm(null, currentProposal);
       showPage('records');
     };
 
