@@ -48,3 +48,6 @@
   overflow-wrap: normal;
   word-break: normal;
 }
+
+/* Single-line speech, independent of mascot width. */
+.mochi-root .mochi-bubble { width:max-content; max-width:none; min-width:max-content; white-space:nowrap; overflow-wrap:normal; word-break:normal; }

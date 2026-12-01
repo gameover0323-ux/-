@@ -211,13 +211,24 @@ function runSingleMochi(cfg, doc, win) {
   const message = doc.getElementById('mochi-status');
   if (!toggle || !recall || !message) return;
   const size = cfg.size;
-  const state = {enabled:false,x:null,y:null};
+  const select = doc.getElementById('mochi-character');
+  const assetStatus = doc.getElementById('mochi-asset-status');
+  const heading = doc.getElementById('mochi-name');
+  const characters = win.mochiCharacters || {};
+  const youConfig = characters.you;
+  const chikaConfig = {...cfg,name:'ちかもち'};
+  let active = chikaConfig;
+  let youFrames = null;
+  let requested = 'chika';
+  const state = {enabled:false,x:null,y:null,character:'chika'};
+  const original = cfg;
   let storageError = false;
   try {
     const raw = win.localStorage.getItem(cfg.key);
     if(raw) {
       const saved = JSON.parse(raw);
       state.enabled = saved?.enabled === true;
+      requested = saved?.character === 'you' ? 'you' : 'chika';
       if(Number.isFinite(saved?.x) && Number.isFinite(saved?.y)) {
         state.x = saved.x;
         state.y = saved.y;
@@ -229,6 +240,7 @@ function runSingleMochi(cfg, doc, win) {
   let holdTimer=null,followTimer=null,followTalk=null,arriveJump=null;
   let press=null,world=null,target=null,arrived=false,walking=false;
   let preloaded=[];
+  function frameUrl(file){return active.frames?.[file] || active.base+file;}
   const choose = a => a[Math.floor(Math.random()*a.length)];
   const timeout=(f,t)=>win.setTimeout(f,t);
   const interval=(f,t)=>win.setInterval(f,t);
@@ -238,9 +250,11 @@ function runSingleMochi(cfg, doc, win) {
     toggle.textContent = state.enabled ? 'もち機能：ON' : 'もち機能：OFF';
     toggle.setAttribute('aria-pressed',String(state.enabled));
     recall.disabled = !state.enabled;
+    if(heading) heading.textContent = active.name;
+    if(select) select.value = state.character;
     message.textContent = storageError
       ? '設定を端末に保存できない場合があります。'
-      : state.enabled ? 'ちかもちが画面に登場しています。' : 'もち機能はオフです。';
+      : state.enabled ? active.name+'が画面に登場しています。' : 'もち機能はオフです。';
   }
   function persist(){
     try { win.localStorage.setItem(cfg.key,JSON.stringify(state)); storageError=false; }
@@ -270,7 +284,7 @@ function runSingleMochi(cfg, doc, win) {
     return {x:clamp(x-size/2,b.minX,b.maxX)+size/2,y:clamp(y-size/2,b.minY,b.maxY)+size/2};
   }
   function setFrame(file){
-    if(img)img.src=cfg.base+file;
+    if(img)img.src=frameUrl(file);
   }
   function stopAnimation(){
     frameToken++;cancelTimeout(frameTimer);frameTimer=null;
@@ -309,23 +323,23 @@ function runSingleMochi(cfg, doc, win) {
     idleMotion=interval(()=>{
       if(mode!=='idle'||frameTimer!==null||press||world)return;
       const r=Math.random();
-      if(r<0.3)play(cfg.anims.idleBlink,null,()=>{if(mode==='idle')normal();});
+      if(r<0.3)play(active.anims.idleBlink,null,()=>{if(mode==='idle')normal();});
       else if(r<0.6) {
-        play(cfg.anims.idleJump,null,()=>{
+        play(active.anims.idleJump,null,()=>{
           if(mode!=='idle')return;
-          if(Math.random()<0.5)play(cfg.anims.idleJump,null,()=>{if(mode==='idle')normal();});
+          if(Math.random()<0.5)play(active.anims.idleJump,null,()=>{if(mode==='idle')normal();});
           else normal();
         });
       }
     },5000);
     idleText=interval(()=>{
-      if(mode==='idle'&&!press&&!world&&Math.random()<0.3)say(cfg.idleTexts);
+      if(mode==='idle'&&!press&&!world&&Math.random()<0.3)say(active.idleTexts);
     },10000);
   }
   function tap(){
     if(!root||!state.enabled)return;
     stopIdle();mode='tap';
-    play(cfg.anims.tap,step=>{if(step.text)say(cfg.tapTexts,4000);},startIdle);
+    play(active.anims.tap,step=>{if(step.text)say(active.tapTexts,4000);},startIdle);
   }
   function directionToTarget(){
     const c=center(),dx=target.x-c.x,dy=target.y-c.y;
@@ -357,11 +371,11 @@ function runSingleMochi(cfg, doc, win) {
     if(arrived||mode!=='follow')return;
     arrived=true;walking=false;stopAnimation();
     setFrame(cfg.dir[direction]?.normal||'mochi_nomal.png');
-    say(cfg.arriveTexts,2500);
+    say(active.arriveTexts,2500);
     cancelInterval(arriveJump);
     arriveJump=interval(()=>{
       if(mode==='follow'&&arrived){
-        play(cfg.anims.idleJump,null,()=>{
+        play(active.anims.idleJump,null,()=>{
           if(mode==='follow'&&arrived)setFrame(cfg.dir[direction]?.normal||'mochi_nomal.png');
         });
       }
@@ -381,7 +395,7 @@ function runSingleMochi(cfg, doc, win) {
     walking=true;
     const next=directionToTarget(),turn=turnSteps(next);
     direction=next;
-    play([...turn,...(cfg.walk[next]||[])],step=>{if(step.move)moveStep();},()=>{
+    play([...turn,...(active.walk[next]||[])],step=>{if(step.move)moveStep();},()=>{
       walking=false;if(mode==='follow'&&!arrived)walk();
     });
   }
@@ -405,7 +419,7 @@ function runSingleMochi(cfg, doc, win) {
       if(!world||press||!root)return;
       stopIdle();stopAnimation();mode='follow';
       target=targetAt(world.latestX,world.latestY);arrived=false;walking=false;
-      followTalk=interval(()=>{if(mode==='follow'&&!arrived)say(cfg.followTexts);},5000);
+      followTalk=interval(()=>{if(mode==='follow'&&!arrived)say(active.followTexts);},5000);
       walk();
     },cfg.followHold);
   }
@@ -454,7 +468,7 @@ function runSingleMochi(cfg, doc, win) {
       holdTimer=timeout(()=>{
         if(!press||!root)return;
         mode='drag';
-        play(cfg.anims.lift,null,()=>{if(mode==='drag')setFrame('mochi_up5.png');});
+        play(active.anims.lift,null,()=>{if(mode==='drag')setFrame('mochi_up5.png');});
       },cfg.hold);
     });
     root.addEventListener('pointermove',e=>{
@@ -469,7 +483,7 @@ function runSingleMochi(cfg, doc, win) {
       press=null;cancelTimeout(holdTimer);holdTimer=null;
       if(wasDrag){
         persist();mode='land';
-        play(cfg.anims.land,step=>{if(step.click)clickSafeUnderFoot();},startIdle);
+        play(active.anims.land,step=>{if(step.click)clickSafeUnderFoot();},startIdle);
       }else tap();
     });
     const cancel=e=>{
@@ -486,19 +500,19 @@ function runSingleMochi(cfg, doc, win) {
   function preload(){
     if(preloaded.length)return;
     const names=new Set(['mochi_nomal.png',...Object.values(cfg.dir).map(x=>x.normal)]);
-    [...Object.values(cfg.anims),...Object.values(cfg.walk)].forEach(steps=>steps.forEach(x=>names.add(x.file)));
-    preloaded=[...names].map(name=>{const picture=new win.Image();picture.src=cfg.base+name;return picture;});
+    [...Object.values(active.anims),...Object.values(active.walk)].forEach(steps=>steps.forEach(x=>names.add(x.file)));
+    preloaded=[...names].map(name=>{const picture=new win.Image();picture.src=frameUrl(name);return picture;});
   }
   function create(){
     if(root)return;
     root=doc.createElement('div');root.id='mochiRoot';root.className='mochi-root';
-    root.setAttribute('role','button');root.setAttribute('aria-label','ちかもち。タップで会話、長押しで移動');root.tabIndex=0;
+    root.setAttribute('role','button');root.setAttribute('aria-label',active.name+'。タップで会話、長押しで移動');root.tabIndex=0;
     bubble=doc.createElement('div');bubble.className='mochi-bubble';
-    img=doc.createElement('img');img.className='mochi-img';img.alt='ちかもち';img.draggable=false;
+    img=doc.createElement('img');img.className='mochi-img';img.alt=active.name;img.draggable=false;
     img.addEventListener('error',()=>{
       if(!img)return;
-      const fallback=cfg.base+'mochi_nomal.png';
-      if(!img.src.endsWith(fallback.replace(/^\.\//,'')))img.src=fallback;
+      const fallback=new URL(frameUrl('mochi_nomal.png'),doc.baseURI).href;
+      if(img.src!==fallback)img.src=fallback;
       else message.textContent='もち画像を読み込めませんでした。';
     });
     root.append(bubble,img);doc.body.append(root);
@@ -554,8 +568,57 @@ function runSingleMochi(cfg, doc, win) {
     if(world)endWorld();
     if(press){press=null;cancelTimeout(holdTimer);holdTimer=null;startIdle();}
   });
+  function selectCharacter(id,save=true){
+    if(id==='you'&&!youFrames){renderStatus();return;}
+    if(id!=='you'&&id!=='chika')return;
+    if(id==='you'){
+      const d=youConfig.dialogue;
+      const tap=[{file:'mochi_tap_start.png',frames:2},...original.anims.tap];
+      // Both diagonal groups use their actual chronological source-frame order.
+      const walk={...original.walk,
+        downRight:[{file:'msita_1.png',frames:6},{file:'msita_2.png',frames:6,move:true},{file:'msita_3.png',frames:6,move:true},{file:'msita_4.png',frames:6},{file:'msita_nomal.png',frames:10}],
+        downLeft:[{file:'hsita_1.png',frames:6},{file:'hsita_2.png',frames:6,move:true},{file:'hsita_3.png',frames:6,move:true},{file:'hsita_4.png',frames:6},{file:'hsita_nomal.png',frames:10}]
+      };
+      active={...original,name:youConfig.name,frames:youFrames,anims:{...original.anims,tap},walk,tapTexts:d.tap,idleTexts:d.idle,followTexts:d.follow,arriveTexts:d.arrive};
+    }else active=chikaConfig;
+    remove();preloaded=[];state.character=id;requested=id;
+    if(state.enabled)create();
+    if(save)persist();else renderStatus();
+  }
+  if(select) select.addEventListener('change',()=>selectCharacter(select.value));
+  function loadYou(){
+    if(!youConfig||!select)return;
+    const option=select.querySelector('option[value="you"]');
+    const picture=new win.Image();
+    picture.onload=()=>{
+      try{
+        if(picture.naturalWidth!==youConfig.width||picture.naturalHeight!==youConfig.height)throw Error('Unexpected atlas size');
+        const canvas=doc.createElement('canvas');
+        const n=youConfig.frameSize;
+        canvas.width=canvas.height=n;
+        const ctx=canvas.getContext('2d');
+        if(!ctx)throw Error('Canvas unavailable');
+        const frames={};
+        youConfig.frames.forEach((name,i)=>{
+          ctx.clearRect(0,0,n,n);
+          ctx.drawImage(picture,(i%youConfig.columns)*n,Math.floor(i/youConfig.columns)*n,n,n,0,0,n,n);
+          frames[name]=canvas.toDataURL('image/png');
+        });
+        const needed=new Set(['mochi_tap_start.png','mochi_nomal.png',...Object.values(original.dir).map(x=>x.normal)]);
+        [...Object.values(original.anims),...Object.values(original.walk)].forEach(steps=>steps.forEach(x=>needed.add(x.file)));
+        if([...needed].some(name=>!frames[name]))throw Error('Frame missing');
+        youFrames=frames;
+        if(option)option.disabled=false;
+        if(assetStatus)assetStatus.textContent='ちかもち・ようもちから選べます。';
+        if(requested==='you')selectCharacter('you',false);
+      }catch(error){if(assetStatus)assetStatus.textContent='ようもちの画像を読み込めませんでした。ちかもちで遊べます。';}
+    };
+    picture.onerror=()=>{if(assetStatus)assetStatus.textContent='ようもちの画像は準備中です。ちかもちで遊べます。';};
+    picture.src=youConfig.atlas;
+  }
   renderStatus();
   if(state.enabled)create();
+  loadYou();
 }
 
 runSingleMochi({
