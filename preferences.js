@@ -5,19 +5,23 @@ window.menuPreferences = (() => {
   const KEY = 'izumi_food_preferences_v1';
 
   let state = null;
+  let requirements = new Map();
+
+  function permitted(id, settings) {
+    const allowsOne = key => settings.mode === 'allow' ? settings.allowed.includes(key) : !settings.excluded.includes(key);
+    return allowsOne(id) && (requirements.get(id) || []).every(allowsOne);
+  }
 
   function allows(id) {
 
     if (!state) return false;
 
-    if (state.mode === 'allow') {
-      return state.allowed.includes(id);
-    }
-
-    return !state.excluded.includes(id);
+    return permitted(id, state);
   }
 
   function init(data, onSaved) {
+
+    requirements = new Map(data.menus.filter(m => Array.isArray(m.requiresAllowed)).map(m => [m.id, m.requiresAllowed]));
 
     const other = document.getElementById('other');
 
@@ -82,7 +86,7 @@ window.menuPreferences = (() => {
 
       <p class="muted">
         苦手な商品や、食べられない商品を
-        通常のメニュー抽選から除外できます。
+        通常のメニュー抽選から除外できます。セット商品は構成する登録商品も許可されている必要があります。
       </p>
 
       <label for="food-mode">
@@ -188,9 +192,7 @@ window.menuPreferences = (() => {
 
     function draftAllows(id) {
 
-      return draft.mode === 'allow'
-        ? draft.allowed.includes(id)
-        : !draft.excluded.includes(id);
+      return permitted(id, draft);
     }
 
     function updateCount() {
