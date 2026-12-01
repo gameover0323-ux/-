@@ -274,7 +274,8 @@ function renderDictionary() {
       node(
         'p',
         `注文数：${counts.get(m.id) || 0} 点`
-      )
+      ),
+      node('p', window.menuBudget.label(m), 'menu-price')
     );
 
     if (m.description) {
@@ -417,7 +418,7 @@ function addItem(id = '', qty = 1) {
   data.menus
     .filter(m => m.active || m.id === id)
     .forEach(m =>
-      select.append(option(m.id, m.name))
+      select.append(option(m.id, m.name + ' / ' + window.menuBudget.label(m)))
     );
 
   if (id && !menuById(id)) {
@@ -504,21 +505,52 @@ function loadForm(v = null, proposal = null) {
 
 // Menu proposal
 
+function readBudget() {
+  return window.menuBudget.parse($('budget-enabled').checked, $('budget-limit').value);
+}
+
+function proposalPool(limit) {
+  return window.menuBudget.pool(data.menus, $('category').value, limit, id => window.menuPreferences.allows(id));
+}
+
+function updateBudget() {
+  const enabled = $('budget-enabled').checked;
+  $('budget-limit').disabled = !enabled;
+  const b = readBudget();
+  const pool = b.ok ? proposalPool(b.limit) : [];
+  $('budget-info').textContent = !b.ok ? '1〜1,000,000円の整数を入力してください。' :
+    '提案対象：' + pool.length + '種類' + (enabled ? '（予算内・価格登録済み）' : '');
+  if(currentProposal && !pool.some(m=>m.id===currentProposal.id)){
+    currentProposal=null;
+    $('proposal').hidden=true;
+    speak('greeting');
+  }else if(currentProposal){
+    renderProposalPrice(b.limit);
+  }
+}
+
+function renderProposalPrice(limit) {
+  $('proposal-price').textContent = window.menuBudget.label(currentProposal);
+  $('proposal-remaining').textContent = limit===null ? '' : '予算残り：' + window.menuBudget.yen(limit-currentProposal.price);
+  $('proposal-remaining').hidden = limit===null;
+}
+
 function draw() {
 
-  const cat = $('category').value;
-
-  const pool = data.menus.filter(m =>
-  m.active &&
-  window.menuPreferences.allows(m.id) &&
-  (cat === 'all' || m.category === cat)
-);
+  const budget = readBudget();
+  if (!budget.ok) {
+    currentProposal = null;
+    $('proposal').hidden = true;
+    status('予算を1〜1,000,000円の整数で入力してください。');
+    return;
+  }
+  const pool = proposalPool(budget.limit);
 
   if (!pool.length) {
     currentProposal = null;
     $('proposal').hidden = true;
 
-    status('このカテゴリには提案できる商品がありません。');
+    status(budget.limit===null ? 'このカテゴリには提案できる商品がありません。' : '予算内で提案できる商品がありません。予算やカテゴリ、食事制限を確認してください。');
 
     return;
   }
@@ -530,6 +562,7 @@ function draw() {
   $('proposal-name').textContent =
     currentProposal.name;
 
+  renderProposalPrice(budget.limit);
   $('proposal').hidden = false;
 
   speak('proposal', {
@@ -680,7 +713,7 @@ async function init() {
   try {
 
     [data, dialogue] = await Promise.all([
-      getJSON('./data/menus.json'),
+      getJSON('./data/menus.json?v=010'),
       getJSON('./data/dialogue.json')
     ]);
 
@@ -694,24 +727,11 @@ async function init() {
 
     canSave = loadVisits();
 
-window.menuPreferences.init(data, () => {
-
-  if (
-    currentProposal &&
-    !window.menuPreferences.allows(currentProposal.id)
-  ) {
-
-    currentProposal = null;
-
-    $('proposal').hidden = true;
-
-    speak('greeting');
-  }
-
-});
+window.menuPreferences.init(data, updateBudget);
 
     $('category').append(
-      option('all', '全メニュー')
+      option('all', '全メニュー'),
+      option('main', 'メイン料理のみ')
     );
 
     data.categories.forEach(c =>
@@ -720,6 +740,10 @@ window.menuPreferences.init(data, () => {
       )
     );
 
+    $('budget-enabled').addEventListener('change', updateBudget);
+    $('budget-limit').addEventListener('input', updateBudget);
+    $('category').addEventListener('change', updateBudget);
+    updateBudget();
     loadForm();
     refresh();
     speak('greeting');
