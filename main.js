@@ -509,9 +509,10 @@ function draw() {
   const cat = $('category').value;
 
   const pool = data.menus.filter(m =>
-    m.active &&
-    (cat === 'all' || m.category === cat)
-  );
+  m.active &&
+  window.menuPreferences.allows(m.id) &&
+  (cat === 'all' || m.category === cat)
+);
 
   if (!pool.length) {
     currentProposal = null;
