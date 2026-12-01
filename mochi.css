@@ -39,4 +39,12 @@
 .mochi-root { cursor: grab; -webkit-user-select:none; -webkit-touch-callout:none; }
 .mochi-root:active { cursor: grabbing; }
 .mochi-root:focus-visible { outline:2px solid #a4552b; outline-offset:2px; border-radius:12px; }
-.mochi-bubble { max-width:160px; white-space:normal; text-align:center; line-height:1.25; overflow-wrap:anywhere; }
+.mochi-bubble {
+  width: max-content;
+  max-width: none;
+  white-space: nowrap;
+  text-align: center;
+  line-height: 1.25;
+  overflow-wrap: normal;
+  word-break: normal;
+}
