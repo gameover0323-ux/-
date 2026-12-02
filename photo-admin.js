@@ -43,7 +43,21 @@
   $('photo').hidden=true;$('photo').style.display='none';
   if(url)URL.revokeObjectURL(url);url=null;
  }
- function clearAll(){clearImage();rows=[];selected=null;publicationReady=false;purgeReady=false;publications.clear();representatives.clear();$('public-check').textContent='';$('submissions').replaceChildren();$('detail').hidden=true;$('counts').textContent='';$('image-status').textContent='';note('');}
+ function clearAll(){$('report-list').replaceChildren();$('report-admin-status').textContent='';clearImage();rows=[];selected=null;publicationReady=false;purgeReady=false;publications.clear();representatives.clear();$('public-check').textContent='';$('submissions').replaceChildren();$('detail').hidden=true;$('counts').textContent='';$('image-status').textContent='';note('');}
+ async function loadReports(){
+  $('report-list').replaceChildren();
+  try{
+   const r=await client.rpc('list_menu_photo_reports_v029');if(r.error)throw r.error;
+   const entries=r.data||[];$('report-admin-status').textContent=entries.length+'件の未対応通報（最大100件表示）';
+   for(const x of entries){
+    const item=document.createElement('div');item.className='panel';
+    const row=rows.find(y=>y.id===x.photo_id);
+    const p=document.createElement('p');p.textContent=(row?title(row)+'／'+String(row.display_name||'名無し'):'削除済み・対象なし')+'：'+({rights:'権利・個人情報',removal:'削除希望',inappropriate:'不適切・迷惑行為',other:'その他'}[x.reason]||'その他');item.append(p);
+    if(row){const open=document.createElement('button');open.className='quiet';open.textContent='対象写真を確認';open.addEventListener('click',async()=>{if(!admin||working)return;$('filter').value='all';renderOptions();$('submissions').value=row.id;await show();$('detail').scrollIntoView({block:'start'});});item.append(open);}
+    const resolve=document.createElement('button');resolve.className='quiet';resolve.textContent='対応済みにする';resolve.addEventListener('click',async()=>{if(!admin||working||!window.confirm('通報を対応済みにしますか？ 写真は自動削除されません。'))return;working=true;controls();try{const a=await client.rpc('resolve_menu_photo_report_v029',{p_id:x.id});if(a.error||a.data!==true)throw a.error||Error('resolve');await loadReports();}catch{$('report-admin-status').textContent='通報の更新に失敗しました。';}finally{working=false;controls();}});item.append(resolve);$('report-list').append(item);
+   }
+  }catch{$('report-admin-status').textContent='通報機能：サーバー設定未確認・取得失敗';}
+ }
  async function list(){
   if(!admin||working)return;
   working=true;clearAll();controls();note('投稿一覧を取得中…');
@@ -53,7 +67,7 @@
    if(r.error)throw r.error;rows=r.data||[];
    const [p,m]=await Promise.all([client.from('published_menu_photos').select('photo_id,menu_id,storage_path,published_at').limit(300),client.rpc('get_menu_photo_representatives')]);
    if(p.error||m.error)throw p.error||m.error;
-   publications=new Map((p.data||[]).map(x=>[x.photo_id,x]));representatives=new Map((m.data||[]).map(x=>[x.menu_id,x.photo_id]));publicationReady=true;const ready=await client.rpc('menu_photo_purge_ready');purgeReady=!ready.error&&ready.data===true;note('一覧を取得しました。');
+   publications=new Map((p.data||[]).map(x=>[x.photo_id,x]));representatives=new Map((m.data||[]).map(x=>[x.menu_id,x.photo_id]));publicationReady=true;const ready=await client.rpc('menu_photo_purge_ready');purgeReady=!ready.error&&ready.data===true;await loadReports();note('一覧を取得しました。');
   }catch(e){note('一覧・公開設定の取得失敗（'+err(e)+'）。SQL設定を確認してください。公開・却下・削除操作は停止しています。');}
   finally{working=false;renderOptions();controls();}
  }
