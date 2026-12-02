@@ -4,12 +4,17 @@
  const base='https://rependcvbsqttqfbflxq.supabase.co',key='sb_publishable_uMJUgGny2Kc0ahmc7ZEgbQ_TF5vR5K1';
  let reader=null,writer=null,menus=[],enabled=false,widget=null,token='',session=null,busy=false,submitted=false,blob=null,preview=null,fileJob=0,epoch=0,offset=0,loading=false,urls=[];
  const pageSize=8;
+ const trial=new URLSearchParams(location.search).get('trial')==='1';
+ let trialReady=false;
  const note=s=>{$('post-status').textContent=s;};
  const pathOK=(id,path)=>typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)&&path===id+'.jpg';
  function controls(){
   $('form-fields').disabled=!enabled||busy||submitted||!$('menu').value;
   $('send').disabled=!enabled||busy||submitted||!blob||!$('menu').value||!$('consent').checked||(!session&&!token);
-  $('retry').disabled=!enabled||busy||submitted||!!session||widget===null;
+  $('retry').disabled=(!enabled&&!trialReady)||busy||submitted||!!session||widget===null;
+  $('trial-panel').hidden=!trial;
+  $('trial-login').disabled=!trialReady||busy||!!session||!token;
+  $('trial-check').disabled=!trialReady||busy||!session||submitted;
   $('category').disabled=!menus.length||busy;
   $('menu').disabled=!menus.length||busy;
   $('more').disabled=loading;
@@ -79,23 +84,51 @@
  $('menu').addEventListener('change',()=>{resetFile();gallery();});
  $('more').addEventListener('click',()=>gallery(false));
  $('retry').addEventListener('click',()=>{token='';if(widget!==null)window.turnstile.reset(widget);controls();});
- async function enablePosting(){
-  // The database switch must explicitly return true. Missing RPC or any error fails closed.
+ function setupCaptcha(){
+  if(!window.turnstile)throw Error('captcha unavailable');
+  widget=window.turnstile.render('#captcha',{sitekey:'0x4AAAAAAGb8K1QLt49bXdU2',language:'ja',size:'flexible',callback:t=>{token=t;controls();},'expired-callback':()=>{token='';controls();},'error-callback':()=>{token='';note('認証に失敗しました。やり直してください。');controls();},'timeout-callback':()=>{token='';controls();}});
+ }
+ async function checkTrial(){
+  enabled=false;
+  if(!session){$('gate').textContent='限定試験：先に匿名アカウントを作成してください。';return;}
+  $('trial-id').textContent=session.user.id;
   try{
-   const g=await reader.rpc('menu_photo_guest_enabled');
-   if(g.error||g.data!==true)throw Error('closed');
-   writer=window.supabase.createClient(base,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'izumi-community-guest-v1'}});
+   const result=await writer.rpc('menu_photo_guest_enabled');
+   if(result.error||result.data!==true)throw Error('closed');
+   enabled=true;$('gate').textContent='限定試験：このアカウントで写真を投稿できます。';
+  }catch{$('gate').textContent='限定試験：サーバーの投稿許可を待っています。';}
+  controls();
+ }
+ $('trial-login').addEventListener('click',async()=>{
+  if(!trial||!trialReady||busy||session||!token)return;
+  busy=true;controls();
+  try{
+   const t=token;token='';const r=await writer.auth.signInAnonymously({options:{captchaToken:t}});
+   if(r.error)throw r.error;
+   if(!r.data.session||r.data.user?.is_anonymous!==true)throw Error('anonymous auth');
+   session=r.data.session;await checkTrial();
+   note('匿名認証成功。試験用IDを管理者に伝えてください。');
+  }catch{note('匿名認証に失敗しました。認証をやり直してください。');if(widget!==null)window.turnstile.reset(widget);}
+  finally{busy=false;controls();}
+ });
+ $('trial-check').addEventListener('click',async()=>{
+  if(!trial||!trialReady||busy||!session||submitted)return;
+  busy=true;controls();try{await checkTrial();}finally{busy=false;controls();}
+ });
+ async function enablePosting(){
+  try{
+   // The ordinary page never initializes guest auth while globally closed.
+   if(!trial){const g=await reader.rpc('menu_photo_guest_enabled');if(g.error||g.data!==true)throw Error('closed');}
+   writer=window.supabase.createClient(base,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:trial?'izumi-community-guest-trial-v1':'izumi-community-guest-v1'}});
    const s=await writer.auth.getSession();if(s.error)throw s.error;
    if(s.data.session){
-    const u=await writer.auth.getUser();if(u.error||u.data.user?.is_anonymous!==true)throw Error('invalid guest session');
+    const u=await writer.auth.getUser();if(u.error||u.data.user?.is_anonymous!==true||u.data.user.id!==s.data.session.user.id)throw Error('invalid guest session');
     session=s.data.session;
    }
-   if(!session){
-    if(!window.turnstile)throw Error('captcha unavailable');
-    widget=window.turnstile.render('#captcha',{sitekey:'0x4AAAAAAGb8K1QLt49bXdU2',language:'ja',size:'flexible',callback:t=>{token=t;controls();},'expired-callback':()=>{token='';controls();},'error-callback':()=>{token='';note('認証に失敗しました。やり直してください。');controls();},'timeout-callback':()=>{token='';controls();}});
-   }
-   enabled=true;$('gate').textContent='写真の投稿を受け付けています。';
-  }catch{enabled=false;$('gate').textContent='一般写真投稿は現在準備中です。公開写真は閲覧できます。';}
+   if(!session)setupCaptcha();
+   if(trial){trialReady=true;await checkTrial();}
+   else{enabled=true;$('gate').textContent='写真の投稿を受け付けています。';}
+  }catch{enabled=false;trialReady=false;$('gate').textContent=trial?'限定試験の準備に失敗しました。ページを開き直してください。':'一般写真投稿は現在準備中です。公開写真は閲覧できます。';}
   finally{controls();}
  }
  $('send').addEventListener('click',async()=>{
@@ -109,6 +142,7 @@
     const t=token;token='';const r=await writer.auth.signInAnonymously({options:{captchaToken:t}});if(r.error)throw r.error;
     if(!r.data.session||r.data.user?.is_anonymous!==true)throw Error('anonymous auth');session=r.data.session;
    }
+   const gate=await writer.rpc('menu_photo_guest_enabled');if(gate.error||gate.data!==true){enabled=false;note('現在、投稿受付は停止しています。');return;}
    note('投稿を予約しています…');
    reservation=true;
    const r=await writer.rpc('reserve_menu_photo_guest',{p_menu_id:menu,p_display_name:name,p_caption:caption});if(r.error)throw r.error;
