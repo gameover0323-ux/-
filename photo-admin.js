@@ -2,7 +2,7 @@
 (() => {
  const $=id=>document.getElementById(id);
  const projectUrl='https://rependcvbsqttqfbflxq.supabase.co',publishableKey='sb_publishable_uMJUgGny2Kc0ahmc7ZEgbQ_TF5vR5K1';
- let client=null,widget=null,token='',busy=false,signedIn=false,admin=false,working=false,rows=[],menus=new Map(),selected=null,url=null,serial=0,imageOK=false,publicationReady=false,publications=new Map(),representatives=new Map();
+ let client=null,widget=null,token='',busy=false,signedIn=false,admin=false,working=false,rows=[],menus=new Map(),selected=null,url=null,serial=0,imageOK=false,publicationReady=false,purgeReady=false,publications=new Map(),representatives=new Map();
  const status=s=>$('test-status').textContent=s;
  const note=s=>$('review-status').textContent=s;
  const err=e=>String(e?.code||e?.statusCode||e?.message||'unknown').slice(0,180);
@@ -22,7 +22,10 @@
   $('reject').disabled=!admin||working||!publicationReady||publications.has(selected?.id)||!['pending','approved'].includes(selected?.status);
   $('reject').textContent=selected?.status==='approved'?'承認を取り消す（却下）':'却下する';
   $('purge').hidden=selected?.status!=='rejected';
-  $('purge').disabled=!admin||working||!publicationReady||publications.has(selected?.id)||selected?.status!=='rejected';
+  $('purge').disabled=!admin||working||!publicationReady||!purgeReady||publications.has(selected?.id)||selected?.status!=='rejected';
+  $('prepare-purge').hidden=!admin||selected?.status!=='approved'||!publications.has(selected?.id);
+  $('prepare-purge').disabled=!admin||working||!publicationReady||!purgeReady||selected?.status!=='approved'||!publications.has(selected?.id);
+  $('purge-status').textContent=purgeReady?'削除機能：準備完了':'削除機能：サーバー設定未確認';
   const eligible=admin&&publicationReady&&selected?.status==='approved'&&selected?.photo_type==='menu';
   $('publication-panel').hidden=!eligible;
   $('publish').disabled=!eligible||working||!imageOK||isPublic(selected);
@@ -40,7 +43,7 @@
   $('photo').hidden=true;$('photo').style.display='none';
   if(url)URL.revokeObjectURL(url);url=null;
  }
- function clearAll(){clearImage();rows=[];selected=null;publicationReady=false;publications.clear();representatives.clear();$('public-check').textContent='';$('submissions').replaceChildren();$('detail').hidden=true;$('counts').textContent='';$('image-status').textContent='';note('');}
+ function clearAll(){clearImage();rows=[];selected=null;publicationReady=false;purgeReady=false;publications.clear();representatives.clear();$('public-check').textContent='';$('submissions').replaceChildren();$('detail').hidden=true;$('counts').textContent='';$('image-status').textContent='';note('');}
  async function list(){
   if(!admin||working)return;
   working=true;clearAll();controls();note('投稿一覧を取得中…');
@@ -50,7 +53,7 @@
    if(r.error)throw r.error;rows=r.data||[];
    const [p,m]=await Promise.all([client.from('published_menu_photos').select('photo_id,menu_id,storage_path,published_at').limit(300),client.rpc('get_menu_photo_representatives')]);
    if(p.error||m.error)throw p.error||m.error;
-   publications=new Map((p.data||[]).map(x=>[x.photo_id,x]));representatives=new Map((m.data||[]).map(x=>[x.menu_id,x.photo_id]));publicationReady=true;note('一覧を取得しました。');
+   publications=new Map((p.data||[]).map(x=>[x.photo_id,x]));representatives=new Map((m.data||[]).map(x=>[x.menu_id,x.photo_id]));publicationReady=true;const ready=await client.rpc('menu_photo_purge_ready');purgeReady=!ready.error&&ready.data===true;note('一覧を取得しました。');
   }catch(e){note('一覧・公開設定の取得失敗（'+err(e)+'）。SQL設定を確認してください。公開・却下・削除操作は停止しています。');}
   finally{working=false;renderOptions();controls();}
  }
@@ -102,16 +105,31 @@
   }catch(e){note('審査保存失敗（'+err(e)+'）。一覧を更新して確認してください。');}
   finally{working=false;controls();}
  }
- async function purge(){
-  if(!admin||working||!publicationReady||publications.has(selected?.id)||selected?.status!=='rejected')return;
+ async function preparePurge(){
+  if(!admin||working||!publicationReady||!purgeReady||selected?.status!=='approved'||!publications.has(selected.id))return;
   const row=selected;
-  if(!window.confirm('「'+title(row)+'」の却下済み写真と投稿記録を削除しますか？ 元に戻せません。'))return;
+  if(!window.confirm('「'+title(row)+'」の公開・代表画像を取り消し、却下済みに変更しますか？ この操作だけでは画像ファイルは削除されません。'))return;
+  working=true;controls();let success=false;
+  try{
+   if(await rpc('prepare_menu_photo_purge_admin',{p_id:row.id})!==true)throw Error('unexpected result');
+   success=true;
+  }catch(e){note('削除準備に失敗（'+err(e)+'）。一覧を更新して確認してください。');}
+  finally{working=false;controls();}
+  if(success){await list();if(publicationReady){$('filter').value='rejected';renderOptions();$('submissions').value=row.id;await show();note('成功：公開・代表画像を解除し、却下済みにしました。必要な場合は完全削除へ進んでください。');}}
+ }
+ async function purge(){
+  if(!admin||working||!publicationReady||!purgeReady||publications.has(selected?.id)||selected?.status!=='rejected')return;
+  const row=selected;
+  if(!window.confirm('「'+title(row)+'」の却下済み写真と投稿記録を両方の保管庫から削除しますか？ 元に戻せません。'))return;
   working=true;controls();note('削除中…');
   let stage='画像の削除';
   try{
    const gone=await client.storage.from('menu-photos-pending').remove([row.storage_path]);
    if(gone.error)throw gone.error;
-   stage='投稿記録の削除';
+   stage='公開用画像の削除';
+   const approved=await client.storage.from('menu-photos-approved').remove([row.id+'.jpg']);
+   if(approved.error)throw approved.error;
+   stage='両保管庫の確認・投稿記録の削除';
    const r=await client.rpc('purge_rejected_menu_photo_admin',{p_id:row.id});
    if(r.error)throw r.error;if(r.data!==true)throw Error('unexpected result');
    rows=rows.filter(x=>x.id!==row.id);renderOptions();note('成功：写真と投稿記録を削除しました。');
@@ -193,6 +211,7 @@
  $('make-main').addEventListener('click',()=>publication('main'));
  $('clear-main').addEventListener('click',()=>publication('clear'));
  $('verify-public').addEventListener('click',verifyPublic);
+ $('prepare-purge').addEventListener('click',preparePurge);
  $('purge').addEventListener('click',purge);
  $('refresh').addEventListener('click',list);
  $('filter').addEventListener('change',renderOptions);
