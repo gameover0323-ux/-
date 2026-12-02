@@ -8,8 +8,9 @@ begin
  if not found then raise exception 'Photo not found'; end if;
  if v_photo.status<>'approved' or v_photo.photo_type<>'mochi' or v_photo.menu_id is not null then raise exception 'Approved mochi photos only'; end if;
  if not exists(select 1 from storage.objects where bucket_id='menu-photos-pending' and name=v_photo.storage_path) then raise exception 'Image not found'; end if;
- insert into public.published_menu_photos(photo_id,menu_id,storage_path,display_name,caption)
- values(p_id,null,p_id::text||'.jpg',coalesce(v_photo.display_name,'名無し'),coalesce(v_photo.caption,''))
+ -- storage_path is GENERATED ALWAYS from photo_id; do not insert it explicitly (428C9).
+ insert into public.published_menu_photos(photo_id,menu_id,display_name,caption)
+ values(p_id,null,coalesce(v_photo.display_name,'名無し'),coalesce(v_photo.caption,''))
  on conflict(photo_id) do nothing;
  select storage_path into v_path from public.published_menu_photos where photo_id=p_id and menu_id is null;
  if v_path is distinct from (p_id::text||'.jpg') then raise exception 'Invalid publication path'; end if;
