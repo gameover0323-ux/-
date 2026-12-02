@@ -21,6 +21,7 @@
   const job={controller:new AbortController(),elements:new Set(entries.map(e=>e.el)),urls:new Set(),observer:null,downloads:new Map()};
   active.set(scope,job);
   for(const el of job.elements){el.hidden=true;el.replaceChildren();}
+  for(const e of entries)window.gameNoImage?.show(e,()=>current(scope,job));
   const timer=setTimeout(()=>job.controller.abort(),12000);
   try{
    const res=await request('/rest/v1/rpc/get_menu_photo_representatives',job);

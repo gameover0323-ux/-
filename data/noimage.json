@@ -1,0 +1,16 @@
+---
+layout: null
+---
+[
+{%- assign first = true -%}
+{%- for f in site.static_files -%}
+  {%- assign ext = f.extname | downcase -%}
+  {%- if f.path contains '/assets/noimage/' -%}
+    {%- if ext == '.png' or ext == '.jpg' or ext == '.jpeg' or ext == '.webp' or ext == '.gif' -%}
+      {%- unless first -%},{%- endunless -%}
+      {{ f.path | jsonify }}
+      {%- assign first = false -%}
+    {%- endif -%}
+  {%- endif -%}
+{%- endfor -%}
+]

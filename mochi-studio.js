@@ -3,6 +3,7 @@
  const $=id=>document.getElementById(id), canvas=$('scene'),ctx=canvas.getContext('2d');
  const poses=[['mochi_nomal.png','通常'],['mochi_tap3.png','おしゃべり'],['mochi_up5.png','ジャンプ'],['mochi_idol2.png','目を閉じる'],['sita_nomal.png','正面'],['hidari_nomal.png','左向き'],['migi_nomal.png','右向き'],['ue_nomal.png','後ろ向き'],['msita_nomal.png','右ななめ前'],['hsita_nomal.png','左ななめ前'],['mue_nomal.png','右ななめ後ろ'],['hue_nomal.png','左ななめ後ろ']];
  const configs=window.mochiCharacters, assets=new Map(), MAX=20;
+ let outputBlob=null,albumBusy=false,albumSaved=false;
  let background=null,items=[],selected=null,seq=0,revision=0,loading=false,drag=null,outputUrl=null,photoJob=0,poseJob=0,busy=false;
  const status=s=>$('studio-status').textContent=s;
  const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
@@ -31,14 +32,15 @@
    c.restore();
   }
  }
- function invalidate(){revision++;if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=null;}$('output').hidden=true;}
+ function invalidate(){revision++;outputBlob=null;albumSaved=false;if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=null;}$('output').hidden=true;}
  function sync(){
   const m=current(),sel=$('selected');sel.replaceChildren();
   if(!items.length)sel.append(new Option('もちを追加してください',''));
   for(const x of items)sel.append(new Option(configs[x.character].name+' #'+x.id,String(x.id)));
   sel.value=m?String(m.id):'';sel.disabled=!items.length||loading;
   $('edit').disabled=!m||loading;$('add-chika').disabled=$('add-you').disabled=loading||items.length>=MAX;
-  $('save-photo').disabled=loading||busy||!background||!items.length;
+  $('save-photo').disabled=loading||busy||albumBusy||!background||!items.length;
+  $('album-save').disabled=albumBusy||albumSaved||!outputBlob;
   $('count').textContent=items.length+' / '+MAX+' 体';
   if(m){$('pose').value=m.pose;$('size').value=m.size;$('angle').value=m.angle;$('pos-x').value=Math.round(m.x*1000);$('pos-y').value=Math.round(m.y*1000);}
   paint(ctx,true);
@@ -88,7 +90,8 @@
   if(!background||!items.length||busy||loading)return;busy=true;sync();const rev=revision;
   const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;paint(out.getContext('2d'),false);
   out.toBlob(blob=>{busy=false;if(rev!==revision){sync();return;}if(!blob){status('画像の作成に失敗しました。');sync();return;}
-   if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=URL.createObjectURL(blob);$('output-img').src=outputUrl;$('download').href=outputUrl;$('output').hidden=false;status('完成！ 画像を保存してください。');sync();},'image/jpeg',.9);
+   outputBlob=blob;albumSaved=false;if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=URL.createObjectURL(blob);$('output-img').src=outputUrl;$('download').href=outputUrl;$('output').hidden=false;status('完成！ 画像を保存してください。');sync();},'image/jpeg',.9);
  });
+ $('album-save').onclick=async()=>{if(albumBusy||albumSaved||!outputBlob)return;const blob=outputBlob,rev=revision;albumBusy=true;sync();try{await window.privatePhotos.save(blob,{kind:'mochi'});if(rev===revision)albumSaved=true;status('マイアルバムに保存しました。オンライン送信はしていません。');}catch{status('マイアルバムに保存できません。空き容量をご確認ください。');}finally{albumBusy=false;sync();}};
  sync();
 })();

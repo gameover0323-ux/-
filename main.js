@@ -32,12 +32,14 @@ const today = () => {
 const menuById = id =>
   data.menus.find(m => m.id === id);
 
+let privateMeta=[],privatePhotoJob=0,privatePhotoUrls=new Set();
+const photoVisitIds=()=>new Set(privateMeta.filter(p=>p.kind==='meal').filter(p=>visits.some(v=>v.id===p.visitId&&v.items.some(i=>i.menuId===p.menuId))).map(p=>p.visitId));
 const friendship = () =>
   visits.reduce((sum, v) =>
     sum + 10 + (
       window.menuCourses.adopted(v)
       ? 5 : 0
-    ), 0);
+    ), 0)+5*photoVisitIds().size;
 
 const level = () =>
   Math.floor(friendship() / 100) + 1;
@@ -248,7 +250,9 @@ function updateStats() {
 
 let dictionaryPhotoTimer=null;
 const dictionaryOpened=new Set();
+function clearPrivatePhotos(){privatePhotoJob++;for(const u of privatePhotoUrls)URL.revokeObjectURL(u);privatePhotoUrls.clear();}
 function renderDictionary() {
+  clearPrivatePhotos();
   const list=$('menu-list'),search=$('dictionary-search'),q=search.value.trim();
   window.gameMenuPhotos?.clear('dictionary');
   list.replaceChildren();
@@ -257,6 +261,8 @@ function renderDictionary() {
   const done=items=>items.filter(x=>(counts.get(x.menu.id)||0)>0).length;
   const groups=window.gameMenuPresentation.groups(data.menus);
   const all=groups.flatMap(g=>g.items),total=done(all);
+  const photographed=new Set(privateMeta.filter(p=>p.kind==='meal').map(p=>p.menuId));
+  $('private-photo-progress').textContent='マイ写真：'+all.filter(x=>photographed.has(x.menu.id)).length+' / '+all.length+' 種類';
   $('dictionary-progress').textContent='全登録メニューの実食：'+total+' / '+all.length+' 種類（'+Math.floor(total/all.length*100)+'%）';
   $('dictionary-progress-bar').max=all.length;
   $('dictionary-progress-bar').value=total;
@@ -294,7 +300,8 @@ function renderDictionary() {
         card.append(title,node('p',m.active?'販売中（仮）':m.availabilityNote?'販売状況未確認':'販売終了','muted'),node('p','注文数：'+n+' 点'),node('p',window.menuBudget.label(m),'menu-price'),node('p','テイクアウト：'+window.menuService.price(m,'takeout'),'muted'));
         if(m.description)card.append(node('p',m.description));
         const photo=node('figure',undefined,'game-menu-photo');photo.hidden=true;photo.dataset.menuId=m.id;card.append(photo);
-        const community=node('a','みんなの写真を見る・写真を投稿','quiet');community.href='./community-photos.html?v=029&menu='+encodeURIComponent(m.id);community.style.textAlign='center';card.append(community);
+        const mine=$('dictionary-mode').value==='my';
+        const community=node('a',mine?'自分の写真を見る・登録':'みんなの写真を見る・写真を投稿','quiet');community.href=(mine?'./local-gallery.html?menu=':'./community-photos.html?v=029&menu=')+encodeURIComponent(m.id);community.style.textAlign='center';card.append(community);
         f.append(card);
       }
       cat.append(f);
@@ -309,7 +316,14 @@ function renderDictionaryPhotos(){
  clearTimeout(dictionaryPhotoTimer);
  if(!data||$('dictionary').hidden)return;
  const entries=[...$('menu-list').querySelectorAll('figure[data-menu-id]')].filter(el=>!el.closest('details:not([open])')).map(el=>({el,id:el.dataset.menuId,name:menuById(el.dataset.menuId)?.name||el.dataset.menuId}));
- window.gameMenuPhotos?.render('dictionary',entries);
+ if($('dictionary-mode').value==='public'){clearPrivatePhotos();window.gameMenuPhotos?.render('dictionary',entries);return;}
+ window.gameMenuPhotos?.clear('dictionary');clearPrivatePhotos();const token=privatePhotoJob;
+ for(const e of entries){e.el.replaceChildren();e.el.hidden=true;
+  const row=privateMeta.filter(p=>p.kind==='meal'&&p.menuId===e.id).sort((a,b)=>(b.chosen||0)-(a.chosen||0)||b.created-a.created)[0];
+  const valid=()=>token===privatePhotoJob&&!$('dictionary').hidden&&e.el.isConnected;
+  if(!row){window.gameNoImage?.show(e,valid);continue;}
+  window.privatePhotos.image(row.id).then(async b=>{if(!valid())return;if(!b)throw Error('missing');const u=URL.createObjectURL(b);privatePhotoUrls.add(u);const img=new Image();img.alt=e.name+'のマイ写真';img.src=u;await img.decode();if(!valid())return;const c=node('figcaption',e.name+' ／ マイ写真');e.el.replaceChildren(img,c);e.el.hidden=false;}).catch(()=>window.gameNoImage?.show(e,valid));
+ }
 }
 function renderProposalPhotos(){
  const root=$('proposal-photos');window.gameMenuPhotos?.clear('proposal');root.replaceChildren();root.hidden=true;
@@ -411,13 +425,15 @@ function renderHistory() {
       }
     };
 
-    actions.append(edit, del);
+    const photos=node('a','料理写真（任意）','quiet');photos.href='./local-gallery.html?visit='+encodeURIComponent(v.id);actions.append(edit, del, photos);
     card.append(actions);
     list.append(card);
   });
 }
 
 
+async function refreshPrivate(){try{privateMeta=await window.privatePhotos.list();if(data)refresh();}catch(e){console.warn('Private photo storage unavailable',e);}}
+window.addEventListener('pageshow',e=>{if(e.persisted&&data)refreshPrivate();});
 function refresh() {
   updateStats();
   renderDictionary();
@@ -761,7 +777,10 @@ window.menuPreferences.init(data, updateBudget);
     updateBudget();
     loadForm();
     $('dictionary-search').addEventListener('input',renderDictionary);
+    $('dictionary-mode').addEventListener('change',renderDictionary);
     refresh();
+    refreshPrivate();
+    const page=location.hash.slice(1);if(['dictionary','records','mochi','other'].includes(page))showPage(page);
     speak('greeting');
 
     $('draw').disabled = false;
@@ -817,7 +836,7 @@ document.querySelectorAll('nav button')
   });
 
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){window.gameMenuPhotos?.clear('proposal');window.gameMenuPhotos?.clear('dictionary');}
- else if(data){if(!$('dictionary').hidden)renderDictionaryPhotos();else if(!$('home').hidden)renderProposalPhotos();}
+ if(document.hidden){clearPrivatePhotos();window.gameMenuPhotos?.clear('proposal');window.gameMenuPhotos?.clear('dictionary');}
+ else if(data){refreshPrivate();if(!$('home').hidden)renderProposalPhotos();}
 });
 init();

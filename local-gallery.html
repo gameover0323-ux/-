@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>マイ写真</title><link rel="stylesheet" href="./style.css?v=024"><script defer src="./local-photos.js?v=031"></script><script defer src="./local-gallery.js?v=031"></script></head>
+<body><header class="top"><h1 id="gallery-title">マイ写真</h1><span>開発版 0.0.31</span></header><main>
+<p><a href="./index.html?v=031#dictionary" id="back">ゲームに戻る</a> ／ <a href="./mochi-plaza.html?v=030" id="open" hidden>オープンアルバム</a></p>
+<div class="panel"><p>ここに保存する写真はこのブラウザ内だけに保存されます。管理者には送信されません。端末の変更やブラウザデータの削除で消えることがあります。</p><p id="gallery-status" role="status" aria-live="polite"></p><form id="add-form" hidden><label for="meal">注文した商品・来店日</label><select id="meal" required></select><label for="file">料理写真（任意・20MB以下）</label><input id="file" type="file" accept="image/*" required><button id="add" class="primary" type="submit">マイ図鑑に保存</button></form><p id="album-help" hidden><a href="./mochi-studio.html?v=031">もちフォトスタジオで作品を作る</a></p></div>
+<p id="count" class="muted"></p><div id="photos"></div><button type="button" id="more" class="quiet" hidden>さらに表示</button>
+</main></body></html>
