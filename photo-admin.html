@@ -4,10 +4,10 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
 <script defer src="./menu-presentation.js?v=020"></script>
-<script defer src="./photo-admin.js?v=020"></script></head>
-<body><header class="top"><h1>管理者専用・画像審査</h1><span>開発版 0.0.20</span></header>
+<script defer src="./photo-admin.js?v=021"></script></head>
+<body><header class="top"><h1>管理者専用・画像審査</h1><span>開発版 0.0.21</span></header>
 <main><p><a href="./index.html">ゲームに戻る</a></p>
-<div class="panel"><h2>管理者ログイン</h2><p>写真の審査専用ページです。承認しても、この段階では一般公開されません。</p>
+<div class="panel"><h2>管理者ログイン</h2><p>写真の審査・公開・代表画像選定ページです。承認だけでは公開されません。</p>
 <p id="test-status" role="status" aria-live="polite">準備中…</p><p id="captcha-status" role="status"></p>
 <div id="captcha"></div><button id="retry" type="button" class="quiet" disabled>認証をやり直す</button>
 <p>SupabaseのUsersで作成したゲーム専用アカウントを使用してください。パスワードは保存しません。</p>
@@ -18,7 +18,7 @@
 <section id="review-panel" class="panel" hidden>
 <h2>投稿画像の審査</h2><p id="review-status" role="status" aria-live="polite"></p>
 <button id="refresh" class="quiet" type="button">一覧を更新</button>
-<label for="filter">審査状態</label><select id="filter"><option value="pending">審査待ち</option><option value="approved">承認済み（非公開）</option><option value="rejected">却下済み</option><option value="all">すべて</option></select>
+<label for="filter">審査状態</label><select id="filter"><option value="pending">審査待ち</option><option value="approved">承認済み（公開・非公開）</option><option value="rejected">却下済み</option><option value="all">すべて</option></select>
 <p id="counts"></p><label for="submissions">投稿を選択</label><select id="submissions"></select>
 <div id="detail" hidden>
 <h3 id="menu-name"></h3><p id="author"></p><p id="date"></p><p id="caption-text" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
@@ -26,5 +26,5 @@
 <button id="enlarge" class="quiet" type="button" disabled>画像を拡大表示</button>
 <dialog id="zoom" style="width:95%;max-width:1000px;max-height:95vh;border:0;border-radius:12px;padding:8px"><button id="close-zoom" type="button" class="quiet">閉じる</button><img id="large-photo" alt="拡大した投稿画像" style="width:100%;height:auto"></dialog>
 <button id="approve" type="button" class="primary" disabled>承認する（まだ非公開）</button><button id="reject" type="button" class="quiet" disabled>却下する</button>
-<button id="purge" type="button" class="quiet" disabled hidden>却下済みの写真と投稿記録を削除</button><p class="muted">承認を取り消すと却下済みになります。却下済みの写真のみ削除できます。削除は元に戻せません。一般公開・メイン画像選定は未対応です。</p>
+<button id="purge" type="button" class="quiet" disabled hidden>却下済みの写真と投稿記録を削除</button><section id="publication-panel" hidden><h3>公開・代表画像の設定</h3><p id="publication-state" role="status"></p><button id="publish" type="button" class="primary" disabled>一般公開する</button><button id="unpublish" type="button" class="quiet" disabled>非公開に戻す</button><button id="make-main" type="button" class="primary" disabled>代表画像に採用</button><button id="clear-main" type="button" class="quiet" disabled>代表画像の採用を解除</button><button id="verify-public" type="button" class="quiet" disabled>未ログイン状態で閲覧を検証</button><p id="public-check" role="status"></p></section><p class="muted">公開準備済みの投稿はこの版では承認取り消し・完全削除ができません。非公開化は可能です。既に閲覧者が保存した画像は回収できません。</p>
 </div></section></main></body></html>

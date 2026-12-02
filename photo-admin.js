@@ -1,11 +1,15 @@
 'use strict';
 (() => {
  const $=id=>document.getElementById(id);
- let client=null,widget=null,token='',busy=false,signedIn=false,admin=false,working=false,rows=[],menus=new Map(),selected=null,url=null,serial=0,imageOK=false;
+ const projectUrl='https://rependcvbsqttqfbflxq.supabase.co',publishableKey='sb_publishable_uMJUgGny2Kc0ahmc7ZEgbQ_TF5vR5K1';
+ let client=null,widget=null,token='',busy=false,signedIn=false,admin=false,working=false,rows=[],menus=new Map(),selected=null,url=null,serial=0,imageOK=false,publicationReady=false,publications=new Map(),representatives=new Map();
  const status=s=>$('test-status').textContent=s;
  const note=s=>$('review-status').textContent=s;
  const err=e=>String(e?.code||e?.statusCode||e?.message||'unknown').slice(0,180);
  const labels={pending:'審査待ち',approved:'承認済み（非公開）',rejected:'却下済み'};
+ const isPublic=r=>!!publications.get(r?.id)?.published_at;
+ const isMain=r=>!!r&&representatives.get(r.menu_id)===r.id;
+ const stateLabel=r=>r.status==='approved'?(isPublic(r)?'公開済み':'承認済み（非公開）'):(labels[r.status]||r.status);
  const title=r=>menus.get(r.menu_id)||r.menu_id||'商品指定なし';
  function controls(){
   $('admin').disabled=!client||!token||busy||signedIn;
@@ -15,10 +19,18 @@
   for(const k of ['refresh','filter','submissions'])$(k).disabled=!admin||working;
   $('enlarge').disabled=!admin||!imageOK||working;
   $('approve').disabled=!admin||working||!imageOK||selected?.status!=='pending';
-  $('reject').disabled=!admin||working||!['pending','approved'].includes(selected?.status);
+  $('reject').disabled=!admin||working||!publicationReady||publications.has(selected?.id)||!['pending','approved'].includes(selected?.status);
   $('reject').textContent=selected?.status==='approved'?'承認を取り消す（却下）':'却下する';
   $('purge').hidden=selected?.status!=='rejected';
-  $('purge').disabled=!admin||working||selected?.status!=='rejected';
+  $('purge').disabled=!admin||working||!publicationReady||publications.has(selected?.id)||selected?.status!=='rejected';
+  const eligible=admin&&publicationReady&&selected?.status==='approved'&&selected?.photo_type==='menu';
+  $('publication-panel').hidden=!eligible;
+  $('publish').disabled=!eligible||working||!imageOK||isPublic(selected);
+  $('unpublish').disabled=!eligible||working||!isPublic(selected);
+  $('make-main').disabled=!eligible||working||!isPublic(selected)||isMain(selected)||!imageOK;
+  $('clear-main').disabled=!eligible||working||!isMain(selected);
+  $('verify-public').disabled=!eligible||working;
+  $('publication-state').textContent=eligible?(isPublic(selected)?(isMain(selected)?'公開済み・代表画像':'公開済み・一般投稿写真'):'非公開')+(publications.has(selected.id)?'（公開用登録あり）':''):'';
  }
  function reset(){token='';$('captcha-status').textContent='BOT対策認証を確認中…';if(widget!==null)window.turnstile.reset(widget);controls();}
  function clearImage(){
@@ -28,31 +40,34 @@
   $('photo').hidden=true;$('photo').style.display='none';
   if(url)URL.revokeObjectURL(url);url=null;
  }
- function clearAll(){clearImage();rows=[];selected=null;$('submissions').replaceChildren();$('detail').hidden=true;$('counts').textContent='';$('image-status').textContent='';note('');}
+ function clearAll(){clearImage();rows=[];selected=null;publicationReady=false;publications.clear();representatives.clear();$('public-check').textContent='';$('submissions').replaceChildren();$('detail').hidden=true;$('counts').textContent='';$('image-status').textContent='';note('');}
  async function list(){
   if(!admin||working)return;
   working=true;clearAll();controls();note('投稿一覧を取得中…');
   try{
    try{const res=await fetch('./data/menus.json',{cache:'no-cache'});if(res.ok){const d=await res.json();menus=new Map(d.menus.map(m=>[m.id,window.gameMenuPresentation.label(m)]));}}catch{}
    const r=await client.from('photo_submissions').select('id,menu_id,storage_path,caption,status,display_name,photo_type,created_at').order('created_at',{ascending:false}).limit(300);
-   if(r.error)throw r.error;rows=r.data||[];note('一覧を取得しました。');
-  }catch(e){note('一覧取得失敗（'+err(e)+'）');}
+   if(r.error)throw r.error;rows=r.data||[];
+   const [p,m]=await Promise.all([client.from('published_menu_photos').select('photo_id,menu_id,storage_path,published_at').limit(300),client.rpc('get_menu_photo_representatives')]);
+   if(p.error||m.error)throw p.error||m.error;
+   publications=new Map((p.data||[]).map(x=>[x.photo_id,x]));representatives=new Map((m.data||[]).map(x=>[x.menu_id,x.photo_id]));publicationReady=true;note('一覧を取得しました。');
+  }catch(e){note('一覧・公開設定の取得失敗（'+err(e)+'）。SQL設定を確認してください。公開・却下・削除操作は停止しています。');}
   finally{working=false;renderOptions();controls();}
  }
  function renderOptions(){
   clearImage();selected=null;$('detail').hidden=true;
-  const counts=['pending','approved','rejected'].map(k=>labels[k]+' '+rows.filter(r=>r.status===k).length+'件').join(' / ');
+  const counts='審査待ち '+rows.filter(r=>r.status==='pending').length+'件 / 承認済み（非公開） '+rows.filter(r=>r.status==='approved'&&!isPublic(r)).length+'件 / 公開済み '+rows.filter(isPublic).length+'件 / 却下済み '+rows.filter(r=>r.status==='rejected').length+'件';
   $('counts').textContent=counts;
   const f=$('filter').value,visible=rows.filter(r=>f==='all'||r.status===f);
-  $('submissions').replaceChildren(new Option('投稿を選択してください',''),...visible.map(r=>new Option(title(r)+' / '+(r.display_name||'名前なし')+' / '+(labels[r.status]||r.status),r.id)));
+  $('submissions').replaceChildren(new Option('投稿を選択してください',''),...visible.map(r=>new Option(title(r)+' / '+(r.display_name||'名前なし')+' / '+stateLabel(r),r.id)));
   $('submissions').value='';controls();
  }
  async function show(){
   if(!admin||working)return;
-  clearImage();selected=rows.find(r=>r.id===$('submissions').value)||null;
+  clearImage();$('public-check').textContent='';selected=rows.find(r=>r.id===$('submissions').value)||null;
   $('detail').hidden=!selected;controls();if(!selected)return;
   const row=selected,job=serial;
-  $('menu-name').textContent=title(row)+' / '+(labels[row.status]||row.status);
+  $('menu-name').textContent=title(row)+' / '+stateLabel(row);
   $('author').textContent='投稿者：'+(row.display_name||'名前なし');
   $('date').textContent='投稿日時：'+new Date(row.created_at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'});
   $('caption-text').textContent=row.caption||'説明文なし';
@@ -76,7 +91,7 @@
  async function decide(action){
   if(!admin||working||!selected)return;
   if(action==='approved'&&(selected.status!=='pending'||!imageOK))return;
-  if(action==='rejected'&&!['pending','approved'].includes(selected.status))return;
+  if(action==='rejected'&&(!publicationReady||publications.has(selected.id)||!['pending','approved'].includes(selected.status)))return;
   if(!['approved','rejected'].includes(action))return;
   const row=selected;if(!window.confirm(action==='approved'?'この写真を承認しますか？（まだ一般公開されません）':row.status==='approved'?'承認を取り消して却下しますか？（画像はまだ削除しません）':'この投稿を却下しますか？（画像はまだ削除しません）'))return;
   working=true;controls();note('審査結果を保存中…');
@@ -88,7 +103,7 @@
   finally{working=false;controls();}
  }
  async function purge(){
-  if(!admin||working||selected?.status!=='rejected')return;
+  if(!admin||working||!publicationReady||publications.has(selected?.id)||selected?.status!=='rejected')return;
   const row=selected;
   if(!window.confirm('「'+title(row)+'」の却下済み写真と投稿記録を削除しますか？ 元に戻せません。'))return;
   working=true;controls();note('削除中…');
@@ -103,6 +118,81 @@
   }catch(e){note(stage+'に失敗（'+err(e)+'）。一覧を更新し、却下済みの同じ投稿を確認してください。画像だけ削除済みの場合もあります。');}
   finally{working=false;controls();}
  }
+
+ async function read(bucket,path){
+  const r=await client.storage.from(bucket).download(path,{}, {cache:'no-store'});
+  if(r.error)throw r.error;
+  if(!r.data||!r.data.size||r.data.size>1048576)throw Error('invalid image');
+  return r.data;
+ }
+ async function rpc(name,args){
+  const r=await client.rpc(name,args);if(r.error)throw r.error;return r.data;
+ }
+ async function publication(action){
+  if(!admin||working||!publicationReady||selected?.status!=='approved'||selected.photo_type!=='menu')return;
+  const row=selected;
+  if(action==='publish'&&(!imageOK||isPublic(row)))return;
+  if(action==='unpublish'&&!isPublic(row))return;
+  if(action==='main'&&(!imageOK||!isPublic(row)||isMain(row)))return;
+  if(action==='clear'&&!isMain(row))return;
+  const prompts={publish:'この写真を一般公開しますか？',unpublish:'非公開に戻し、代表画像への採用も解除しますか？',main:'「'+title(row)+'」の代表画像に採用しますか？ 既存の代表画像があれば差し替えます。',clear:'代表画像の採用を解除しますか？ 写真の一般公開は継続します。'};
+  if(!prompts[action]||!window.confirm(prompts[action]))return;
+  working=true;controls();note('処理中…');
+  let success=false;
+  try{
+   if(action==='publish'){
+    const path=await rpc('prepare_menu_photo_publication',{p_id:row.id});
+    if(path!==row.id+'.jpg')throw Error('unexpected publication path');
+    const source=await read('menu-photos-pending',row.storage_path);
+    const bucket=client.storage.from('menu-photos-approved');
+    let copy;
+    try{copy=await read('menu-photos-approved',path);}catch{
+     const upload=await bucket.upload(path,source,{contentType:'image/jpeg',upsert:false,cacheControl:'0'});
+     try{copy=await read('menu-photos-approved',path);}catch(e){throw upload.error||e;}
+    }
+    const a=new Uint8Array(await source.arrayBuffer()),b=new Uint8Array(await copy.arrayBuffer());
+    if(a.length!==b.length||!a.every((v,i)=>v===b[i]))throw Error('画像のコピーが一致しません');
+    if(await rpc('set_menu_photo_publication',{p_id:row.id,p_publish:true})!==true)throw Error('unexpected result');
+   }else if(action==='unpublish'){
+    if(await rpc('set_menu_photo_publication',{p_id:row.id,p_publish:false})!==false)throw Error('unexpected result');
+   }else{
+    if(await rpc('set_menu_photo_representative',{p_id:row.id,p_select:action==='main'})!==(action==='main'))throw Error('unexpected result');
+   }
+   success=true;
+  }catch(e){note('処理失敗（'+err(e)+'）。公開準備だけ残っている可能性があります。');}
+  finally{working=false;controls();}
+  const message=$('review-status').textContent;
+  await list();
+  if(publicationReady){const found=rows.find(x=>x.id===row.id);if(found){$('filter').value='approved';renderOptions();$('submissions').value=row.id;await show();}}
+  if(success&&publicationReady)note('成功：'+({publish:'一般公開しました。',unpublish:'非公開に戻しました。',main:'代表画像に採用しました。',clear:'代表画像の採用を解除しました。'}[action]));
+  else if(publicationReady)note(message);
+ }
+ async function verifyPublic(){
+  if(!admin||working||!publicationReady||selected?.status!=='approved')return;
+  const row=selected,expected=isPublic(row),main=isMain(row);
+  working=true;controls();$('public-check').textContent='未ログイン状態で確認中…';
+  try{
+   const guest=window.supabase.createClient(projectUrl,publishableKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'photo-public-verification'}});
+   const s=await guest.auth.getSession();if(s.error||s.data.session)throw Error('未ログイン状態ではありません');
+   const p=await guest.from('published_menu_photos').select('photo_id').eq('photo_id',row.id).maybeSingle();
+   if(p.error)throw p.error;
+   if(!!p.data!==expected)throw Error('公開情報の閲覧結果が一致しません');
+   const m=await guest.rpc('get_menu_photo_representatives');if(m.error)throw m.error;
+   if((m.data||[]).some(x=>x.photo_id===row.id)!==main)throw Error('代表画像の閲覧結果が一致しません');
+   const d=await guest.storage.from('menu-photos-approved').download(row.id+'.jpg',{}, {cache:'no-store'});
+   if(expected){if(d.error||!d.data?.size)throw d.error||Error('公開画像を取得できません');}
+   else if(!d.error)throw Error('非公開画像にアクセスできました');
+   const hidden=await guest.storage.from('menu-photos-pending').download(row.storage_path,{}, {cache:'no-store'});
+   if(!hidden.error)throw Error('審査用画像にアクセスできました');
+   $('public-check').textContent='成功：公開情報・代表画像・公開画像の閲覧状態を確認。審査用画像の取得は拒否されました。';
+  }catch(e){$('public-check').textContent='検証失敗（'+err(e)+'）';}
+  finally{working=false;controls();}
+ }
+ $('publish').addEventListener('click',()=>publication('publish'));
+ $('unpublish').addEventListener('click',()=>publication('unpublish'));
+ $('make-main').addEventListener('click',()=>publication('main'));
+ $('clear-main').addEventListener('click',()=>publication('clear'));
+ $('verify-public').addEventListener('click',verifyPublic);
  $('purge').addEventListener('click',purge);
  $('refresh').addEventListener('click',list);
  $('filter').addEventListener('change',renderOptions);
@@ -134,7 +224,7 @@
  });
  try{
   if(!window.supabase?.createClient||!window.turnstile)throw Error('SDK unavailable');
-  client=window.supabase.createClient('https://rependcvbsqttqfbflxq.supabase.co','sb_publishable_uMJUgGny2Kc0ahmc7ZEgbQ_TF5vR5K1',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
+  client=window.supabase.createClient(projectUrl,publishableKey,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
   widget=window.turnstile.render('#captcha',{sitekey:'0x4AAAAAAGb8K1QLt49bXdU2',language:'ja',size:'flexible',callback:t=>{token=t;$('captcha-status').textContent='BOT対策認証完了。';controls();},'expired-callback':()=>{token='';$('captcha-status').textContent='認証期限切れ。';controls();},'error-callback':()=>{token='';$('captcha-status').textContent='認証失敗。';controls();},'timeout-callback':()=>{token='';$('captcha-status').textContent='認証タイムアウト。';controls();}});
   status('準備完了。管理者としてログインしてください。');
  }catch(e){client=null;status('準備に失敗しました。ページを再読み込みしてください。');}
