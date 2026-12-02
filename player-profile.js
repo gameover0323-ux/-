@@ -1,0 +1,38 @@
+'use strict';
+(() => {
+ const $=id=>document.getElementById(id), card=window.gamePlayerCard;
+ const base='https://rependcvbsqttqfbflxq.supabase.co',key='sb_publishable_uMJUgGny2Kc0ahmc7ZEgbQ_TF5vR5K1';
+ let client,session=null,widget=null,token='',busy=false,loaded=false;
+ const note=s=>$('status').textContent=s;
+ const rpc=async(n,p={})=>{const r=await client.rpc(n,p);if(r.error)throw r.error;return r.data;};
+ function controls(){$('connect').disabled=busy||!client||(!session&&!token)||loaded;$('retry').disabled=busy||!!session||widget===null;$('save').disabled=busy||!loaded;$('hide').disabled=busy||!loaded;}
+ function reset(){token='';if(widget!==null)window.turnstile.reset(widget);controls();}
+ for(const [id,m] of Object.entries(card.mochi)){const label=document.createElement('label');label.className='player-choice';const radio=document.createElement('input');radio.type='radio';radio.name='mochi';radio.value=id;radio.checked=id==='izumi_smile';label.append(card.image(id),document.createTextNode(m.name),radio);$('choices').append(label);}
+ const selected=()=>document.querySelector('input[name=mochi]:checked')?.value||'izumi_smile';
+ const draft=()=>({name:$('name').value.trim(),bio:$('bio').value,mochi:selected(),title:$('title').value||null});
+ function preview(){card.mount($('preview'),draft(),'ペンネーム');}
+ $('profile-form').addEventListener('input',preview);$('profile-form').addEventListener('change',preview);
+ async function load(){
+  const state=await rpc('player_self_v033'),p=state.draft||state.approved||{};
+  let local='';try{local=localStorage.getItem('izumi_yoshinoya_username_v1')||'';}catch{}
+  $('name').value=p.name||local;$('bio').value=p.bio||'';
+  const id=Object.hasOwn(card.mochi,p.mochi)?p.mochi:'izumi_smile';for(const r of document.querySelectorAll('input[name=mochi]'))r.checked=r.value===id;
+  $('title').replaceChildren(new Option('称号を装備しない',''));for(const t of state.titles||[])if(Object.hasOwn(card.titles,t))$('title').append(new Option(card.titles[t],t));if([...$('title').options].some(o=>o.value===p.title))$('title').value=p.title;
+  $('state').textContent=({new:'未設定',pending:'審査待ち（以前の承認済みプロフィールがあれば引き続き公開）',approved:'承認済み',rejected:'変更申請が見送られました',hidden:'非公開'}[state.state]||'未設定')+(state.approved?' ／ 公開中のプロフィールあり':'');
+  loaded=true;$('profile-form').hidden=false;preview();controls();
+ }
+ $('retry').onclick=reset;
+ $('connect').onclick=async()=>{if(busy||!client||(!session&&!token))return;busy=true;controls();try{
+  if(!session){const t=token;token='';const r=await client.auth.signInAnonymously({options:{captchaToken:t}});if(r.error||!r.data.session||r.data.user?.is_anonymous!==true)throw r.error||Error('認証失敗');session=r.data.session;}
+  await load();note('設定を読み込みました。');
+ }catch(e){note('設定を開けません。SQL設定・認証・通信を確認してください。');if(!session)reset();}finally{busy=false;controls();}};
+ $('profile-form').onsubmit=async e=>{e.preventDefault();if(busy||!loaded||!$('consent').checked)return;const p=draft();if(!p.name||Array.from(p.name).length>20||Array.from(p.bio).length>200)return;busy=true;controls();try{await rpc('player_save_v033',{p_name:p.name,p_bio:p.bio,p_mochi:p.mochi,p_title:p.title});await load();$('consent').checked=false;note('審査申請を受け付けました。');}catch(e){note('保存できませんでした。少し間隔を空けて再試行してください。');}finally{busy=false;controls();}};
+ $('hide').onclick=async()=>{if(busy||!loaded||!confirm('公開プロフィールと審査待ちの変更を取り下げますか？'))return;busy=true;controls();try{await rpc('player_hide_v033');await load();note('公開プロフィールを取り下げました。');}catch{note('取り下げに失敗しました。');}finally{busy=false;controls();}};
+ async function init(){try{
+  client=window.supabase.createClient(base,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'izumi-community-guest-v1'}});
+  const r=await client.auth.getSession();if(r.error)throw r.error;
+  if(r.data.session){const u=await client.auth.getUser();if(u.error||u.data.user?.is_anonymous!==true||u.data.user.id!==r.data.session.user.id)throw Error('invalid session');session=r.data.session;await load();note('設定を読み込みました。');}
+  else{widget=window.turnstile.render('#captcha',{sitekey:'0x4AAAAAAGb8K1QLt49bXdU2',language:'ja',size:'flexible',callback:t=>{token=t;controls();},'expired-callback':()=>{token='';controls();},'error-callback':()=>{token='';controls();note('BOT対策認証に失敗しました。');},'timeout-callback':()=>{token='';controls();}});note('認証を済ませ、設定を始めてください。');}
+ }catch{note('プロフィール機能は準備中、または認証・通信に失敗しました。');}finally{controls();}}
+ controls();init();
+})();

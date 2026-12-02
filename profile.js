@@ -42,8 +42,8 @@
     <p id="username-status" role="status"></p>
 
     <p class="muted">
-      現在はこのブラウザ内にのみ保存されます。
-    </p>
+      この名前はこのブラウザ内にのみ保存されます。
+    </p><p><a href="./player-profile.html?v=033">公開プロフィール・パートナーもち・称号を設定</a></p>
   `;
 
   other.querySelector('h2').after(panel);

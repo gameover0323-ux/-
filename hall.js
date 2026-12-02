@@ -7,6 +7,7 @@
  let reportId=null,reportReady=false,authStarting=false;
  const rulesVersion='2026-12-03-hall-v1';
  const visits=window.hallRecords.records(), chosen=$('hall-visit');
+ try{$('display-name').value=localStorage.getItem('izumi_yoshinoya_username_v1')||'';}catch{}
  const pre=new URLSearchParams(location.search).get('visit');
  for(const v of visits)chosen.append(new Option(v.date+' ／ '+v.proposalItems.map(p=>v.items.find(i=>i.menuId===p.menuId)?.name||p.menuId).join('＋'),v.id));
  if(pre&&visits.some(v=>v.id===pre))chosen.value=pre;
@@ -32,14 +33,15 @@
   const job=epoch;
   loading=true;controls();$('gallery-status').textContent='公開写真を読み込み中…';
   try{
-   const result=await reader.rpc('hall_public_v032',{p_offset:offset});
+   let result=await reader.rpc('hall_public_v033',{p_offset:offset});
+   if(result.error&&['PGRST202','42883'].includes(result.error.code))result=await reader.rpc('hall_public_v032',{p_offset:offset});
    if(job!==epoch)return;
    if(result.error)throw result.error;
    const rows=result.data||[],batch=rows.slice(0,pageSize);
    for(const row of batch){
     if(job!==epoch)return;
     if(!row.published_at||!pathOK(row.photo_id,row.storage_path))continue;
-    const article=document.createElement('button');article.type='button';article.className='quiet';article.style.cssText='padding:4px;min-width:0;overflow:hidden';article.setAttribute('aria-label','作品を拡大：'+String(row.display_name||'名無し'));
+    const article=document.createElement('article');article.className='hall-entry';const picture=document.createElement('button');picture.type='button';picture.className='hall-picture';picture.setAttribute('aria-label','作品を拡大：'+String(row.display_name||'名無し'));article.append(picture);
     try{
      const d=await reader.storage.from('hall-approved-v032').download(row.storage_path,{}, {cache:'no-store'});
      if(job!==epoch)return;
@@ -49,8 +51,9 @@
      window.gamePhotoSafety.inspect(bytes);const u=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));urls.push(u);
      const img=document.createElement('img');img.alt='公開された料理写真';img.style.maxWidth='100%';img.style.height='auto';img.src=u;await img.decode();
      if(job!==epoch)return;
-     img.alt='公開された作品';img.style.cssText='display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px';article.append(img);
-     article.addEventListener('click',()=>{detailRow=row;$('detail-img').src=u;$('detail-author').textContent='投稿者：'+String(row.display_name||'名無し');$('detail-caption').textContent=row.caption||'説明文なし';$('detail-date').textContent='公開日：'+new Date(row.published_at).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'});courseText($('detail-course'),row);$('detail-comment').textContent='管理者の認定コメント：'+(row.admin_comment||'なし');$('photo-detail').showModal();});
+     img.alt='公開された作品';img.className='hall-photo';picture.append(img);
+     const badge=document.createElement('p');badge.className='hall-recognition';badge.textContent='◆ 猛者認定';const author=document.createElement('div');author.className='hall-author';window.gamePlayerCard.mount(author,row.profile,row.display_name,{report:()=>openReport(row)});const summary=document.createElement('p');summary.className='hall-summary';summary.textContent=(Array.isArray(row.course)?row.course.map(m=>m.name).join(' ＋ '):'泉おまかせフルコース');article.append(badge,author,summary);
+     picture.addEventListener('click',()=>{detailRow=row;$('detail-img').src=u;window.gamePlayerCard.mount($('detail-author'),row.profile,row.display_name,{report:()=>{$('photo-detail').close();openReport(row);}});$('detail-caption').textContent=row.caption||'説明文なし';$('detail-date').textContent='公開日：'+new Date(row.published_at).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'});courseText($('detail-course'),row);$('detail-comment').textContent='管理者の認定コメント：'+(row.admin_comment||'なし');$('photo-detail').showModal();});
      $('gallery').append(article);
     }catch{/* Do not display unavailable images or their captions. */}
    }
@@ -117,7 +120,7 @@
    reportReady=true;
    if(g.error||g.data!==true)throw Error('closed');
    await initWriter();enabled=true;$('gate').textContent='写真の投稿を受け付けています（公開β版）。';
-  }catch{enabled=false;$('gate').textContent='もち作品の投稿は現在準備中・受付停止中です。公開作品は閲覧できます。';}
+  }catch{enabled=false;$('gate').textContent='猛者展示室の応募は現在準備中・受付停止中です。公開作品は閲覧できます。';}
   finally{controls();}
  }
  async function openReport(row){
@@ -125,7 +128,7 @@
   reportId=row.photo_id;$('report-panel').hidden=false;$('report-target').textContent='対象：'+$('title').textContent+'／'+String(row.display_name||'名無し');
   $('report-reason').value='';$('report-status').textContent='通報の準備中…';busy=true;controls();
   try{
-   const v=await reader.rpc('hall_public_v032',{p_offset:0});if(v.error||v.data!==true)throw Error('setup');
+   const v=await reader.rpc('hall_public_v032',{p_offset:0});if(v.error||!Array.isArray(v.data))throw Error('setup');
    reportReady=true;await initWriter();$('report-status').textContent='理由を選び、必要に応じて上のBOT対策認証を済ませてください。';
   }catch{$('report-status').textContent='通報受付の準備ができていません。';reportReady=false;}
   finally{busy=false;controls();$('report-panel').scrollIntoView({block:'nearest'});}
