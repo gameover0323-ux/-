@@ -3,8 +3,8 @@
 <link rel="stylesheet" href="./style.css">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
-<script defer src="./photo-admin.js?v=018"></script></head>
-<body><header class="top"><h1>管理者専用・画像審査</h1><span>開発版 0.0.18</span></header>
+<script defer src="./photo-admin.js?v=019"></script></head>
+<body><header class="top"><h1>管理者専用・画像審査</h1><span>開発版 0.0.19</span></header>
 <main><p><a href="./index.html">ゲームに戻る</a></p>
 <div class="panel"><h2>管理者ログイン</h2><p>写真の審査専用ページです。承認しても、この段階では一般公開されません。</p>
 <p id="test-status" role="status" aria-live="polite">準備中…</p><p id="captcha-status" role="status"></p>
@@ -25,5 +25,5 @@
 <button id="enlarge" class="quiet" type="button" disabled>画像を拡大表示</button>
 <dialog id="zoom" style="width:95%;max-width:1000px;max-height:95vh;border:0;border-radius:12px;padding:8px"><button id="close-zoom" type="button" class="quiet">閉じる</button><img id="large-photo" alt="拡大した投稿画像" style="width:100%;height:auto"></dialog>
 <button id="approve" type="button" class="primary" disabled>承認する（まだ非公開）</button><button id="reject" type="button" class="quiet" disabled>却下する</button>
-<p class="muted">審査結果だけを保存します。画像の公開・削除・メイン画像選定は未対応です。</p>
+<button id="purge" type="button" class="quiet" disabled hidden>却下済みの写真と投稿記録を削除</button><p class="muted">承認を取り消すと却下済みになります。却下済みの写真のみ削除できます。削除は元に戻せません。一般公開・メイン画像選定は未対応です。</p>
 </div></section></main></body></html>

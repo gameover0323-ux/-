@@ -15,7 +15,10 @@
   for(const k of ['refresh','filter','submissions'])$(k).disabled=!admin||working;
   $('enlarge').disabled=!admin||!imageOK||working;
   $('approve').disabled=!admin||working||!imageOK||selected?.status!=='pending';
-  $('reject').disabled=!admin||working||selected?.status!=='pending';
+  $('reject').disabled=!admin||working||!['pending','approved'].includes(selected?.status);
+  $('reject').textContent=selected?.status==='approved'?'承認を取り消す（却下）':'却下する';
+  $('purge').hidden=selected?.status!=='rejected';
+  $('purge').disabled=!admin||working||selected?.status!=='rejected';
  }
  function reset(){token='';$('captcha-status').textContent='BOT対策認証を確認中…';if(widget!==null)window.turnstile.reset(widget);controls();}
  function clearImage(){
@@ -71,8 +74,11 @@
   finally{controls();}
  }
  async function decide(action){
-  if(!admin||working||selected?.status!=='pending'||(action==='approved'&&!imageOK))return;
-  const row=selected;if(!window.confirm(action==='approved'?'この写真を承認しますか？（まだ一般公開されません）':'この投稿を却下しますか？（画像はまだ削除しません）'))return;
+  if(!admin||working||!selected)return;
+  if(action==='approved'&&(selected.status!=='pending'||!imageOK))return;
+  if(action==='rejected'&&!['pending','approved'].includes(selected.status))return;
+  if(!['approved','rejected'].includes(action))return;
+  const row=selected;if(!window.confirm(action==='approved'?'この写真を承認しますか？（まだ一般公開されません）':row.status==='approved'?'承認を取り消して却下しますか？（画像はまだ削除しません）':'この投稿を却下しますか？（画像はまだ削除しません）'))return;
   working=true;controls();note('審査結果を保存中…');
   try{
    const r=await client.rpc('review_menu_photo_admin',{p_id:row.id,p_decision:action});
@@ -81,6 +87,23 @@
   }catch(e){note('審査保存失敗（'+err(e)+'）。一覧を更新して確認してください。');}
   finally{working=false;controls();}
  }
+ async function purge(){
+  if(!admin||working||selected?.status!=='rejected')return;
+  const row=selected;
+  if(!window.confirm('「'+title(row)+'」の却下済み写真と投稿記録を削除しますか？ 元に戻せません。'))return;
+  working=true;controls();note('削除中…');
+  let stage='画像の削除';
+  try{
+   const gone=await client.storage.from('menu-photos-pending').remove([row.storage_path]);
+   if(gone.error)throw gone.error;
+   stage='投稿記録の削除';
+   const r=await client.rpc('purge_rejected_menu_photo_admin',{p_id:row.id});
+   if(r.error)throw r.error;if(r.data!==true)throw Error('unexpected result');
+   rows=rows.filter(x=>x.id!==row.id);renderOptions();note('成功：写真と投稿記録を削除しました。');
+  }catch(e){note(stage+'に失敗（'+err(e)+'）。一覧を更新し、却下済みの同じ投稿を確認してください。画像だけ削除済みの場合もあります。');}
+  finally{working=false;controls();}
+ }
+ $('purge').addEventListener('click',purge);
  $('refresh').addEventListener('click',list);
  $('filter').addEventListener('change',renderOptions);
  $('submissions').addEventListener('change',show);
