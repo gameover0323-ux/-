@@ -212,9 +212,15 @@ function showPage(id) {
       }
     });
 
-  if(id==='dictionary'){window.gameMenuPhotos?.clear('proposal');renderDictionaryPhotos();}
-  else if(id==='home'){window.gameMenuPhotos?.clear('dictionary');renderProposalPhotos();}
-  else {window.gameMenuPhotos?.clear('dictionary');window.gameMenuPhotos?.clear('proposal');}
+  if(id==='dictionary'){
+    window.gameMenuPhotos?.clear('proposal');
+    document.querySelectorAll('#menu-list figure[data-menu-id]').forEach(el=>window.gameNoImage?.reset(el));
+    renderDictionaryPhotos();
+  } else {
+    clearPrivatePhotos();
+    window.gameMenuPhotos?.clear('dictionary');
+    if(id==='home')renderProposalPhotos();else window.gameMenuPhotos?.clear('proposal');
+  }
   window.scrollTo(0, 0);
 }
 
