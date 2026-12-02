@@ -210,6 +210,9 @@ function showPage(id) {
       }
     });
 
+  if(id==='dictionary'){window.gameMenuPhotos?.clear('proposal');renderDictionaryPhotos();}
+  else if(id==='home'){window.gameMenuPhotos?.clear('dictionary');renderProposalPhotos();}
+  else {window.gameMenuPhotos?.clear('dictionary');window.gameMenuPhotos?.clear('proposal');}
   window.scrollTo(0, 0);
 }
 
@@ -246,6 +249,7 @@ function updateStats() {
 function renderDictionary() {
 
   const list = $('menu-list');
+  window.gameMenuPhotos?.clear('dictionary');
   list.replaceChildren();
 
   const counts = new Map();
@@ -288,11 +292,25 @@ function renderDictionary() {
     if (m.description) {
       card.append(node('p', m.description));
     }
+    const photo=node('figure',undefined,'game-menu-photo');photo.hidden=true;photo.dataset.menuId=m.id;card.append(photo);
 
     list.append(card);
   });
+  if(!$('dictionary').hidden)renderDictionaryPhotos();
 }
 
+function renderDictionaryPhotos(){
+ if(!data||$('dictionary').hidden)return;
+ const entries=[...$('menu-list').querySelectorAll('figure[data-menu-id]')].map(el=>({el,id:el.dataset.menuId,name:menuById(el.dataset.menuId)?.name||el.dataset.menuId}));
+ window.gameMenuPhotos?.render('dictionary',entries);
+}
+function renderProposalPhotos(){
+ const root=$('proposal-photos');window.gameMenuPhotos?.clear('proposal');root.replaceChildren();root.hidden=true;
+ if(!currentProposal||$('home').hidden||$('proposal').hidden||!window.gameMenuPhotos)return;
+ const entries=currentProposal.items.map(m=>{const el=node('figure',undefined,'game-menu-photo');el.hidden=true;root.append(el);return{el,id:m.id,name:m.name};});
+ root.hidden=false;window.gameMenuPhotos.render('proposal',entries);
+}
+function clearProposalPhotos(){window.gameMenuPhotos?.clear('proposal');$('proposal-photos').replaceChildren();$('proposal-photos').hidden=true;}
 
 // Visit history
 
@@ -516,7 +534,7 @@ function loadForm(v = null, proposal = null) {
 function readBudget(){return window.menuBudget.parse($('budget-enabled').checked,$('budget-limit').value);}
 function serviceMenus(){return window.menuService.menus(data.menus,$('meal-service').value);}
 function proposalPlan(limit){return window.menuCourses.prepare(serviceMenus(),$('proposal-mode').value,$('category').value,limit,id=>window.menuPreferences.allows(id));}
-function clearProposal(){currentProposal=null;$('proposal').hidden=true;}
+function clearProposal(){currentProposal=null;$('proposal').hidden=true;clearProposalPhotos();}
 function updateBudget(){
  const enabled=$('budget-enabled').checked,mode=$('proposal-mode').value,service=$('meal-service').value;
  $('price-guide').textContent=service==='takeout'?'持ち帰り税込参考価格。公式価格を確認済みの商品だけが対象です。店舗・時期・提供時間で異なります。':'店内税込参考価格。店舗・時期・サイズで異なります。朝食・店舗限定品は提供条件をご確認ください。';
@@ -548,7 +566,7 @@ function draw(){
  $('proposal-service').textContent=window.menuService.names[p.service];
  const list=$('proposal-items');list.replaceChildren();list.hidden=p.mode==='single';
  if(p.mode!=='single')p.items.forEach(m=>list.append(node('li',m.name+'　'+window.menuBudget.yen(m.price))));
- renderProposalPrice(b.limit);$('proposal').hidden=false;
+ renderProposalPrice(b.limit);$('proposal').hidden=false;renderProposalPhotos();
  const event=window.menuCourses.event(p.items);
  speak(event?'secret_negidaku':p.service==='takeout'?'takeout':p.mode==='single'?'proposal':'course_'+p.mode,{menu:p.name,menuId:event?'omori_negidaku_gyoku':p.items[0].id});
  if(event)$('line').scrollIntoView({block:'start',behavior:'instant'});
@@ -628,8 +646,7 @@ function saveVisit(e) {
 
   loadForm();
 
-  currentProposal = null;
-  $('proposal').hidden = true;
+  clearProposal();
 
   refresh();
   showPage('home');
@@ -791,4 +808,8 @@ document.querySelectorAll('nav button')
     b.onclick = () => showPage(b.dataset.page);
   });
 
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden){window.gameMenuPhotos?.clear('proposal');window.gameMenuPhotos?.clear('dictionary');}
+ else if(data){if(!$('dictionary').hidden)renderDictionaryPhotos();else if(!$('home').hidden)renderProposalPhotos();}
+});
 init();
