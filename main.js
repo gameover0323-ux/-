@@ -246,62 +246,68 @@ function updateStats() {
 
 // Menu dictionary
 
+let dictionaryPhotoTimer=null;
+const dictionaryOpened=new Set();
 function renderDictionary() {
-
-  const list = $('menu-list');
+  const list=$('menu-list'),search=$('dictionary-search'),q=search.value.trim();
   window.gameMenuPhotos?.clear('dictionary');
   list.replaceChildren();
-
-  const counts = new Map();
-
-  visits.forEach(v =>
-    v.items.forEach(i =>
-      counts.set(
-        i.menuId,
-        (counts.get(i.menuId) || 0) + i.qty
-      )
-    )
-  );
-
-  data.menus.forEach(m => {
-
-    const card =
-      node('article', undefined, 'panel menu-card');
-
-    const title =
-      node('div', undefined, 'between');
-
-    title.append(
-      node('h3', m.name),
-      node(
-        'small',
-        m.active ? '販売中（仮）' : (m.availabilityNote?'販売状況未確認':'販売終了')
-      )
-    );
-
-    card.append(
-      title,
-      node(
-        'p',
-        `注文数：${counts.get(m.id) || 0} 点`
-      ),
-      node('p', window.menuBudget.label(m), 'menu-price'),
-      node('p', 'テイクアウト：'+window.menuService.price(m,'takeout'),'muted')
-    );
-
-    if (m.description) {
-      card.append(node('p', m.description));
+  const counts=new Map();
+  visits.forEach(v=>v.items.forEach(i=>counts.set(i.menuId,(counts.get(i.menuId)||0)+i.qty)));
+  const done=items=>items.filter(x=>(counts.get(x.menu.id)||0)>0).length;
+  const groups=window.gameMenuPresentation.groups(data.menus);
+  const all=groups.flatMap(g=>g.items),total=done(all);
+  $('dictionary-progress').textContent='全登録メニューの実食：'+total+' / '+all.length+' 種類（'+Math.floor(total/all.length*100)+'%）';
+  $('dictionary-progress-bar').max=all.length;
+  $('dictionary-progress-bar').value=total;
+  function details(key,label,summary){
+    const el=node('details',undefined,'catalog-group');
+    const title=node('summary',undefined,'catalog-summary');
+    title.append(node('strong',label),node('small',summary));
+    el.append(title);
+    el.open=!!q||dictionaryOpened.has(key);
+    el.addEventListener('toggle',()=>{
+      if(!el.isConnected)return;
+      if(!q){if(el.open)dictionaryOpened.add(key);else dictionaryOpened.delete(key);}
+      if(!$('dictionary').hidden){
+        clearTimeout(dictionaryPhotoTimer);
+        dictionaryPhotoTimer=setTimeout(renderDictionaryPhotos,80);
+      }
+    });
+    return el;
+  }
+  let shown=0;
+  for(const group of groups){
+    const families=group.families.filter(f=>window.gameMenuPresentation.matches(f,group,q));
+    if(!families.length)continue;
+    const cat=details('c:'+group.id,group.label,done(group.items)+' / '+group.items.length+' 種類');
+    cat.classList.add('catalog-category');
+    for(const family of families){
+      const f=details('f:'+group.id+':'+family.id,family.label,done(family.items)+' / '+family.items.length+(family.items.length>1?' サイズ':' 種類'));
+      f.classList.add('catalog-family');
+      for(const {menu:m,label} of family.items){
+        shown++;
+        const card=node('article',undefined,'panel menu-card catalog-entry');
+        const title=node('div',undefined,'between');
+        const n=counts.get(m.id)||0;
+        title.append(node('h3',label),node('small',n?'実食済み':'未実食'));
+        card.append(title,node('p',m.active?'販売中（仮）':m.availabilityNote?'販売状況未確認':'販売終了','muted'),node('p','注文数：'+n+' 点'),node('p',window.menuBudget.label(m),'menu-price'),node('p','テイクアウト：'+window.menuService.price(m,'takeout'),'muted'));
+        if(m.description)card.append(node('p',m.description));
+        const photo=node('figure',undefined,'game-menu-photo');photo.hidden=true;photo.dataset.menuId=m.id;card.append(photo);
+        f.append(card);
+      }
+      cat.append(f);
     }
-    const photo=node('figure',undefined,'game-menu-photo');photo.hidden=true;photo.dataset.menuId=m.id;card.append(photo);
-
-    list.append(card);
-  });
+    list.append(cat);
+  }
+  if(!shown)list.append(node('p','該当する商品がありません。','muted'));
   if(!$('dictionary').hidden)renderDictionaryPhotos();
 }
 
 function renderDictionaryPhotos(){
+ clearTimeout(dictionaryPhotoTimer);
  if(!data||$('dictionary').hidden)return;
- const entries=[...$('menu-list').querySelectorAll('figure[data-menu-id]')].map(el=>({el,id:el.dataset.menuId,name:menuById(el.dataset.menuId)?.name||el.dataset.menuId}));
+ const entries=[...$('menu-list').querySelectorAll('figure[data-menu-id]')].filter(el=>!el.closest('details:not([open])')).map(el=>({el,id:el.dataset.menuId,name:menuById(el.dataset.menuId)?.name||el.dataset.menuId}));
  window.gameMenuPhotos?.render('dictionary',entries);
 }
 function renderProposalPhotos(){
@@ -753,6 +759,7 @@ window.menuPreferences.init(data, updateBudget);
     });
     updateBudget();
     loadForm();
+    $('dictionary-search').addEventListener('input',renderDictionary);
     refresh();
     speak('greeting');
 

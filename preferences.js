@@ -6,6 +6,7 @@ window.menuPreferences = (() => {
 
   let state = null;
   let requirements = new Map();
+  let ownFamilyDeps = new Map();
 
   function permitted(id, settings) {
     const allowsOne = key => settings.mode === 'allow' ? settings.allowed.includes(key) : !settings.excluded.includes(key);
@@ -21,7 +22,8 @@ window.menuPreferences = (() => {
 
   function init(data, onSaved) {
 
-    requirements = new Map(data.menus.filter(m => Array.isArray(m.requiresAllowed)).map(m => [m.id, m.requiresAllowed]));
+    ownFamilyDeps = new Map(data.menus.filter(m=>m.familyId&&m.familyId!==m.id&&m.requiresAllowed?.includes(m.familyId)).map(m=>[m.id,m.familyId]));
+    requirements = new Map(data.menus.filter(m => Array.isArray(m.requiresAllowed)).map(m => [m.id, m.requiresAllowed.filter(id=>id!==ownFamilyDeps.get(m.id))]));
 
     const other = document.getElementById('other');
 
@@ -56,7 +58,17 @@ window.menuPreferences = (() => {
           throw new Error('Invalid preferences');
         }
 
-        state = saved;
+        // v1 used the normal-size ID as an implicit gate for its own variants.
+        // Preserve the effective legacy choices before separating size controls.
+        state = {mode:saved.mode,excluded:[...saved.excluded],allowed:[...saved.allowed]};
+        if(saved.sizeSelection!==2){
+          const excluded=new Set(state.excluded),allowed=new Set(state.allowed);
+          for(const [id,base] of ownFamilyDeps){
+            if(excluded.has(base))excluded.add(id);
+            if(!allowed.has(base))allowed.delete(id);
+          }
+          state.excluded=[...excluded];state.allowed=[...allowed];
+        }
       }
 
     } catch (error) {
@@ -86,7 +98,7 @@ window.menuPreferences = (() => {
 
       <p class="muted">
         苦手な商品や、食べられない商品を
-        通常のメニュー抽選から除外できます。セット商品は構成する登録商品も許可されている必要があります。
+        通常のメニュー抽選から除外できます。商品ごとに全サイズを一括指定でき、個別指定もできます。セットや派生商品は、別商品の構成条件によって抽選対象外になる場合があります。
       </p>
 
       <label for="food-mode">
@@ -119,7 +131,7 @@ window.menuPreferences = (() => {
       <div
         id="food-list"
         style="
-          max-height:360px;
+          max-height:440px;
           overflow-y:auto;
           border:1px solid #e3dcd5;
           border-radius:9px;
@@ -211,113 +223,75 @@ window.menuPreferences = (() => {
         ' 種類';
     }
 
+    const expanded=new Set();
     function render() {
-
       list.replaceChildren();
-
-      guide.textContent =
-        draft.mode === 'allow'
-          ? '食べられると判断した商品にチェックしてください。'
-          : '抽選から除外したい商品にチェックしてください。';
-
-      const keyword =
-        search.value.trim().toLowerCase();
-
-      let shown = 0;
-
-      data.categories.forEach(category => {
-
-        const menus = data.menus.filter(m =>
-          m.category === category.id &&
-          (
-            !keyword ||
-            m.name.toLowerCase().includes(keyword) ||
-            category.name.toLowerCase().includes(keyword)
-          )
-        );
-
-        if (!menus.length) return;
-
-        const title =
-          document.createElement('h3');
-
-        title.textContent = category.name;
-        title.style.marginTop = '12px';
-
-        list.append(title);
-
-        menus.forEach(menu => {
-
-          shown++;
-
-          const label =
-            document.createElement('label');
-
-          label.style.display = 'flex';
-          label.style.alignItems = 'center';
-          label.style.gap = '10px';
-          label.style.minHeight = '44px';
-
-          const check =
-            document.createElement('input');
-
-          check.type = 'checkbox';
-          check.style.width = '22px';
-          check.style.height = '22px';
-          check.style.minHeight = '22px';
-          check.style.flexShrink = '0';
-
-          check.checked =
-            selectedIds().includes(menu.id);
-
-          const name =
-            document.createElement('span');
-
-          name.textContent =
-            menu.name +
-            (menu.active ? '' : (menu.availabilityNote?'（販売状況未確認）':'（販売終了）'));
-
-          check.addEventListener('change', () => {
-
-            const ids = selectedIds();
-
-            if (check.checked) {
-
-              if (!ids.includes(menu.id)) {
-                ids.push(menu.id);
-              }
-
-            } else {
-
-              const index = ids.indexOf(menu.id);
-
-              if (index !== -1) {
-                ids.splice(index, 1);
-              }
-            }
-
-            message.textContent =
-              '変更内容はまだ保存されていません。';
-
-            updateCount();
-          });
-
-          label.append(check, name);
-          list.append(label);
-        });
-      });
-
-      if (!shown) {
-
-        const empty = document.createElement('p');
-
-        empty.textContent =
-          '該当する商品がありません。';
-
-        list.append(empty);
+      guide.textContent=draft.mode==='allow'
+        ? '抽選を許可する商品にチェック。構成条件も満たす必要があります。'
+        : '抽選から除外する商品にチェック。全サイズを一括指定できます。';
+      const keyword=search.value.trim();
+      const summaries=[],individual=[];
+      let shown=0;
+      function el(tag,cls,text){
+        const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;
       }
-
-      updateCount();
+      function details(key,label,summaryText){
+        const d=el('details','catalog-group'),s=el('summary','catalog-summary');
+        s.append(el('strong','',label),el('small','',summaryText||''));
+        d.append(s);d.open=!!keyword||expanded.has(key);
+        d.addEventListener('toggle',()=>{if(!keyword&&d.isConnected){if(d.open)expanded.add(key);else expanded.delete(key);}});
+        return d;
+      }
+      function sync(){
+        const selected=new Set(selectedIds());
+        for(const {check,ids,counter} of summaries){
+          const n=ids.filter(id=>selected.has(id)).length;
+          check.checked=n===ids.length;check.indeterminate=n>0&&n<ids.length;
+          counter.textContent=n+' / '+ids.length+' 選択';
+        }
+        for(const {check,menu,hint} of individual){
+          check.checked=selected.has(menu.id);
+          const blocked=!draftAllows(menu.id);
+          hint.textContent=menu.active?(blocked?'抽選対象外':'抽選対象'):(menu.availabilityNote?'販売状況未確認':'販売終了');
+        }
+        updateCount();
+      }
+      function setMany(ids,checked){
+        const chosen=new Set(selectedIds());
+        for(const id of ids){if(checked)chosen.add(id);else chosen.delete(id);}
+        if(draft.mode==='allow')draft.allowed=[...chosen];else draft.excluded=[...chosen];
+        message.textContent='変更内容はまだ保存されていません。';
+        sync();
+      }
+      for(const group of window.gameMenuPresentation.groups(data.menus)){
+        const families=group.families.filter(f=>window.gameMenuPresentation.matches(f,group,keyword));
+        if(!families.length)continue;
+        const cat=details('c:'+group.id,group.label,group.items.length+' 種類');
+        cat.classList.add('catalog-category');
+        for(const family of families){
+          shown+=family.items.length;
+          const wrap=el('div','food-family'),bar=el('div','food-family-head'),label=el('label','food-check-label'),check=el('input','food-check');
+          check.type='checkbox';
+          check.setAttribute('aria-label',family.label+' 全サイズ');
+          const ids=family.items.map(x=>x.menu.id),counter=el('small','food-selected');
+          label.append(check,el('span','',family.label));
+          check.addEventListener('change',()=>setMany(ids,check.checked));
+          bar.append(label,counter);wrap.append(bar);
+          summaries.push({check,ids,counter});
+          const f=details('f:'+group.id+':'+family.id,family.items.length>1?'サイズ別の設定':'個別設定',family.items.length+' 種類');
+          for(const {menu,label:name} of family.items){
+            const line=el('label','food-variant'),input=el('input','food-check'),desc=el('span','food-variant-text'),hint=el('small','');
+            input.type='checkbox';input.setAttribute('aria-label',name);
+            desc.append(el('span','',name),hint);line.append(input,desc);f.append(line);
+            individual.push({check:input,menu,hint});
+            input.addEventListener('change',()=>setMany([menu.id],input.checked));
+          }
+          wrap.append(f);cat.append(wrap);
+        }
+        list.append(cat);
+      }
+      if(!shown)list.append(el('p','muted','該当する商品がありません。'));
+      sync();
     }
 
     modeInput.addEventListener('change', () => {
@@ -355,7 +329,8 @@ window.menuPreferences = (() => {
         const next = {
           mode: draft.mode,
           excluded: [...draft.excluded],
-          allowed: [...draft.allowed]
+          allowed: [...draft.allowed],
+          sizeSelection: 2
         };
 
         try {

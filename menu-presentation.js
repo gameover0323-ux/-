@@ -20,10 +20,17 @@
    const category=menu.category||'other';
    if(!all.has(category))all.set(category,{id:category,label:'その他（'+category+'）',families:new Map()});
    const group=all.get(category),x=info(menu);
-   if(!group.families.has(x.base))group.families.set(x.base,[]);
-   group.families.get(x.base).push({menu,...x});
+   const key=menu.familyId||menu.id;
+   if(!group.families.has(key))group.families.set(key,[]);
+   group.families.get(key).push({menu,...x});
   }
-  return [...all.values()].filter(g=>g.families.size).map(g=>({id:g.id,label:g.label,items:[...g.families.values()].flatMap(f=>f.sort((a,b)=>a.rank-b.rank))}));
+  return [...all.values()].filter(g=>g.families.size).map(g=>{
+   const families=[...g.families.entries()].map(([id,items])=>{
+    items.sort((a,b)=>a.rank-b.rank);
+    return {id,label:items[0].base,items};
+   });
+   return {id:g.id,label:g.label,families,items:families.flatMap(f=>f.items)};
+  });
  }
  function populateCategories(select,menus){
   select.replaceChildren(new Option('すべてのカテゴリ',''),...groups(menus).map(g=>new Option(g.label,g.id)));
@@ -38,5 +45,9 @@
   }
   select.replaceChildren(...nodes);select.value=found?previous:'';
  }
- window.gameMenuPresentation={label:m=>info(m).label,groups,populateCategories,populateMenus};
+ function matches(f,category,keyword){
+  const q=String(keyword||'').normalize('NFKC').trim().toLowerCase();
+  return !q||[category.label,f.label,...f.items.flatMap(x=>[x.label,x.menu.name,x.menu.priceUnit||''])].some(s=>String(s).normalize('NFKC').toLowerCase().includes(q));
+ }
+ window.gameMenuPresentation={label:m=>info(m).label,groups,matches,populateCategories,populateMenus};
 })();
