@@ -33,7 +33,7 @@
   if(!admin||working)return;
   working=true;clearAll();controls();note('投稿一覧を取得中…');
   try{
-   try{const res=await fetch('./data/menus.json',{cache:'no-cache'});if(res.ok){const d=await res.json();menus=new Map(d.menus.map(m=>[m.id,m.name+(m.priceUnit?'（'+m.priceUnit+'）':'')]));}}catch{}
+   try{const res=await fetch('./data/menus.json',{cache:'no-cache'});if(res.ok){const d=await res.json();menus=new Map(d.menus.map(m=>[m.id,window.gameMenuPresentation.label(m)]));}}catch{}
    const r=await client.from('photo_submissions').select('id,menu_id,storage_path,caption,status,display_name,photo_type,created_at').order('created_at',{ascending:false}).limit(300);
    if(r.error)throw r.error;rows=r.data||[];note('一覧を取得しました。');
   }catch(e){note('一覧取得失敗（'+err(e)+'）');}

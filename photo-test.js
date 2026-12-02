@@ -3,14 +3,15 @@
  const $=id=>document.getElementById(id);
  const status=s=>{$('test-status').textContent=s;};
  const captchaStatus=s=>{$('captcha-status').textContent=s;};
- let client=null, widget=null, token='', busy=false, signedIn=false, guestAttempted=false, adminVerified=false, photoBusy=false, attempted=false, blob=null, previewUrl=null, readUrl=null, fileJob=0, menuReady=false;
+ let client=null, widget=null, token='', busy=false, signedIn=false, guestAttempted=false, adminVerified=false, photoBusy=false, attempted=false, blob=null, previewUrl=null, readUrl=null, fileJob=0, menuReady=false, menuList=[];
  function controls(){
   $('guest').disabled=!client||!token||busy||signedIn||guestAttempted;
   $('admin').disabled=!client||!token||busy||signedIn;
   $('retry').disabled=widget===null||busy||signedIn;
   $('logout').disabled=!client||busy||photoBusy||!signedIn;
   $('photo-panel').hidden=!adminVerified;
-  $('send').disabled=!adminVerified||!menuReady||!blob||photoBusy||attempted;
+  $('send').disabled=!adminVerified||!menuReady||!$('menu').value||!blob||photoBusy||attempted;
+  $('menu-category').disabled=$('menu').disabled=!adminVerified||!menuReady||photoBusy||attempted;
   $('file').disabled=!adminVerified||photoBusy||attempted;
  }
  function reset(){
@@ -63,9 +64,11 @@
  const photoStatus=s=>$('photo-status').textContent=s;
  function clearImages(){for(const [id,url] of [['preview',previewUrl],['readback',readUrl]]){if(url)URL.revokeObjectURL(url);$(id).hidden=true;$(id).removeAttribute('src');}previewUrl=readUrl=null;}
  async function loadMenus(){
-  try{const r=await fetch('./data/menus.json',{cache:'no-cache'});if(!r.ok)throw Error('menu');const d=await r.json();if(!Array.isArray(d.menus)||!d.menus.length)throw Error('menu');$('menu').replaceChildren(...d.menus.map(m=>new Option(m.name+(m.priceUnit?'（'+m.priceUnit+'）':''),m.id)));menuReady=true;controls();}
+  try{const r=await fetch('./data/menus.json',{cache:'no-cache'});if(!r.ok)throw Error('menu');const d=await r.json();if(!Array.isArray(d.menus)||!d.menus.length)throw Error('menu');menuList=d.menus;window.gameMenuPresentation.populateCategories($('menu-category'),menuList);window.gameMenuPresentation.populateMenus($('menu'),menuList);menuReady=true;controls();}
   catch(e){menuReady=false;photoStatus('メニュー読み込み失敗。');controls();}
  }
+ $('menu-category').addEventListener('change',()=>{window.gameMenuPresentation.populateMenus($('menu'),menuList,$('menu-category').value,$('menu').value);controls();});
+ $('menu').addEventListener('change',controls);
  const encode=(c,q)=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('encode')),'image/jpeg',q));
  async function compress(file){
   if(file.size>20*1024*1024||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('file');
