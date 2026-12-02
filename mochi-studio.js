@@ -26,7 +26,7 @@
   if(!background)return;c.drawImage(background,0,0,canvas.width,canvas.height);
   for(const m of items){
    const s=sizeOf(m),w=m.image.naturalWidth||m.image.width,h=m.image.naturalHeight||m.image.height,ratio=Math.min(s/w,s/h),dw=w*ratio,dh=h*ratio;
-   c.save();c.translate(m.x*canvas.width,m.y*canvas.height);c.rotate(m.angle*Math.PI/180);c.scale(m.flip?-1:1,1);c.drawImage(m.image,-dw/2,-dh/2,dw,dh);
+   c.save();c.translate(m.x*canvas.width,m.y*canvas.height);c.rotate(m.angle*Math.PI/180);c.drawImage(m.image,-dw/2,-dh/2,dw,dh);
    if(outline&&m.id===selected){c.strokeStyle='#ffffff';c.lineWidth=Math.max(2,canvas.width/500);c.strokeRect(-dw/2,-dh/2,dw,dh);c.strokeStyle='#394650';c.setLineDash([6,4]);c.strokeRect(-dw/2,-dh/2,dw,dh);}
    c.restore();
   }
@@ -40,7 +40,7 @@
   $('edit').disabled=!m||loading;$('add-chika').disabled=$('add-you').disabled=loading||items.length>=MAX;
   $('save-photo').disabled=loading||busy||!background||!items.length;
   $('count').textContent=items.length+' / '+MAX+' 体';
-  if(m){$('pose').value=m.pose;$('size').value=m.size;$('angle').value=m.angle;$('pos-x').value=Math.round(m.x*1000);$('pos-y').value=Math.round(m.y*1000);$('flip').setAttribute('aria-pressed',String(m.flip));}
+  if(m){$('pose').value=m.pose;$('size').value=m.size;$('angle').value=m.angle;$('pos-x').value=Math.round(m.x*1000);$('pos-y').value=Math.round(m.y*1000);}
   paint(ctx,true);
  }
  function change(fn){const m=current();if(!m)return;fn(m);invalidate();sync();}
@@ -63,7 +63,7 @@
   if(!background||loading||items.length>=MAX)return;
   const job=photoJob;loading=true;sync();
   try{const image=await frame(character,poses[0][0]);if(job!==photoJob)return;
-   const id=++seq;items.push({id,character,image,pose:poses[0][0],x:.3+(items.length%4)*.13,y:.65-Math.floor(items.length/4)*.1,size:25,angle:0,flip:false});selected=id;invalidate();status(configs[character].name+'を追加しました。');
+   const id=++seq;items.push({id,character,image,pose:poses[0][0],x:.3+(items.length%4)*.13,y:.65-Math.floor(items.length/4)*.1,size:25,angle:0});selected=id;invalidate();status(configs[character].name+'を追加しました。');
   }catch(e){if(job===photoJob)status('もち素材を読み込めませんでした。');}
   finally{if(job===photoJob){loading=false;sync();}}
  }
@@ -76,7 +76,6 @@
   finally{if(job===poseJob&&photo===photoJob){loading=false;sync();}}
  });
  for(const [id,fn] of [['size',(m,v)=>m.size=v],['angle',(m,v)=>m.angle=v],['pos-x',(m,v)=>m.x=v/1000],['pos-y',(m,v)=>m.y=v/1000]])$(id).addEventListener('input',()=>change(m=>fn(m,Number($(id).value))));
- $('flip').addEventListener('click',()=>change(m=>m.flip=!m.flip));
  $('front').addEventListener('click',()=>change(m=>{items=items.filter(x=>x!==m);items.push(m);}));
  $('remove').addEventListener('click',()=>{items=items.filter(m=>m.id!==selected);selected=items.at(-1)?.id??null;invalidate();sync();});
  $('clear').addEventListener('click',()=>{items=[];selected=null;invalidate();sync();});
