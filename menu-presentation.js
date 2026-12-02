@@ -12,7 +12,7 @@
   const show=size==='アタマの大盛'?'アタマ':size;
   const label=(!show||show==='通常'||embedded||(!explicit&&suffixSize===size))?base:base+'（'+show+'）';
   const rank=sizes.indexOf(size);
-  return {base,label,rank:rank<0?99:rank};
+  return {base,label,rank:size==='通常'?-1:rank<0?99:rank};
  }
  function groups(menus){
   const all=new Map(categories.map(([id,label])=>[id,{id,label,families:new Map()}]));

@@ -45,7 +45,7 @@
   if(!admin||working)return;
   working=true;clearAll();controls();note('投稿一覧を取得中…');
   try{
-   try{const res=await fetch('./data/menus.json',{cache:'no-cache'});if(res.ok){const d=await res.json();menus=new Map(d.menus.map(m=>[m.id,window.gameMenuPresentation.label(m)]));}}catch{}
+   try{const res=await fetch('./data/menus.json?v=023',{cache:'no-cache'});if(res.ok){const d=await res.json();menus=new Map(d.menus.map(m=>[m.id,window.gameMenuPresentation.label(m)]));}}catch{}
    const r=await client.from('photo_submissions').select('id,menu_id,storage_path,caption,status,display_name,photo_type,created_at').order('created_at',{ascending:false}).limit(300);
    if(r.error)throw r.error;rows=r.data||[];
    const [p,m]=await Promise.all([client.from('published_menu_photos').select('photo_id,menu_id,storage_path,published_at').limit(300),client.rpc('get_menu_photo_representatives')]);

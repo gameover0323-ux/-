@@ -64,7 +64,7 @@
  const photoStatus=s=>$('photo-status').textContent=s;
  function clearImages(){for(const [id,url] of [['preview',previewUrl],['readback',readUrl]]){if(url)URL.revokeObjectURL(url);$(id).hidden=true;$(id).removeAttribute('src');}previewUrl=readUrl=null;}
  async function loadMenus(){
-  try{const r=await fetch('./data/menus.json',{cache:'no-cache'});if(!r.ok)throw Error('menu');const d=await r.json();if(!Array.isArray(d.menus)||!d.menus.length)throw Error('menu');menuList=d.menus;window.gameMenuPresentation.populateCategories($('menu-category'),menuList);window.gameMenuPresentation.populateMenus($('menu'),menuList);menuReady=true;controls();}
+  try{const r=await fetch('./data/menus.json?v=023',{cache:'no-cache'});if(!r.ok)throw Error('menu');const d=await r.json();if(!Array.isArray(d.menus)||!d.menus.length)throw Error('menu');menuList=d.menus;window.gameMenuPresentation.populateCategories($('menu-category'),menuList);window.gameMenuPresentation.populateMenus($('menu'),menuList);menuReady=true;controls();}
   catch(e){menuReady=false;photoStatus('メニュー読み込み失敗。');controls();}
  }
  $('menu-category').addEventListener('change',()=>{window.gameMenuPresentation.populateMenus($('menu'),menuList,$('menu-category').value,$('menu').value);controls();});
