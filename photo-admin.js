@@ -10,13 +10,13 @@
  const isPublic=r=>!!publications.get(r?.id)?.published_at;
  const isMain=r=>!!r&&representatives.get(r.menu_id)===r.id;
  const stateLabel=r=>r.status==='approved'?(isPublic(r)?'公開済み':'承認済み（非公開）'):(labels[r.status]||r.status);
- const title=r=>menus.get(r.menu_id)||r.menu_id||'商品指定なし';
+ const title=r=>r.photo_type==='mochi'?'もちフォト広場':(menus.get(r.menu_id)||r.menu_id||'商品指定なし');
  function controls(){
   $('admin').disabled=!client||!token||busy||signedIn;
   $('retry').disabled=widget===null||busy||signedIn;
   $('logout').disabled=!client||busy||working||!signedIn;
   $('review-panel').hidden=!admin;
-  for(const k of ['refresh','filter','submissions'])$(k).disabled=!admin||working;
+  for(const k of ['refresh','filter','submissions','photo-kind'])$(k).disabled=!admin||working;
   $('enlarge').disabled=!admin||!imageOK||working;
   $('approve').disabled=!admin||working||!imageOK||selected?.status!=='pending';
   $('reject').disabled=!admin||working||!publicationReady||publications.has(selected?.id)||!['pending','approved'].includes(selected?.status);
@@ -26,12 +26,13 @@
   $('prepare-purge').hidden=!admin||selected?.status!=='approved'||!publications.has(selected?.id);
   $('prepare-purge').disabled=!admin||working||!publicationReady||!purgeReady||selected?.status!=='approved'||!publications.has(selected?.id);
   $('purge-status').textContent=purgeReady?'削除機能：準備完了':'削除機能：サーバー設定未確認';
-  const eligible=admin&&publicationReady&&selected?.status==='approved'&&selected?.photo_type==='menu';
+  const eligible=admin&&publicationReady&&selected?.status==='approved'&&['menu','mochi'].includes(selected?.photo_type);
   $('publication-panel').hidden=!eligible;
   $('publish').disabled=!eligible||working||!imageOK||isPublic(selected);
   $('unpublish').disabled=!eligible||working||!isPublic(selected);
-  $('make-main').disabled=!eligible||working||!isPublic(selected)||isMain(selected)||!imageOK;
-  $('clear-main').disabled=!eligible||working||!isMain(selected);
+  $('make-main').hidden=selected?.photo_type==='mochi';$('clear-main').hidden=selected?.photo_type==='mochi';
+  $('make-main').disabled=selected?.photo_type!=='menu'||!eligible||working||!isPublic(selected)||isMain(selected)||!imageOK;
+  $('clear-main').disabled=selected?.photo_type!=='menu'||!eligible||working||!isMain(selected);
   $('verify-public').disabled=!eligible||working;
   $('publication-state').textContent=eligible?(isPublic(selected)?(isMain(selected)?'公開済み・代表画像':'公開済み・一般投稿写真'):'非公開')+(publications.has(selected.id)?'（公開用登録あり）':''):'';
  }
@@ -53,7 +54,7 @@
     const item=document.createElement('div');item.className='panel';
     const row=rows.find(y=>y.id===x.photo_id);
     const p=document.createElement('p');p.textContent=(row?title(row)+'／'+String(row.display_name||'名無し'):'削除済み・対象なし')+'：'+({rights:'権利・個人情報',removal:'削除希望',inappropriate:'不適切・迷惑行為',other:'その他'}[x.reason]||'その他');item.append(p);
-    if(row){const open=document.createElement('button');open.className='quiet';open.textContent='対象写真を確認';open.addEventListener('click',async()=>{if(!admin||working)return;$('filter').value='all';renderOptions();$('submissions').value=row.id;await show();$('detail').scrollIntoView({block:'start'});});item.append(open);}
+    if(row){const open=document.createElement('button');open.className='quiet';open.textContent='対象写真を確認';open.addEventListener('click',async()=>{if(!admin||working)return;$('filter').value='all';$('photo-kind').value='all';renderOptions();$('submissions').value=row.id;await show();$('detail').scrollIntoView({block:'start'});});item.append(open);}
     const resolve=document.createElement('button');resolve.className='quiet';resolve.textContent='対応済みにする';resolve.addEventListener('click',async()=>{if(!admin||working||!window.confirm('通報を対応済みにしますか？ 写真は自動削除されません。'))return;working=true;controls();try{const a=await client.rpc('resolve_menu_photo_report_v029',{p_id:x.id});if(a.error||a.data!==true)throw a.error||Error('resolve');await loadReports();}catch{$('report-admin-status').textContent='通報の更新に失敗しました。';}finally{working=false;controls();}});item.append(resolve);$('report-list').append(item);
    }
   }catch{$('report-admin-status').textContent='通報機能：サーバー設定未確認・取得失敗';}
@@ -73,9 +74,9 @@
  }
  function renderOptions(){
   clearImage();selected=null;$('detail').hidden=true;
-  const counts='審査待ち '+rows.filter(r=>r.status==='pending').length+'件 / 承認済み（非公開） '+rows.filter(r=>r.status==='approved'&&!isPublic(r)).length+'件 / 公開済み '+rows.filter(isPublic).length+'件 / 却下済み '+rows.filter(r=>r.status==='rejected').length+'件';
+  const counts='全投稿：審査待ち '+rows.filter(r=>r.status==='pending').length+'件 / 承認済み（非公開） '+rows.filter(r=>r.status==='approved'&&!isPublic(r)).length+'件 / 公開済み '+rows.filter(isPublic).length+'件 / 却下済み '+rows.filter(r=>r.status==='rejected').length+'件';
   $('counts').textContent=counts;
-  const f=$('filter').value,visible=rows.filter(r=>f==='all'||r.status===f);
+  const f=$('filter').value,k=$('photo-kind').value,visible=rows.filter(r=>(f==='all'||r.status===f)&&(k==='all'||r.photo_type===k));
   $('submissions').replaceChildren(new Option('投稿を選択してください',''),...visible.map(r=>new Option(title(r)+' / '+(r.display_name||'名前なし')+' / '+stateLabel(r),r.id)));
   $('submissions').value='';controls();
  }
@@ -110,7 +111,7 @@
   if(action==='approved'&&(selected.status!=='pending'||!imageOK))return;
   if(action==='rejected'&&(!publicationReady||publications.has(selected.id)||!['pending','approved'].includes(selected.status)))return;
   if(!['approved','rejected'].includes(action))return;
-  const row=selected;if(!window.confirm(action==='approved'?'料理の内容・個人情報・投稿者名・説明文を確認しましたか？ 承認だけでは一般公開されません。':row.status==='approved'?'承認を取り消して却下しますか？（画像はまだ削除しません）':'この投稿を却下しますか？（画像はまだ削除しません）'))return;
+  const row=selected;if(!window.confirm(action==='approved'?'作品内容・個人情報・投稿者名・説明文を確認しましたか？ 承認だけでは一般公開されません。':row.status==='approved'?'承認を取り消して却下しますか？（画像はまだ削除しません）':'この投稿を却下しますか？（画像はまだ削除しません）'))return;
   working=true;controls();note('審査結果を保存中…');
   try{
    const r=await client.rpc('review_menu_photo_admin',{p_id:row.id,p_decision:action});
@@ -122,7 +123,7 @@
  async function preparePurge(){
   if(!admin||working||!publicationReady||!purgeReady||selected?.status!=='approved'||!publications.has(selected.id))return;
   const row=selected;
-  if(!window.confirm('「'+title(row)+'」の公開・代表画像を取り消し、却下済みに変更しますか？ この操作だけでは画像ファイルは削除されません。'))return;
+  if(!window.confirm('「'+title(row)+'」の公開（料理写真は代表画像も）を取り消し、却下済みに変更しますか？ この操作だけでは画像ファイルは削除されません。'))return;
   working=true;controls();let success=false;
   try{
    if(await rpc('prepare_menu_photo_purge_admin',{p_id:row.id})!==true)throw Error('unexpected result');
@@ -161,8 +162,9 @@
   const r=await client.rpc(name,args);if(r.error)throw r.error;return r.data;
  }
  async function publication(action){
-  if(!admin||working||!publicationReady||selected?.status!=='approved'||selected.photo_type!=='menu')return;
+  if(!admin||working||!publicationReady||selected?.status!=='approved'||!['menu','mochi'].includes(selected.photo_type))return;
   const row=selected;
+  if(row.photo_type==='mochi'&&['main','clear'].includes(action))return;
   if(action==='publish'&&(!imageOK||isPublic(row)))return;
   if(action==='unpublish'&&!isPublic(row))return;
   if(action==='main'&&(!imageOK||!isPublic(row)||isMain(row)))return;
@@ -173,7 +175,7 @@
   let success=false;
   try{
    if(action==='publish'){
-    const path=await rpc('prepare_menu_photo_publication',{p_id:row.id});
+    const path=await rpc(row.photo_type==='mochi'?'prepare_mochi_photo_publication':'prepare_menu_photo_publication',{p_id:row.id});
     if(path!==row.id+'.jpg')throw Error('unexpected publication path');
     if(!safePhoto||safePhoto.id!==row.id)throw Error('画像を再選択して検査してください');
     const source=safePhoto.blob;
@@ -185,9 +187,9 @@
     }
     const a=new Uint8Array(await source.arrayBuffer()),b=new Uint8Array(await copy.arrayBuffer());
     if(a.length!==b.length||!a.every((v,i)=>v===b[i]))throw Error('公開用画像が今回の変換画像と一致しません。公開せず管理者に確認してください');
-    if(await rpc('set_menu_photo_publication',{p_id:row.id,p_publish:true})!==true)throw Error('unexpected result');
+    if(await rpc(row.photo_type==='mochi'?'set_mochi_photo_publication':'set_menu_photo_publication',{p_id:row.id,p_publish:true})!==true)throw Error('unexpected result');
    }else if(action==='unpublish'){
-    if(await rpc('set_menu_photo_publication',{p_id:row.id,p_publish:false})!==false)throw Error('unexpected result');
+    if(await rpc(row.photo_type==='mochi'?'set_mochi_photo_publication':'set_menu_photo_publication',{p_id:row.id,p_publish:false})!==false)throw Error('unexpected result');
    }else{
     if(await rpc('set_menu_photo_representative',{p_id:row.id,p_select:action==='main'})!==(action==='main'))throw Error('unexpected result');
    }
@@ -230,6 +232,7 @@
  $('purge').addEventListener('click',purge);
  $('refresh').addEventListener('click',list);
  $('filter').addEventListener('change',renderOptions);
+ $('photo-kind').addEventListener('change',renderOptions);
  $('submissions').addEventListener('change',show);
  $('approve').addEventListener('click',()=>decide('approved'));
  $('reject').addEventListener('click',()=>decide('rejected'));
