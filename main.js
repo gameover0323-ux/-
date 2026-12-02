@@ -294,6 +294,7 @@ function renderDictionary() {
         card.append(title,node('p',m.active?'販売中（仮）':m.availabilityNote?'販売状況未確認':'販売終了','muted'),node('p','注文数：'+n+' 点'),node('p',window.menuBudget.label(m),'menu-price'),node('p','テイクアウト：'+window.menuService.price(m,'takeout'),'muted'));
         if(m.description)card.append(node('p',m.description));
         const photo=node('figure',undefined,'game-menu-photo');photo.hidden=true;photo.dataset.menuId=m.id;card.append(photo);
+        const community=node('a','みんなの写真を見る・写真を投稿','quiet');community.href='./community-photos.html?v=025&menu='+encodeURIComponent(m.id);community.style.textAlign='center';card.append(community);
         f.append(card);
       }
       cat.append(f);
