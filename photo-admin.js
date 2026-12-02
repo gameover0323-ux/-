@@ -2,7 +2,7 @@
 (() => {
  const $=id=>document.getElementById(id);
  const projectUrl='https://rependcvbsqttqfbflxq.supabase.co',publishableKey='sb_publishable_uMJUgGny2Kc0ahmc7ZEgbQ_TF5vR5K1';
- let client=null,widget=null,token='',busy=false,signedIn=false,admin=false,working=false,rows=[],menus=new Map(),selected=null,url=null,serial=0,imageOK=false,publicationReady=false,purgeReady=false,publications=new Map(),representatives=new Map();
+ let client=null,widget=null,token='',busy=false,signedIn=false,admin=false,working=false,rows=[],menus=new Map(),selected=null,url=null,serial=0,imageOK=false,safePhoto=null,publicationReady=false,purgeReady=false,publications=new Map(),representatives=new Map();
  const status=s=>$('test-status').textContent=s;
  const note=s=>$('review-status').textContent=s;
  const err=e=>String(e?.code||e?.statusCode||e?.message||'unknown').slice(0,180);
@@ -37,7 +37,7 @@
  }
  function reset(){token='';$('captcha-status').textContent='BOT対策認証を確認中…';if(widget!==null)window.turnstile.reset(widget);controls();}
  function clearImage(){
-  serial++;imageOK=false;
+  serial++;imageOK=false;safePhoto=null;
   if($('zoom').open)$('zoom').close();
   for(const k of ['photo','large-photo'])$(k).removeAttribute('src');
   $('photo').hidden=true;$('photo').style.display='none';
@@ -79,15 +79,15 @@
    const result=await client.storage.from('menu-photos-pending').download(row.storage_path,{}, {cache:'no-store'});
    if(job!==serial||!admin)return;
    if(result.error)throw result.error;
-   if(!result.data||result.data.size>1048576||result.data.size===0)throw Error('invalid image size');
-   const bytes=new Uint8Array(await result.data.arrayBuffer());
+   if(!window.gamePhotoSafety)throw Error('画像検査の準備に失敗しました');
+   const checked=await window.gamePhotoSafety.normalize(result.data);
    if(job!==serial||!admin)return;
-   if(bytes[0]!==255||bytes[1]!==216||bytes[2]!==255)throw Error('not JPEG');
-   url=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));
+   url=URL.createObjectURL(checked.blob);
    $('photo').src=url;await $('photo').decode();
    if(job!==serial||!admin)return;
+   safePhoto={id:row.id,blob:checked.blob};
    imageOK=true;$('photo').hidden=false;$('photo').style.display='block';
-   $('image-status').textContent='画像を取得しました。';
+   $('image-status').textContent='画像検査・JPEG再変換済み：'+checked.width+' × '+checked.height+' px / '+Math.ceil(checked.blob.size/1024)+' KB。公開時はこの再変換画像を使用します。';
   }catch(e){if(job===serial){clearImage();$('image-status').textContent='画像取得失敗・未送信の可能性（'+err(e)+'）。承認はできません。';}}
   finally{controls();}
  }
@@ -96,7 +96,7 @@
   if(action==='approved'&&(selected.status!=='pending'||!imageOK))return;
   if(action==='rejected'&&(!publicationReady||publications.has(selected.id)||!['pending','approved'].includes(selected.status)))return;
   if(!['approved','rejected'].includes(action))return;
-  const row=selected;if(!window.confirm(action==='approved'?'この写真を承認しますか？（まだ一般公開されません）':row.status==='approved'?'承認を取り消して却下しますか？（画像はまだ削除しません）':'この投稿を却下しますか？（画像はまだ削除しません）'))return;
+  const row=selected;if(!window.confirm(action==='approved'?'料理の内容・個人情報・投稿者名・説明文を確認しましたか？ 承認だけでは一般公開されません。':row.status==='approved'?'承認を取り消して却下しますか？（画像はまだ削除しません）':'この投稿を却下しますか？（画像はまだ削除しません）'))return;
   working=true;controls();note('審査結果を保存中…');
   try{
    const r=await client.rpc('review_menu_photo_admin',{p_id:row.id,p_decision:action});
@@ -153,7 +153,7 @@
   if(action==='unpublish'&&!isPublic(row))return;
   if(action==='main'&&(!imageOK||!isPublic(row)||isMain(row)))return;
   if(action==='clear'&&!isMain(row))return;
-  const prompts={publish:'この写真を一般公開しますか？',unpublish:'非公開に戻し、代表画像への採用も解除しますか？',main:'「'+title(row)+'」の代表画像に採用しますか？ 既存の代表画像があれば差し替えます。',clear:'代表画像の採用を解除しますか？ 写真の一般公開は継続します。'};
+  const prompts={publish:'再変換済みの写真と投稿者名・説明文を一般公開しますか？',unpublish:'非公開に戻し、代表画像への採用も解除しますか？',main:'「'+title(row)+'」の代表画像に採用しますか？ 既存の代表画像があれば差し替えます。',clear:'代表画像の採用を解除しますか？ 写真の一般公開は継続します。'};
   if(!prompts[action]||!window.confirm(prompts[action]))return;
   working=true;controls();note('処理中…');
   let success=false;
@@ -161,7 +161,8 @@
    if(action==='publish'){
     const path=await rpc('prepare_menu_photo_publication',{p_id:row.id});
     if(path!==row.id+'.jpg')throw Error('unexpected publication path');
-    const source=await read('menu-photos-pending',row.storage_path);
+    if(!safePhoto||safePhoto.id!==row.id)throw Error('画像を再選択して検査してください');
+    const source=safePhoto.blob;
     const bucket=client.storage.from('menu-photos-approved');
     let copy;
     try{copy=await read('menu-photos-approved',path);}catch{
@@ -169,7 +170,7 @@
      try{copy=await read('menu-photos-approved',path);}catch(e){throw upload.error||e;}
     }
     const a=new Uint8Array(await source.arrayBuffer()),b=new Uint8Array(await copy.arrayBuffer());
-    if(a.length!==b.length||!a.every((v,i)=>v===b[i]))throw Error('画像のコピーが一致しません');
+    if(a.length!==b.length||!a.every((v,i)=>v===b[i]))throw Error('公開用画像が今回の変換画像と一致しません。公開せず管理者に確認してください');
     if(await rpc('set_menu_photo_publication',{p_id:row.id,p_publish:true})!==true)throw Error('unexpected result');
    }else if(action==='unpublish'){
     if(await rpc('set_menu_photo_publication',{p_id:row.id,p_publish:false})!==false)throw Error('unexpected result');

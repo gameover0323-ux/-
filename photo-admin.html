@@ -4,8 +4,9 @@
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
 <script defer src="./menu-presentation.js?v=023"></script>
-<script defer src="./photo-admin.js?v=026"></script></head>
-<body><header class="top"><h1>管理者専用・画像審査</h1><span>開発版 0.0.26</span></header>
+<script defer src="./photo-safety.js?v=027"></script>
+<script defer src="./photo-admin.js?v=027"></script></head>
+<body><header class="top"><h1>管理者専用・画像審査</h1><span>開発版 0.0.27</span></header>
 <main><p><a href="./index.html">ゲームに戻る</a></p>
 <div class="panel"><h2>管理者ログイン</h2><p>写真の審査・公開・代表画像選定ページです。承認だけでは公開されません。</p>
 <p id="test-status" role="status" aria-live="polite">準備中…</p><p id="captcha-status" role="status"></p>
@@ -22,7 +23,7 @@
 <p id="counts"></p><label for="submissions">投稿を選択</label><select id="submissions"></select>
 <div id="detail" hidden>
 <h3 id="menu-name"></h3><p id="author"></p><p id="date"></p><p id="caption-text" style="white-space:pre-wrap;overflow-wrap:anywhere"></p>
-<p id="image-status" role="status"></p><img id="photo" alt="審査対象の投稿画像" hidden style="display:block;max-width:100%;height:auto;object-fit:contain">
+<p class="muted">審査基準：料理写真であること、投稿者が撮影したものとして不自然でないこと、顔・住所・レシート等の個人情報や不適切な内容が写っていないこと。投稿者名・説明文も確認してください。画像検査は内容の安全性や権利を保証しません。</p><p id="image-status" role="status"></p><img id="photo" alt="審査対象の投稿画像" hidden style="display:block;max-width:100%;height:auto;object-fit:contain">
 <button id="enlarge" class="quiet" type="button" disabled>画像を拡大表示</button>
 <dialog id="zoom" style="width:95%;max-width:1000px;max-height:95vh;border:0;border-radius:12px;padding:8px"><button id="close-zoom" type="button" class="quiet">閉じる</button><img id="large-photo" alt="拡大した投稿画像" style="width:100%;height:auto"></dialog>
 <button id="approve" type="button" class="primary" disabled>承認する（まだ非公開）</button><button id="reject" type="button" class="quiet" disabled>却下する</button>
