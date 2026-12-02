@@ -10,6 +10,7 @@ let data, dialogue, visits = [],
     formProposalItems = [],
     formProposalMode = 'single',
     formProposalService = null,
+    formProposalSnapshot = null,
     lastLine = null,
     portraitToken = 0,
     storageWarning = '';
@@ -432,6 +433,7 @@ function renderHistory() {
     };
 
     const photos=node('a','料理写真（任意）','quiet');photos.href='./local-gallery.html?visit='+encodeURIComponent(v.id);actions.append(edit, del, photos);
+    if(window.hallRecords?.eligible(v)){const hall=node('a','猛者展示室へ応募','quiet');hall.href='./hall.html?v=032&visit='+encodeURIComponent(v.id)+'#post';actions.append(hall);}
     card.append(actions);
     list.append(card);
   });
@@ -525,6 +527,7 @@ function loadForm(v = null, proposal = null) {
     ? (Array.isArray(v.proposalItems) ? v.proposalItems : v.proposalId ? [{menuId:v.proposalId,qty:1}] : [])
     : proposal ? proposal.items.map(m=>({menuId:m.id,qty:1})) : [];
   formProposalMode = v?.proposalMode || proposal?.mode || 'single';
+  formProposalSnapshot = v?.proposalSnapshot || proposal?.snapshot || null;
   formProposalService = v ? (v.proposalService || null) : (proposal?.service || null);
   $('visit-service').value = v ? (['dinein','takeout'].includes(v.service)?v.service:'unknown') : (proposal?.service || $('meal-service').value || 'dinein');
   formProposal = formProposalMode==='single' ? (formProposalItems[0]?.menuId || null) : null;
@@ -591,7 +594,7 @@ function draw(){
  if(!b.ok){clearProposal();speak('greeting');status('予算を1〜1,000,000円の整数で入力してください。');return;}
  const p=proposalPlan(b.limit).draw(Math.random);
  if(!p){clearProposal();speak('greeting');status('条件に合う提案がありません。予算・カテゴリ・食事制限を確認してください。');return;}
- status();p.service=$('meal-service').value;currentProposal=p;$('proposal-name').textContent=p.name;
+ status();p.service=$('meal-service').value;p.snapshot={at:new Date().toISOString(),service:p.service,items:p.items.map(m=>({menuId:m.id,name:m.name,price:Number.isInteger(m.price)?m.price:null}))};currentProposal=p;$('proposal-name').textContent=p.name;
  $('proposal-service').textContent=window.menuService.names[p.service];
  const list=$('proposal-items');list.replaceChildren();list.hidden=p.mode==='single';
  if(p.mode!=='single')p.items.forEach(m=>list.append(node('li',m.name+'　'+window.menuBudget.yen(m.price))));
@@ -653,6 +656,7 @@ function saveVisit(e) {
     proposalMode: formProposalMode,
     service: $('visit-service').value,
     proposalService: formProposalService,
+    proposalSnapshot: formProposalSnapshot,
 
     items: [...combined].map(([menuId, qty]) => ({
       menuId,
