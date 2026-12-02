@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>メニュー写真投稿テスト</title>
+<link rel="stylesheet" href="./style.css">
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
+<script defer src="./photo-test.js?v=017"></script></head>
+<body><header class="top"><h1>メニュー写真投稿テスト</h1><span>開発版 0.0.17</span></header>
+<main><p><a href="./index.html">ゲームに戻る</a></p>
+<div class="panel"><h2>管理者限定・写真投稿試験</h2><p>実際に非公開サーバーへ写真を1枚送信します。一般公開はされません。自分で撮った、個人情報の写っていない写真を使ってください。</p>
+<p id="test-status" role="status" aria-live="polite">準備中…</p><p id="captcha-status" role="status"></p>
+<div id="captcha"></div><button id="retry" type="button" class="quiet" disabled>認証をやり直す</button>
+<button id="guest" type="button" hidden disabled>匿名認証</button>
+<h3>管理者</h3><p>SupabaseのUsersで作成したゲーム専用アカウントを使用してください。パスワードは保存しません。</p>
+<form id="admin-form"><label for="email">メールアドレス</label><input id="email" type="email" autocomplete="username" required><label for="password">パスワード</label><input id="password" type="password" autocomplete="current-password" required><button id="admin" type="submit" class="primary" disabled>管理者ログインをテスト</button></form>
+<button id="logout" type="button" class="quiet" disabled>テスト終了・ログアウト</button>
+<p class="muted">認証情報はこのページのメモリ内だけに保持します。</p></div><div class="panel" id="photo-panel" hidden><h2>写真を投稿</h2><label for="menu">商品</label><select id="menu"></select><label for="display-name">投稿者名（試験用）</label><input id="display-name" maxlength="30" value="投稿テスト"><label for="caption">説明文（任意）</label><textarea id="caption" maxlength="300" rows="2"></textarea><label for="file">料理写真</label><input id="file" type="file" accept="image/jpeg,image/png,image/webp"><p class="muted">20MB以下の写真をJPEGに変換し、位置情報等の元のメタデータを引き継がずに送信します。</p><img id="preview" hidden alt="送信前の写真" style="max-width:100%;height:auto"><p id="photo-status" role="status" aria-live="polite"></p><button id="send" type="button" class="primary" disabled>非公開で写真を投稿する</button><img id="readback" hidden alt="サーバーから読み戻した写真" style="max-width:100%;height:auto"><p class="muted">試験は1ページにつき1回です。失敗時は繰り返さず、結果を確認してください。</p>
+</div></main></body></html>
