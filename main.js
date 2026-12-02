@@ -275,7 +275,7 @@ function renderDictionary() {
       node('h3', m.name),
       node(
         'small',
-        m.active ? '販売中（仮）' : '販売終了'
+        m.active ? '販売中（仮）' : (m.availabilityNote?'販売状況未確認':'販売終了')
       )
     );
 
@@ -716,7 +716,7 @@ async function init() {
   try {
 
     [data, dialogue] = await Promise.all([
-      getJSON('./data/menus.json?v=013'),
+      getJSON('./data/menus.json?v=023'),
       getJSON('./data/dialogue.json?v=013')
     ]);
 

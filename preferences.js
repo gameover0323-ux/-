@@ -275,7 +275,7 @@ window.menuPreferences = (() => {
 
           name.textContent =
             menu.name +
-            (menu.active ? '' : '（販売終了）');
+            (menu.active ? '' : (menu.availabilityNote?'（販売状況未確認）':'（販売終了）'));
 
           check.addEventListener('change', () => {
 

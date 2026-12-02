@@ -1,7 +1,7 @@
 'use strict';
 (() => {
  const categories=[['bowl','丼'],['set','定食'],['curry','カレー'],['morning','朝食'],['plate','皿・単品'],['side','サイド・汁物・セット'],['limited','期間限定']];
- const sizes=['小盛','並盛','アタマの大盛','大盛','特盛','超特盛'];
+ const sizes=['小盛','並盛','アタマの大盛','大盛','特盛','超特盛','一枚盛','二枚盛','三枚盛','ご飯増量'];
  const normalize=s=>String(s||'').trim().replace(/大盛り/g,'大盛').replace(/小盛り/g,'小盛').replace(/並盛り/g,'並盛').replace(/特盛り/g,'特盛').replace(/^アタマ$/,'アタマの大盛');
  function info(m){
   const name=String(m.name||m.id),suffix=name.match(/[（(]([^（）()]+)[）)]$/);

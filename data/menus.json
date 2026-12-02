@@ -31,8 +31,31 @@
   ],
   "menus": [
     {
+      "id": "gyudon_small",
+      "name": "牛丼（小盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 465,
+      "priceUnit": "小盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 456,
+        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "requiresAllowed": [
+        "gyudon"
+      ],
+      "familyId": "gyudon",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
       "id": "gyudon",
-      "name": "牛丼",
+      "name": "牛丼（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
@@ -44,42 +67,402 @@
         "available": true,
         "price": 489,
         "source": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
-        "checkedOn": "2026-12-01"
-      }
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "gyudon",
+      "requiresAllowed": [],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "gyudon_head",
+      "name": "牛丼（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 674,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 661,
+        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "requiresAllowed": [
+        "gyudon"
+      ],
+      "familyId": "gyudon",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "gyudon_large",
+      "name": "牛丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 740,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 726,
+        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "requiresAllowed": [
+        "gyudon"
+      ],
+      "familyId": "gyudon",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "gyudon_extra",
+      "name": "牛丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 938,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 921,
+        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "requiresAllowed": [
+        "gyudon"
+      ],
+      "familyId": "gyudon",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "gyudon_mega",
+      "name": "牛丼（超特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1059,
+      "priceUnit": "超特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1039,
+        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "requiresAllowed": [
+        "gyudon"
+      ],
+      "familyId": "gyudon",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "nikudaku_gyudon_small",
+      "name": "肉だく牛丼（小盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 687,
+      "priceUnit": "小盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/nikudaku-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 674,
+        "source": "https://www.yoshinoya.com/menu/gyudon/nikudaku-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "nikudaku_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "nikudaku",
+        "nikudaku_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
     },
     {
       "id": "nikudaku_gyudon",
-      "name": "肉だく牛丼",
+      "name": "肉だく牛丼（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
       "price": 720,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/nikudaku-gyu-don/",
+      "priceSourceType": "official",
       "takeout": {
         "available": true,
         "price": 707,
         "source": "https://www.yoshinoya.com/menu/gyudon/nikudaku-gyu-don/",
-        "checkedOn": "2026-12-01"
-      }
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "nikudaku_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "nikudaku"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "nikudaku_gyudon_head",
+      "name": "肉だく牛丼（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 896,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/nikudaku-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 879,
+        "source": "https://www.yoshinoya.com/menu/gyudon/nikudaku-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "nikudaku_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "nikudaku",
+        "nikudaku_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "nikudaku_gyudon_large",
+      "name": "肉だく牛丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 962,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/nikudaku-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 944,
+        "source": "https://www.yoshinoya.com/menu/gyudon/nikudaku-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "nikudaku_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "nikudaku",
+        "nikudaku_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "nikudaku_gyudon_extra",
+      "name": "肉だく牛丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1160,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/nikudaku-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1139,
+        "source": "https://www.yoshinoya.com/menu/gyudon/nikudaku-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "nikudaku_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "nikudaku",
+        "nikudaku_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "nikudaku_gyudon_mega",
+      "name": "肉だく牛丼（超特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1281,
+      "priceUnit": "超特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/nikudaku-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1257,
+        "source": "https://www.yoshinoya.com/menu/gyudon/nikudaku-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "nikudaku_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "nikudaku",
+        "nikudaku_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "negidaku_gyudon_small",
+      "name": "ねぎだく牛丼（小盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 627,
+      "priceUnit": "小盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 615,
+        "source": "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "negidaku_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "negidaku",
+        "negidaku_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
     },
     {
       "id": "negidaku_gyudon",
-      "name": "ねぎだく牛丼",
+      "name": "ねぎだく牛丼（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
       "price": 660,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
+      "priceSourceType": "official",
       "takeout": {
         "available": true,
         "price": 648,
         "source": "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
-        "checkedOn": "2026-12-01"
-      }
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "negidaku_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "negidaku"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "negidaku_gyudon_head",
+      "name": "ねぎだく牛丼（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 836,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 820,
+        "source": "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "negidaku_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "negidaku",
+        "negidaku_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "negidaku_gyudon_large",
+      "name": "ねぎだく牛丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 902,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 885,
+        "source": "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "requiresAllowed": [
+        "gyudon",
+        "negidaku",
+        "negidaku_gyudon"
+      ],
+      "familyId": "negidaku_gyudon",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "negidaku_gyudon_extra",
+      "name": "ねぎだく牛丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1100,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1080,
+        "source": "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "negidaku_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "negidaku",
+        "negidaku_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "negidaku_gyudon_mega",
+      "name": "ねぎだく牛丼（超特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1221,
+      "priceUnit": "超特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1198,
+        "source": "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "negidaku_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "negidaku",
+        "negidaku_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
     },
     {
       "id": "omori_negidaku_gyoku",
@@ -102,170 +485,1622 @@
         "price": 1001,
         "source": "https://www.yoshinoya.com/menu/gyudon/omori-negidaku-gyoku/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "negitama_gyudon_small",
+      "name": "ねぎ玉牛丼（小盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 627,
+      "priceUnit": "小盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-negitama-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 615,
+        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-negitama-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "negitama_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "negitama",
+        "negitama_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
     },
     {
       "id": "negitama_gyudon",
-      "name": "ねぎ玉牛丼",
+      "name": "ねぎ玉牛丼（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
       "price": 660,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-negitama-don/",
+      "priceSourceType": "official",
       "takeout": {
         "available": true,
         "price": 648,
         "source": "https://www.yoshinoya.com/menu/gyudon/gyu-negitama-don/",
-        "checkedOn": "2026-12-01"
-      }
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "negitama_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "negitama"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "negitama_gyudon_head",
+      "name": "ねぎ玉牛丼（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 836,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-negitama-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 820,
+        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-negitama-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "negitama_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "negitama",
+        "negitama_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "negitama_gyudon_large",
+      "name": "ねぎ玉牛丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 902,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-negitama-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 885,
+        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-negitama-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "negitama_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "negitama",
+        "negitama_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "negitama_gyudon_extra",
+      "name": "ねぎ玉牛丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1100,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-negitama-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1080,
+        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-negitama-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "negitama_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "negitama",
+        "negitama_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "negitama_gyudon_mega",
+      "name": "ねぎ玉牛丼（超特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1221,
+      "priceUnit": "超特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-negitama-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1198,
+        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-negitama-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "negitama_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "negitama",
+        "negitama_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "cheese_gyudon_small",
+      "name": "チーズ牛丼（小盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 627,
+      "priceUnit": "小盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/cheese-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 615,
+        "source": "https://www.yoshinoya.com/menu/gyudon/cheese-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "cheese_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "cheese",
+        "cheese_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
     },
     {
       "id": "cheese_gyudon",
-      "name": "チーズ牛丼",
+      "name": "チーズ牛丼（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
       "price": 660,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/cheese-gyu-don/",
+      "priceSourceType": "official",
       "takeout": {
         "available": true,
         "price": 648,
         "source": "https://www.yoshinoya.com/menu/gyudon/cheese-gyu-don/",
-        "checkedOn": "2026-12-01"
-      }
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "cheese_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "cheese"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "cheese_gyudon_head",
+      "name": "チーズ牛丼（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 836,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/cheese-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 820,
+        "source": "https://www.yoshinoya.com/menu/gyudon/cheese-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "cheese_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "cheese",
+        "cheese_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "cheese_gyudon_large",
+      "name": "チーズ牛丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 902,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/cheese-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 885,
+        "source": "https://www.yoshinoya.com/menu/gyudon/cheese-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "cheese_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "cheese",
+        "cheese_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "cheese_gyudon_extra",
+      "name": "チーズ牛丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1100,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/cheese-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1080,
+        "source": "https://www.yoshinoya.com/menu/gyudon/cheese-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "cheese_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "cheese",
+        "cheese_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "cheese_gyudon_mega",
+      "name": "チーズ牛丼（超特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1221,
+      "priceUnit": "超特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/cheese-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1198,
+        "source": "https://www.yoshinoya.com/menu/gyudon/cheese-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "cheese_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "cheese",
+        "cheese_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "kimchi_gyudon_small",
+      "name": "キムチ牛丼（小盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 627,
+      "priceUnit": "小盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/kimuchi-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 615,
+        "source": "https://www.yoshinoya.com/menu/gyudon/kimuchi-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "kimchi_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "kimchi",
+        "kimchi_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
     },
     {
       "id": "kimchi_gyudon",
-      "name": "キムチ牛丼",
+      "name": "キムチ牛丼（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
       "price": 660,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/kimuchi-gyu-don/",
+      "priceSourceType": "official",
       "takeout": {
         "available": true,
         "price": 648,
         "source": "https://www.yoshinoya.com/menu/gyudon/kimuchi-gyu-don/",
-        "checkedOn": "2026-12-01"
-      }
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "kimchi_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "kimchi"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "kimchi_gyudon_head",
+      "name": "キムチ牛丼（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 836,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/kimuchi-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 820,
+        "source": "https://www.yoshinoya.com/menu/gyudon/kimuchi-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "kimchi_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "kimchi",
+        "kimchi_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "kimchi_gyudon_large",
+      "name": "キムチ牛丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 902,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/kimuchi-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 885,
+        "source": "https://www.yoshinoya.com/menu/gyudon/kimuchi-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "kimchi_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "kimchi",
+        "kimchi_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "kimchi_gyudon_extra",
+      "name": "キムチ牛丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1100,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/kimuchi-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1080,
+        "source": "https://www.yoshinoya.com/menu/gyudon/kimuchi-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "kimchi_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "kimchi",
+        "kimchi_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "kimchi_gyudon_mega",
+      "name": "キムチ牛丼（超特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1221,
+      "priceUnit": "超特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/kimuchi-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1198,
+        "source": "https://www.yoshinoya.com/menu/gyudon/kimuchi-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "kimchi_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "kimchi",
+        "kimchi_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "ponzu_gyudon_small",
+      "name": "鬼おろしポン酢牛丼（小盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 627,
+      "priceUnit": "小盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/onioroshi-ponzu-gyudon/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 615,
+        "source": "https://www.yoshinoya.com/menu/gyudon/onioroshi-ponzu-gyudon/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "ponzu_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "ponzu",
+        "ponzu_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
     },
     {
       "id": "ponzu_gyudon",
-      "name": "鬼おろしポン酢牛丼",
+      "name": "鬼おろしポン酢牛丼（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
       "price": 660,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/onioroshi-ponzu-gyudon/",
+      "priceSourceType": "official",
       "takeout": {
         "available": true,
         "price": 648,
         "source": "https://www.yoshinoya.com/menu/gyudon/onioroshi-ponzu-gyudon/",
-        "checkedOn": "2026-12-01"
-      }
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "ponzu_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "ponzu"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "ponzu_gyudon_head",
+      "name": "鬼おろしポン酢牛丼（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 836,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/onioroshi-ponzu-gyudon/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 820,
+        "source": "https://www.yoshinoya.com/menu/gyudon/onioroshi-ponzu-gyudon/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "ponzu_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "ponzu",
+        "ponzu_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "ponzu_gyudon_large",
+      "name": "鬼おろしポン酢牛丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 902,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/onioroshi-ponzu-gyudon/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 885,
+        "source": "https://www.yoshinoya.com/menu/gyudon/onioroshi-ponzu-gyudon/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "ponzu_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "ponzu",
+        "ponzu_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "ponzu_gyudon_extra",
+      "name": "鬼おろしポン酢牛丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1100,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/onioroshi-ponzu-gyudon/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1080,
+        "source": "https://www.yoshinoya.com/menu/gyudon/onioroshi-ponzu-gyudon/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "ponzu_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "ponzu",
+        "ponzu_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "ponzu_gyudon_mega",
+      "name": "鬼おろしポン酢牛丼（超特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1221,
+      "priceUnit": "超特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/onioroshi-ponzu-gyudon/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1198,
+        "source": "https://www.yoshinoya.com/menu/gyudon/onioroshi-ponzu-gyudon/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "ponzu_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "ponzu",
+        "ponzu_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "negirayuu_gyudon_small",
+      "name": "ねぎラー油牛丼（小盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 627,
+      "priceUnit": "小盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/negirayu-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 615,
+        "source": "https://www.yoshinoya.com/menu/gyudon/negirayu-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "negirayuu_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "negirayuu",
+        "negirayuu_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
     },
     {
       "id": "negirayuu_gyudon",
-      "name": "ねぎラー油牛丼",
+      "name": "ねぎラー油牛丼（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
       "price": 660,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/negirayu-gyu-don/",
+      "priceSourceType": "official",
       "takeout": {
         "available": true,
         "price": 648,
         "source": "https://www.yoshinoya.com/menu/gyudon/negirayu-gyu-don/",
-        "checkedOn": "2026-12-01"
-      }
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "negirayuu_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "negirayuu"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "negirayuu_gyudon_head",
+      "name": "ねぎラー油牛丼（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 836,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/negirayu-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 820,
+        "source": "https://www.yoshinoya.com/menu/gyudon/negirayu-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "negirayuu_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "negirayuu",
+        "negirayuu_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "negirayuu_gyudon_large",
+      "name": "ねぎラー油牛丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 902,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/negirayu-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 885,
+        "source": "https://www.yoshinoya.com/menu/gyudon/negirayu-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "negirayuu_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "negirayuu",
+        "negirayuu_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "negirayuu_gyudon_extra",
+      "name": "ねぎラー油牛丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1100,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/negirayu-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1080,
+        "source": "https://www.yoshinoya.com/menu/gyudon/negirayu-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "negirayuu_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "negirayuu",
+        "negirayuu_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "negirayuu_gyudon_mega",
+      "name": "ねぎラー油牛丼（超特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1221,
+      "priceUnit": "超特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/negirayu-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1198,
+        "source": "https://www.yoshinoya.com/menu/gyudon/negirayu-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "negirayuu_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "negirayuu",
+        "negirayuu_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "mentai_gyudon_small",
+      "name": "明太高菜マヨ牛丼（小盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 627,
+      "priceUnit": "小盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/mentaitakanamayo-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 615,
+        "source": "https://www.yoshinoya.com/menu/gyudon/mentaitakanamayo-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "mentai_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "mentai",
+        "mentai_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
     },
     {
       "id": "mentai_gyudon",
-      "name": "明太高菜マヨ牛丼",
+      "name": "明太高菜マヨ牛丼（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
       "price": 660,
       "priceUnit": "並盛",
-      "priceSource": "https://www.yoshinoya.com/campaign/gyudon_fes_202610/",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/mentaitakanamayo-gyu-don/",
       "priceSourceType": "official",
       "takeout": {
         "available": true,
         "price": 648,
         "source": "https://www.yoshinoya.com/menu/gyudon/mentaitakanamayo-gyu-don/",
-        "checkedOn": "2026-12-01"
-      }
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "mentai_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "mentai"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "mentai_gyudon_head",
+      "name": "明太高菜マヨ牛丼（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 836,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/mentaitakanamayo-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 820,
+        "source": "https://www.yoshinoya.com/menu/gyudon/mentaitakanamayo-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "mentai_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "mentai",
+        "mentai_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "mentai_gyudon_large",
+      "name": "明太高菜マヨ牛丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 902,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/mentaitakanamayo-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 885,
+        "source": "https://www.yoshinoya.com/menu/gyudon/mentaitakanamayo-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "mentai_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "mentai",
+        "mentai_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "mentai_gyudon_extra",
+      "name": "明太高菜マヨ牛丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1100,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/mentaitakanamayo-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1080,
+        "source": "https://www.yoshinoya.com/menu/gyudon/mentaitakanamayo-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "mentai_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "mentai",
+        "mentai_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "mentai_gyudon_mega",
+      "name": "明太高菜マヨ牛丼（超特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1221,
+      "priceUnit": "超特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/mentaitakanamayo-gyu-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1198,
+        "source": "https://www.yoshinoya.com/menu/gyudon/mentaitakanamayo-gyu-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "mentai_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "mentai",
+        "mentai_gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "butadon_small",
+      "name": "豚丼（小盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 432,
+      "priceUnit": "小盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 424,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "butadon",
+      "requiresAllowed": [
+        "butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
     },
     {
       "id": "butadon",
-      "name": "豚丼",
+      "name": "豚丼（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
       "price": 465,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-don/",
+      "priceSourceType": "official",
       "takeout": {
         "available": true,
         "price": 456,
         "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-don/",
-        "checkedOn": "2026-12-01"
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "butadon",
+      "requiresAllowed": [],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "butadon_head",
+      "name": "豚丼（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 641,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 628,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "butadon",
+      "requiresAllowed": [
+        "butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "butadon_large",
+      "name": "豚丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 707,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 693,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "butadon",
+      "requiresAllowed": [
+        "butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "butadon_extra",
+      "name": "豚丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 905,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 888,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "butadon",
+      "requiresAllowed": [
+        "butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "butadon_mega",
+      "name": "豚丼（超特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1026,
+      "priceUnit": "超特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 1006,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "butadon",
+      "requiresAllowed": [
+        "butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "cheese_butadon_small",
+      "name": "チーズ豚丼（小盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 594,
+      "priceUnit": "小盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-cheese-don/",
+      "priceSourceType": "official",
+      "familyId": "cheese_butadon",
+      "requiresAllowed": [
+        "butadon",
+        "cheese",
+        "cheese_butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 583,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-cheese-don/",
+        "checkedOn": "2026-12-02"
       }
     },
     {
       "id": "cheese_butadon",
-      "name": "チーズ豚丼",
+      "name": "チーズ豚丼（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
       "price": 627,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-cheese-don/",
+      "priceSourceType": "official",
+      "familyId": "cheese_butadon",
+      "requiresAllowed": [
+        "butadon",
+        "cheese"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 615,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-cheese-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "cheese_butadon_head",
+      "name": "チーズ豚丼（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 803,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-cheese-don/",
+      "priceSourceType": "official",
+      "familyId": "cheese_butadon",
+      "requiresAllowed": [
+        "butadon",
+        "cheese",
+        "cheese_butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 787,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-cheese-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "cheese_butadon_large",
+      "name": "チーズ豚丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 869,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-cheese-don/",
+      "priceSourceType": "official",
+      "familyId": "cheese_butadon",
+      "requiresAllowed": [
+        "butadon",
+        "cheese",
+        "cheese_butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 852,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-cheese-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "cheese_butadon_extra",
+      "name": "チーズ豚丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1067,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-cheese-don/",
+      "priceSourceType": "official",
+      "familyId": "cheese_butadon",
+      "requiresAllowed": [
+        "butadon",
+        "cheese",
+        "cheese_butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1047,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-cheese-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "cheese_butadon_mega",
+      "name": "チーズ豚丼（超特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1188,
+      "priceUnit": "超特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-cheese-don/",
+      "priceSourceType": "official",
+      "familyId": "cheese_butadon",
+      "requiresAllowed": [
+        "butadon",
+        "cheese",
+        "cheese_butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1165,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-cheese-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "kimchi_butadon_small",
+      "name": "キムチ豚丼（小盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 594,
+      "priceUnit": "小盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-kimuchi-don/",
+      "priceSourceType": "official",
+      "familyId": "kimchi_butadon",
+      "requiresAllowed": [
+        "butadon",
+        "kimchi",
+        "kimchi_butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 583,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-kimuchi-don/",
+        "checkedOn": "2026-12-02"
+      }
     },
     {
       "id": "kimchi_butadon",
-      "name": "キムチ豚丼",
+      "name": "キムチ豚丼（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
       "price": 627,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-kimuchi-don/",
+      "priceSourceType": "official",
+      "familyId": "kimchi_butadon",
+      "requiresAllowed": [
+        "butadon",
+        "kimchi"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 615,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-kimuchi-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "kimchi_butadon_head",
+      "name": "キムチ豚丼（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 803,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-kimuchi-don/",
+      "priceSourceType": "official",
+      "familyId": "kimchi_butadon",
+      "requiresAllowed": [
+        "butadon",
+        "kimchi",
+        "kimchi_butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 787,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-kimuchi-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "kimchi_butadon_large",
+      "name": "キムチ豚丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 869,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-kimuchi-don/",
+      "priceSourceType": "official",
+      "familyId": "kimchi_butadon",
+      "requiresAllowed": [
+        "butadon",
+        "kimchi",
+        "kimchi_butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 852,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-kimuchi-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "kimchi_butadon_extra",
+      "name": "キムチ豚丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1067,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-kimuchi-don/",
+      "priceSourceType": "official",
+      "familyId": "kimchi_butadon",
+      "requiresAllowed": [
+        "butadon",
+        "kimchi",
+        "kimchi_butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1047,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-kimuchi-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "kimchi_butadon_mega",
+      "name": "キムチ豚丼（超特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1188,
+      "priceUnit": "超特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-kimuchi-don/",
+      "priceSourceType": "official",
+      "familyId": "kimchi_butadon",
+      "requiresAllowed": [
+        "butadon",
+        "kimchi",
+        "kimchi_butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1165,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-kimuchi-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "negishio_butadon_small",
+      "name": "ねぎ塩豚丼（小盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 551,
+      "priceUnit": "小盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_buta_don/",
+      "priceSourceType": "official",
+      "familyId": "negishio_butadon",
+      "requiresAllowed": [
+        "butadon",
+        "negishio_butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 541,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_buta_don/",
+        "checkedOn": "2026-12-02"
+      }
     },
     {
       "id": "negishio_butadon",
-      "name": "ねぎ塩豚丼",
+      "name": "ねぎ塩豚丼（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
       "price": 584,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_buta_don/",
+      "priceSourceType": "official",
+      "familyId": "negishio_butadon",
+      "requiresAllowed": [
+        "butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 573,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_buta_don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "negishio_butadon_head",
+      "name": "ねぎ塩豚丼（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 760,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_buta_don/",
+      "priceSourceType": "official",
+      "familyId": "negishio_butadon",
+      "requiresAllowed": [
+        "butadon",
+        "negishio_butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 745,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_buta_don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "negishio_butadon_large",
+      "name": "ねぎ塩豚丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 826,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_buta_don/",
+      "priceSourceType": "official",
+      "familyId": "negishio_butadon",
+      "requiresAllowed": [
+        "butadon",
+        "negishio_butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 810,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_buta_don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "negishio_butadon_extra",
+      "name": "ねぎ塩豚丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1024,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_buta_don/",
+      "priceSourceType": "official",
+      "familyId": "negishio_butadon",
+      "requiresAllowed": [
+        "butadon",
+        "negishio_butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1005,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_buta_don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "negishio_butadon_mega",
+      "name": "ねぎ塩豚丼（超特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1145,
+      "priceUnit": "超特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_buta_don/",
+      "priceSourceType": "official",
+      "familyId": "negishio_butadon",
+      "requiresAllowed": [
+        "butadon",
+        "negishio_butadon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1123,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_buta_don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "negishio_karubidon_small",
+      "name": "ねぎ塩牛カルビ丼（小盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 685,
+      "priceUnit": "小盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_gyukarubi_don/",
+      "priceSourceType": "official",
+      "familyId": "negishio_karubidon",
+      "requiresAllowed": [
+        "gyudon",
+        "negishio_karubidon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 672,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_gyukarubi_don/",
+        "checkedOn": "2026-12-02"
+      }
     },
     {
       "id": "negishio_karubidon",
-      "name": "ねぎ塩牛カルビ丼",
+      "name": "ねぎ塩牛カルビ丼（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
       "price": 718,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_gyukarubi_don/",
+      "priceSourceType": "official",
+      "familyId": "negishio_karubidon",
+      "requiresAllowed": [
+        "gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 705,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_gyukarubi_don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "negishio_karubidon_head",
+      "name": "ねぎ塩牛カルビ丼（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 872,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_gyukarubi_don/",
+      "priceSourceType": "official",
+      "familyId": "negishio_karubidon",
+      "requiresAllowed": [
+        "gyudon",
+        "negishio_karubidon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 856,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_gyukarubi_don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "negishio_karubidon_large",
+      "name": "ねぎ塩牛カルビ丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 949,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_gyukarubi_don/",
+      "priceSourceType": "official",
+      "familyId": "negishio_karubidon",
+      "requiresAllowed": [
+        "gyudon",
+        "negishio_karubidon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 931,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_gyukarubi_don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "negishio_karubidon_extra",
+      "name": "ねぎ塩牛カルビ丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1125,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_gyukarubi_don/",
+      "priceSourceType": "official",
+      "familyId": "negishio_karubidon",
+      "requiresAllowed": [
+        "gyudon",
+        "negishio_karubidon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1104,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_gyukarubi_don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "negishio_karubidon_mega",
+      "name": "ねぎ塩牛カルビ丼（超特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "price": 1246,
+      "priceUnit": "超特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_gyukarubi_don/",
+      "priceSourceType": "official",
+      "familyId": "negishio_karubidon",
+      "requiresAllowed": [
+        "gyudon",
+        "negishio_karubidon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1223,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_gyukarubi_don/",
+        "checkedOn": "2026-12-02"
+      }
     },
     {
       "id": "stamina_don",
@@ -276,72 +2111,633 @@
       "price": 1271,
       "priceUnit": "超特盛",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "karaage_don",
-      "name": "から揚げ丼",
+      "name": "から揚げ丼（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
       "storeLimited": true,
       "price": 619,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/karaage-don/",
+      "priceSourceType": "official",
       "takeout": {
         "available": true,
         "price": 608,
         "source": "https://www.yoshinoya.com/menu/karaage/karaage-don/",
-        "checkedOn": "2026-12-01"
-      }
+        "checkedOn": "2026-12-02"
+      },
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "karaage_don",
+      "requiresAllowed": [],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "karaage_don_head",
+      "name": "から揚げ丼（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 773,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/karaage-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 759,
+        "source": "https://www.yoshinoya.com/menu/karaage/karaage-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "karaage_don",
+      "requiresAllowed": [
+        "karaage_don"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "karaage_don_large",
+      "name": "から揚げ丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 850,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/karaage-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 834,
+        "source": "https://www.yoshinoya.com/menu/karaage/karaage-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "karaage_don",
+      "requiresAllowed": [
+        "karaage_don"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "karaage_don_extra",
+      "name": "から揚げ丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 993,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/karaage-don/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 975,
+        "source": "https://www.yoshinoya.com/menu/karaage/karaage-don/",
+        "checkedOn": "2026-12-02"
+      },
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "karaage_don",
+      "requiresAllowed": [
+        "karaage_don"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
     },
     {
       "id": "karagyu",
-      "name": "から牛",
+      "name": "から牛（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
       "storeLimited": true,
       "price": 729,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/karagyu/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "karagyu",
+      "requiresAllowed": [
+        "gyudon",
+        "karaage_don"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 716,
+        "source": "https://www.yoshinoya.com/menu/karaage/karagyu/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "karagyu_head",
+      "name": "から牛（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 883,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/karagyu/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "karagyu",
+      "requiresAllowed": [
+        "gyudon",
+        "karaage_don",
+        "karagyu"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 867,
+        "source": "https://www.yoshinoya.com/menu/karaage/karagyu/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "karagyu_large",
+      "name": "から牛（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 960,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/karagyu/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "karagyu",
+      "requiresAllowed": [
+        "gyudon",
+        "karaage_don",
+        "karagyu"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 942,
+        "source": "https://www.yoshinoya.com/menu/karaage/karagyu/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "karagyu_extra",
+      "name": "から牛（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 1103,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/karagyu/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "karagyu",
+      "requiresAllowed": [
+        "gyudon",
+        "karaage_don",
+        "karagyu"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1083,
+        "source": "https://www.yoshinoya.com/menu/karaage/karagyu/",
+        "checkedOn": "2026-12-02"
+      }
     },
     {
       "id": "tartar_karaage_don",
-      "name": "タルタル南蛮から揚げ丼",
+      "name": "タルタル南蛮から揚げ丼（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
       "storeLimited": true,
       "price": 729,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/tarutarukaraage-don/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "tartar_karaage_don",
+      "requiresAllowed": [
+        "karaage_don"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 716,
+        "source": "https://www.yoshinoya.com/menu/karaage/tarutarukaraage-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "tartar_karaage_don_head",
+      "name": "タルタル南蛮から揚げ丼（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 883,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/tarutarukaraage-don/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "tartar_karaage_don",
+      "requiresAllowed": [
+        "karaage_don",
+        "tartar_karaage_don"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 867,
+        "source": "https://www.yoshinoya.com/menu/karaage/tarutarukaraage-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "tartar_karaage_don_large",
+      "name": "タルタル南蛮から揚げ丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 960,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/tarutarukaraage-don/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "tartar_karaage_don",
+      "requiresAllowed": [
+        "karaage_don",
+        "tartar_karaage_don"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 942,
+        "source": "https://www.yoshinoya.com/menu/karaage/tarutarukaraage-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "tartar_karaage_don_extra",
+      "name": "タルタル南蛮から揚げ丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 1103,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/tarutarukaraage-don/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "tartar_karaage_don",
+      "requiresAllowed": [
+        "karaage_don",
+        "tartar_karaage_don"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1083,
+        "source": "https://www.yoshinoya.com/menu/karaage/tarutarukaraage-don/",
+        "checkedOn": "2026-12-02"
+      }
     },
     {
       "id": "ponzu_karaage_don",
-      "name": "鬼おろしポン酢から揚げ丼",
+      "name": "鬼おろしポン酢から揚げ丼（並盛）",
       "category": "bowl",
       "active": true,
       "description": "",
       "storeLimited": true,
       "price": 781,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/onioroshi-ponzu-karaage-don/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "ponzu_karaage_don",
+      "requiresAllowed": [
+        "karaage_don",
+        "ponzu"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 767,
+        "source": "https://www.yoshinoya.com/menu/karaage/onioroshi-ponzu-karaage-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "ponzu_karaage_don_head",
+      "name": "鬼おろしポン酢から揚げ丼（アタマ）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 935,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/onioroshi-ponzu-karaage-don/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "ponzu_karaage_don",
+      "requiresAllowed": [
+        "karaage_don",
+        "ponzu",
+        "ponzu_karaage_don"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 918,
+        "source": "https://www.yoshinoya.com/menu/karaage/onioroshi-ponzu-karaage-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "ponzu_karaage_don_large",
+      "name": "鬼おろしポン酢から揚げ丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 1012,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/onioroshi-ponzu-karaage-don/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "ponzu_karaage_don",
+      "requiresAllowed": [
+        "karaage_don",
+        "ponzu",
+        "ponzu_karaage_don"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 993,
+        "source": "https://www.yoshinoya.com/menu/karaage/onioroshi-ponzu-karaage-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "ponzu_karaage_don_extra",
+      "name": "鬼おろしポン酢から揚げ丼（特盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 1155,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/onioroshi-ponzu-karaage-don/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "ponzu_karaage_don",
+      "requiresAllowed": [
+        "karaage_don",
+        "ponzu",
+        "ponzu_karaage_don"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1134,
+        "source": "https://www.yoshinoya.com/menu/karaage/onioroshi-ponzu-karaage-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "name": "牛焼肉丼（並盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "familyId": "gyuyakiniku_don",
+      "requiresAllowed": [
+        "gyudon",
+        "negishio_karubidon"
+      ],
+      "id": "gyuyakiniku_don",
+      "priceUnit": "並盛",
+      "price": 718,
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/gyu-yakiniku-don/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 705,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/gyu-yakiniku-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "name": "牛焼肉丼（大盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "familyId": "gyuyakiniku_don",
+      "requiresAllowed": [
+        "gyudon",
+        "negishio_karubidon",
+        "gyuyakiniku_don"
+      ],
+      "id": "gyuyakiniku_don_large",
+      "priceUnit": "大盛",
+      "price": 949,
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinoyanodon/gyu-yakiniku-don/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 931,
+        "source": "https://www.yoshinoya.com/menu/yoshinoyanodon/gyu-yakiniku-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "name": "鰻重（一枚盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "familyId": "unaju",
+      "requiresAllowed": [],
+      "id": "unaju",
+      "priceUnit": "一枚盛",
+      "price": 1251,
+      "priceSource": "https://www.yoshinoya.com/menu/unajyu/unajyu-ichimaimori/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1229,
+        "source": "https://www.yoshinoya.com/menu/unajyu/unajyu-ichimaimori/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "name": "鰻重（二枚盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "",
+      "familyId": "unaju",
+      "requiresAllowed": [
+        "unaju"
+      ],
+      "id": "unaju_2",
+      "priceUnit": "二枚盛",
+      "price": 2087,
+      "priceSource": "https://www.yoshinoya.com/menu/unajyu/unajyu-ichimaimori/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 2049,
+        "source": "https://www.yoshinoya.com/menu/unajyu/unajyu-ichimaimori/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "name": "鰻重牛小鉢セット（一枚盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "持ち帰りはみそ汁なし",
+      "familyId": "unaju_gyukobachi",
+      "requiresAllowed": [
+        "unaju",
+        "nikudaku",
+        "miso",
+        "oshinko"
+      ],
+      "id": "unaju_gyukobachi",
+      "priceUnit": "一枚盛",
+      "price": 1568,
+      "priceSource": "https://www.yoshinoya.com/menu/unajyu/unajyu-gyukobachi-misoshiru-set/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1540,
+        "source": "https://www.yoshinoya.com/menu/unajyu/unajyu-gyukobachi-misoshiru-set/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "name": "鰻重牛小鉢セット（二枚盛）",
+      "category": "bowl",
+      "active": true,
+      "description": "持ち帰りはみそ汁なし",
+      "familyId": "unaju_gyukobachi",
+      "requiresAllowed": [
+        "unaju",
+        "nikudaku",
+        "miso",
+        "oshinko",
+        "unaju_gyukobachi"
+      ],
+      "id": "unaju_gyukobachi_2",
+      "priceUnit": "二枚盛",
+      "price": 2404,
+      "priceSource": "https://www.yoshinoya.com/menu/unajyu/unajyu-gyukobachi-misoshiru-set/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 2360,
+        "source": "https://www.yoshinoya.com/menu/unajyu/unajyu-gyukobachi-misoshiru-set/",
+        "checkedOn": "2026-12-02"
+      }
     },
     {
       "id": "gyusara",
-      "name": "牛皿定食",
+      "name": "牛皿定食（並盛）",
       "category": "set",
       "active": true,
       "description": "",
       "price": 789,
       "priceUnit": "並盛",
       "priceSource": "https://www.yoshinoya.com/menu/set/gyusara-teisyoku/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "familyId": "gyusara",
+      "requiresAllowed": [],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/set/gyusara-teisyoku/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "gyusara_large",
+      "name": "牛皿定食（大盛）",
+      "category": "set",
+      "active": true,
+      "description": "",
+      "price": 899,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/set/gyusara-teisyoku/",
+      "priceSourceType": "official",
+      "familyId": "gyusara",
+      "requiresAllowed": [
+        "gyusara"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/set/gyusara-teisyoku/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "gyusara_extra",
+      "name": "牛皿定食（特盛）",
+      "category": "set",
+      "active": true,
+      "description": "",
+      "price": 1009,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/set/gyusara-teisyoku/",
+      "priceSourceType": "official",
+      "familyId": "gyusara",
+      "requiresAllowed": [
+        "gyusara"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/set/gyusara-teisyoku/",
+        "checkedOn": "2026-12-02"
+      }
     },
     {
       "id": "gyusake",
@@ -357,7 +2753,8 @@
         "available": false,
         "source": "https://www.yoshinoya.com/menu/set/gyushake_tei/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "gyusaba",
@@ -368,7 +2765,8 @@
       "price": 844,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "gyuyakiniku_set",
@@ -379,7 +2777,8 @@
       "price": 954,
       "priceUnit": "通常",
       "priceSource": "https://www.yoshinoya.com/menu/set/gyuteppan-yakiniku-tei/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "negishio_buta_set",
@@ -390,7 +2789,8 @@
       "price": 844,
       "priceUnit": "通常",
       "priceSource": "https://www.yoshinoya.com/menu/set/negishio_buta_tei/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "negishio_karubi_set",
@@ -401,43 +2801,229 @@
       "price": 844,
       "priceUnit": "通常",
       "priceSource": "https://www.yoshinoya.com/menu/set/negishio_gyukarubi_tei/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "karaage",
-      "name": "から揚げ定食",
+      "name": "から揚げ定食（並盛）",
       "category": "set",
       "active": true,
       "description": "",
       "storeLimited": true,
       "price": 844,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/karaage_tei/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "karaage",
+      "requiresAllowed": [],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/karaage/karaage_tei/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "karaage_large",
+      "name": "から揚げ定食（大盛）",
+      "category": "set",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 954,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/karaage_tei/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "karaage",
+      "requiresAllowed": [
+        "karaage"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/karaage/karaage_tei/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "karaage_extra",
+      "name": "から揚げ定食（特盛）",
+      "category": "set",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 1064,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/karaage_tei/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "karaage",
+      "requiresAllowed": [
+        "karaage"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/karaage/karaage_tei/",
+        "checkedOn": "2026-12-02"
+      }
     },
     {
       "id": "tartar_karaage_set",
-      "name": "タルタル南蛮から揚げ定食",
+      "name": "タルタル南蛮から揚げ定食（並盛）",
       "category": "set",
       "active": true,
       "description": "",
       "storeLimited": true,
       "price": 954,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/tarutarukaraage_tei/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "tartar_karaage_set",
+      "requiresAllowed": [
+        "karaage"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/karaage/tarutarukaraage_tei/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "tartar_karaage_set_large",
+      "name": "タルタル南蛮から揚げ定食（大盛）",
+      "category": "set",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 1064,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/tarutarukaraage_tei/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "tartar_karaage_set",
+      "requiresAllowed": [
+        "karaage",
+        "tartar_karaage_set"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/karaage/tarutarukaraage_tei/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "tartar_karaage_set_extra",
+      "name": "タルタル南蛮から揚げ定食（特盛）",
+      "category": "set",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 1174,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/tarutarukaraage_tei/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "tartar_karaage_set",
+      "requiresAllowed": [
+        "karaage",
+        "tartar_karaage_set"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/karaage/tarutarukaraage_tei/",
+        "checkedOn": "2026-12-02"
+      }
     },
     {
       "id": "ponzu_karaage_set",
-      "name": "鬼おろしポン酢から揚げ定食",
+      "name": "鬼おろしポン酢から揚げ定食（並盛）",
       "category": "set",
       "active": true,
       "description": "",
       "storeLimited": true,
       "price": 1006,
       "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/onioroshi-ponzu-karaage-tei/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "ponzu_karaage_set",
+      "requiresAllowed": [
+        "karaage",
+        "ponzu"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/karaage/onioroshi-ponzu-karaage-tei/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "ponzu_karaage_set_large",
+      "name": "鬼おろしポン酢から揚げ定食（大盛）",
+      "category": "set",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 1116,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/onioroshi-ponzu-karaage-tei/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "ponzu_karaage_set",
+      "requiresAllowed": [
+        "karaage",
+        "ponzu",
+        "ponzu_karaage_set"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/karaage/onioroshi-ponzu-karaage-tei/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "ponzu_karaage_set_extra",
+      "name": "鬼おろしポン酢から揚げ定食（特盛）",
+      "category": "set",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 1226,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/onioroshi-ponzu-karaage-tei/",
+      "priceSourceType": "official",
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "ponzu_karaage_set",
+      "requiresAllowed": [
+        "karaage",
+        "ponzu",
+        "ponzu_karaage_set"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/karaage/onioroshi-ponzu-karaage-tei/",
+        "checkedOn": "2026-12-02"
+      }
     },
     {
       "id": "double_yakiniku",
@@ -448,7 +3034,8 @@
       "price": 1064,
       "priceUnit": "通常",
       "priceSource": "https://www.yoshinoya.com/menu/set/gyusara_gyuyakiniku_tei/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "double_buta",
@@ -459,7 +3046,8 @@
       "price": 1064,
       "priceUnit": "通常",
       "priceSource": "https://www.yoshinoya.com/menu/set/gyusara-negishiobuta-tei/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "double_karubi",
@@ -475,7 +3063,8 @@
         "available": false,
         "source": "https://www.yoshinoya.com/menu/set/gyusara-negishiogyukarubi-tei/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "double_karaage",
@@ -492,7 +3081,8 @@
         "available": false,
         "source": "https://www.yoshinoya.com/menu/karaage/gyusara-karaage-tei/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "miso",
@@ -509,7 +3099,8 @@
         "price": 95,
         "source": "https://www.yoshinoya.com/menu/sidemenu/miso-siru/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "tonjiru",
@@ -526,7 +3117,8 @@
         "price": 246,
         "source": "https://www.yoshinoya.com/menu/sidemenu/ton-jiru/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "egg",
@@ -543,7 +3135,8 @@
         "price": 116,
         "source": "https://www.yoshinoya.com/menu/sidemenu/egg/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "soft_egg",
@@ -560,7 +3153,8 @@
         "price": 116,
         "source": "https://www.yoshinoya.com/menu/sidemenu/hanjyuku-egg/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "negitama",
@@ -577,7 +3171,8 @@
         "price": 159,
         "source": "https://www.yoshinoya.com/menu/sidemenu/negi-egg/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "oshinko",
@@ -594,7 +3189,8 @@
         "price": 159,
         "source": "https://www.yoshinoya.com/menu/sidemenu/oshinko/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "kimchi",
@@ -605,7 +3201,8 @@
       "price": 162,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "salad",
@@ -622,7 +3219,8 @@
         "price": 159,
         "source": "https://www.yoshinoya.com/menu/sidemenu/salad/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "potato_salad",
@@ -639,7 +3237,8 @@
         "price": 192,
         "source": "https://www.yoshinoya.com/menu/sidemenu/potatosalad/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "natto",
@@ -656,7 +3255,8 @@
         "price": 127,
         "source": "https://www.yoshinoya.com/menu/sidemenu/natto/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "nori",
@@ -667,7 +3267,8 @@
       "price": 85,
       "priceUnit": "通常",
       "priceSource": "https://www.yoshinoya.com/menu/sidemenu/nori/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "rice",
@@ -684,7 +3285,8 @@
         "price": 213,
         "source": "https://www.yoshinoya.com/menu/sidemenu/rice/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "cheese",
@@ -695,7 +3297,8 @@
       "price": 162,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "negirayuu",
@@ -712,7 +3315,8 @@
         "price": 159,
         "source": "https://www.yoshinoya.com/menu/sidemenu/negirayu-single/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "negidaku",
@@ -729,7 +3333,8 @@
         "price": 159,
         "source": "https://www.yoshinoya.com/menu/sidemenu/negidaku/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "nikudaku",
@@ -740,7 +3345,8 @@
       "price": 222,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "ponzu",
@@ -751,7 +3357,8 @@
       "price": 162,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "mentai",
@@ -762,7 +3369,8 @@
       "price": 162,
       "priceUnit": "通常",
       "priceSource": "https://www.yoshinoya.com/menu/sidemenu/mentaitakanamayo/",
-      "priceSourceType": "official"
+      "priceSourceType": "official",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "karaage_single",
@@ -780,7 +3388,8 @@
         "price": 159,
         "source": "https://www.yoshinoya.com/menu/sidemenu/karaage_single_one/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "salad_set",
@@ -797,7 +3406,8 @@
         "price": 213,
         "source": "https://www.yoshinoya.com/menu/sidemenu/saladset/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "potato_salad_set",
@@ -808,7 +3418,8 @@
       "price": 250,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "oshinko_set",
@@ -825,7 +3436,8 @@
         "price": 213,
         "source": "https://www.yoshinoya.com/menu/sidemenu/oshinkoset/",
         "checkedOn": "2026-12-01"
-      }
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "kimchi_set",
@@ -836,500 +3448,8 @@
       "price": 217,
       "priceUnit": "通常",
       "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
-    },
-    {
-      "id": "curry",
-      "name": "カレー",
-      "category": "curry",
-      "active": false,
-      "description": "",
-      "price": 415,
-      "priceUnit": "通常",
-      "priceSource": "https://www.yoshinoya.com/menu/curry/newcurry/",
-      "priceSourceType": "official",
-      "priceHistorical": true
-    },
-    {
-      "id": "gyu_curry",
-      "name": "牛カレー",
-      "category": "curry",
-      "active": false,
-      "description": "",
-      "price": 569,
-      "priceUnit": "通常",
-      "priceSource": "https://www.yoshinoya.com/menu/curry/gyu-curry/",
-      "priceSourceType": "official",
-      "priceHistorical": true
-    },
-    {
-      "id": "karaage_black_curry",
-      "name": "から揚げ黒カレー",
-      "category": "curry",
-      "active": true,
-      "description": "",
-      "storeLimited": true,
-      "price": 707,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
       "priceSourceType": "secondary",
-      "takeout": {
-        "available": true,
-        "price": 694,
-        "source": "https://www.yoshinoya.com/menu/karaage/karaage_blackcurry/",
-        "checkedOn": "2026-12-01"
-      }
-    },
-    {
-      "id": "asagyu",
-      "name": "朝牛セット",
-      "category": "morning",
-      "active": true,
-      "description": "",
-      "price": 552,
-      "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
-    },
-    {
-      "id": "natto_set",
-      "name": "納豆定食",
-      "category": "morning",
-      "active": true,
-      "description": "",
-      "price": 430,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary",
-      "takeout": {
-        "available": false,
-        "source": "https://www.yoshinoya.com/menu/morningset/nattou-tei/",
-        "checkedOn": "2026-12-01"
-      }
-    },
-    {
-      "id": "natto_gyu_set",
-      "name": "納豆牛小鉢定食",
-      "category": "morning",
-      "active": true,
-      "description": "",
-      "price": 468,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary",
-      "takeout": {
-        "available": false,
-        "source": "https://www.yoshinoya.com/menu/morningset/natto-gyu-tei/",
-        "checkedOn": "2026-12-01"
-      }
-    },
-    {
-      "id": "ham_natto_set",
-      "name": "ハムエッグ納豆定食",
-      "category": "morning",
-      "active": true,
-      "description": "",
-      "price": 468,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary",
-      "takeout": {
-        "available": false,
-        "source": "https://www.yoshinoya.com/menu/morningset/hamegg-natto-tei/",
-        "checkedOn": "2026-12-01"
-      }
-    },
-    {
-      "id": "ham_gyu_set",
-      "name": "ハムエッグ牛小鉢定食",
-      "category": "morning",
-      "active": true,
-      "description": "",
-      "price": 567,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary",
-      "takeout": {
-        "available": false,
-        "source": "https://www.yoshinoya.com/menu/morningset/hamegg-gyu-tei/",
-        "checkedOn": "2026-12-01"
-      }
-    },
-    {
-      "id": "double_ham_natto",
-      "name": "Wハムエッグ納豆定食",
-      "category": "morning",
-      "active": true,
-      "description": "",
-      "price": 567,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
-    },
-    {
-      "id": "double_ham_gyu",
-      "name": "Wハムエッグ牛小鉢定食",
-      "category": "morning",
-      "active": true,
-      "description": "",
-      "price": 666,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
-    },
-    {
-      "id": "yakizakana_set",
-      "name": "焼魚定食",
-      "category": "morning",
-      "active": true,
-      "description": "",
-      "price": 530,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
-    },
-    {
-      "id": "yakizakana_gyu_set",
-      "name": "焼魚牛小鉢定食",
-      "category": "morning",
-      "active": true,
-      "description": "",
-      "price": 666,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary",
-      "takeout": {
-        "available": false,
-        "source": "https://www.yoshinoya.com/menu/morningset/sakana-gyu-tei/",
-        "checkedOn": "2026-12-01"
-      }
-    },
-    {
-      "id": "tokuasa",
-      "name": "特朝定食",
-      "category": "morning",
-      "active": true,
-      "description": "",
-      "price": 630,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary",
-      "takeout": {
-        "available": false,
-        "source": "https://www.yoshinoya.com/menu/morningset/tokuasa-tei/",
-        "checkedOn": "2026-12-01"
-      }
-    },
-    {
-      "id": "shiosaba_set",
-      "name": "塩さば定食",
-      "category": "morning",
-      "active": true,
-      "description": "",
-      "price": 530,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
-    },
-    {
-      "id": "shiosaba_gyu_set",
-      "name": "塩さば牛小鉢定食",
-      "category": "morning",
-      "active": true,
-      "description": "",
-      "price": 666,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
-    },
-    {
-      "id": "shiosaba_tokuasa",
-      "name": "塩さば特朝定食",
-      "category": "morning",
-      "active": true,
-      "description": "",
-      "price": 630,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
-    },
-    {
-      "id": "gyu_plate",
-      "name": "牛皿",
-      "category": "plate",
-      "active": true,
-      "description": "",
-      "price": 444,
-      "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary",
-      "takeout": {
-        "available": true,
-        "price": 436,
-        "source": "https://www.yoshinoya.com/menu/yoshinomi/gyusara/",
-        "checkedOn": "2026-12-01"
-      }
-    },
-    {
-      "id": "buta_plate",
-      "name": "豚皿",
-      "category": "plate",
-      "active": true,
-      "description": "",
-      "price": 435,
-      "priceUnit": "並盛",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
-    },
-    {
-      "id": "negishio_buta_plate",
-      "name": "ねぎ塩豚皿",
-      "category": "plate",
-      "active": true,
-      "description": "",
-      "price": 600,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
-    },
-    {
-      "id": "negishio_karubi_plate",
-      "name": "ねぎ塩牛カルビ皿",
-      "category": "plate",
-      "active": true,
-      "description": "",
-      "price": 633,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
-    },
-    {
-      "id": "gyuyakiniku_plate",
-      "name": "牛鉄板焼肉皿",
-      "category": "plate",
-      "active": true,
-      "description": "",
-      "price": 633,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
-    },
-    {
-      "id": "saba_single",
-      "name": "塩さば（単品）",
-      "category": "plate",
-      "active": true,
-      "description": "",
-      "price": 250,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
-    },
-    {
-      "id": "sake_single",
-      "name": "鮭（単品）",
-      "category": "plate",
-      "active": true,
-      "description": "",
-      "price": 250,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary"
-    },
-    {
-      "id": "gyusuki_nabe",
-      "name": "牛すき鍋膳",
-      "category": "limited",
-      "active": true,
-      "description": "",
-      "price": 899,
-      "priceUnit": "通常",
-      "priceSource": "https://www.yoshinoya.com/2026/1019_01/",
-      "priceSourceType": "official",
-      "takeout": {
-        "available": true,
-        "price": 883,
-        "source": "https://www.yoshinoya.com/2026/1019_01/",
-        "checkedOn": "2026-12-01"
-      }
-    },
-    {
-      "id": "sundubu_nabe",
-      "name": "牛スンドゥブチゲ鍋膳",
-      "category": "limited",
-      "active": true,
-      "description": "",
-      "price": 954,
-      "priceUnit": "通常",
-      "priceSource": "https://www.yoshinoya.com/menu/set/gyusundubuchige-nabe-zen/",
-      "priceSourceType": "official"
-    },
-    {
-      "id": "sundubu_single",
-      "name": "牛スンドゥブチゲ鍋（単品）",
-      "category": "limited",
-      "active": true,
-      "description": "",
-      "price": 844,
-      "priceUnit": "通常",
-      "priceSource": "https://ascii.jp/elem/000/004/454/4454631/",
-      "priceSourceType": "secondary"
-    },
-    {
-      "id": "black_curry",
-      "name": "黒カレー",
-      "category": "curry",
-      "active": true,
-      "description": "",
-      "price": 498,
-      "priceUnit": "通常",
-      "priceSource": "https://www.umenu.jp/menus/19.html",
-      "priceSourceType": "secondary",
-      "takeout": {
-        "available": true,
-        "price": 489,
-        "source": "https://www.yoshinoya.com/menu/curry/blackcurry/",
-        "checkedOn": "2026-12-01"
-      }
-    },
-    {
-      "id": "gyu_black_curry",
-      "name": "牛黒カレー",
-      "category": "curry",
-      "active": true,
-      "description": "",
-      "price": 652,
-      "priceUnit": "通常",
-      "priceSource": "https://www.yoshinoya.com/menu/curry/gyu-blackcurry/",
-      "priceSourceType": "official",
-      "takeout": {
-        "available": true,
-        "price": 640,
-        "source": "https://www.yoshinoya.com/menu/curry/gyu-blackcurry/",
-        "checkedOn": "2026-12-01"
-      }
-    },
-    {
-      "id": "gyudon_small",
-      "name": "牛丼（小盛）",
-      "category": "bowl",
-      "active": true,
-      "description": "",
-      "price": 465,
-      "priceUnit": "小盛",
-      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
-      "priceSourceType": "official",
-      "requiresAllowed": [
-        "gyudon"
-      ],
-      "takeout": {
-        "available": true,
-        "price": 456,
-        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
-        "checkedOn": "2026-12-01"
-      }
-    },
-    {
-      "id": "gyudon_head",
-      "name": "牛丼（アタマの大盛）",
-      "category": "bowl",
-      "active": true,
-      "description": "",
-      "price": 674,
-      "priceUnit": "アタマの大盛",
-      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
-      "priceSourceType": "official",
-      "requiresAllowed": [
-        "gyudon"
-      ],
-      "takeout": {
-        "available": true,
-        "price": 661,
-        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
-        "checkedOn": "2026-12-01"
-      }
-    },
-    {
-      "id": "gyudon_large",
-      "name": "牛丼（大盛）",
-      "category": "bowl",
-      "active": true,
-      "description": "",
-      "price": 740,
-      "priceUnit": "大盛",
-      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
-      "priceSourceType": "official",
-      "requiresAllowed": [
-        "gyudon"
-      ],
-      "takeout": {
-        "available": true,
-        "price": 726,
-        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
-        "checkedOn": "2026-12-01"
-      }
-    },
-    {
-      "id": "gyudon_extra",
-      "name": "牛丼（特盛）",
-      "category": "bowl",
-      "active": true,
-      "description": "",
-      "price": 938,
-      "priceUnit": "特盛",
-      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
-      "priceSourceType": "official",
-      "requiresAllowed": [
-        "gyudon"
-      ],
-      "takeout": {
-        "available": true,
-        "price": 921,
-        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
-        "checkedOn": "2026-12-01"
-      }
-    },
-    {
-      "id": "gyudon_mega",
-      "name": "牛丼（超特盛）",
-      "category": "bowl",
-      "active": true,
-      "description": "",
-      "price": 1059,
-      "priceUnit": "超特盛",
-      "priceSource": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
-      "priceSourceType": "official",
-      "requiresAllowed": [
-        "gyudon"
-      ],
-      "takeout": {
-        "available": true,
-        "price": 1039,
-        "source": "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
-        "checkedOn": "2026-12-01"
-      }
-    },
-    {
-      "id": "negidaku_gyudon_large",
-      "name": "ねぎだく牛丼（大盛）",
-      "category": "bowl",
-      "active": true,
-      "description": "",
-      "price": 902,
-      "priceUnit": "大盛",
-      "priceSource": "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
-      "priceSourceType": "official",
-      "requiresAllowed": [
-        "gyudon",
-        "negidaku_gyudon",
-        "negidaku"
-      ],
-      "takeout": {
-        "available": true,
-        "price": 885,
-        "source": "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
-        "checkedOn": "2026-12-01"
-      }
+      "verificationStatus": "前版のデータを維持・今回未再確認"
     },
     {
       "id": "asari",
@@ -1346,23 +3466,1118 @@
         "price": 224,
         "source": "https://www.yoshinoya.com/menu/sidemenu/asari-jiru/",
         "checkedOn": "2026-12-01"
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "curry",
+      "name": "カレー",
+      "category": "curry",
+      "active": false,
+      "description": "",
+      "price": 415,
+      "priceUnit": "通常",
+      "priceSource": "https://www.yoshinoya.com/menu/curry/newcurry/",
+      "priceSourceType": "official",
+      "priceHistorical": true,
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "gyu_curry",
+      "name": "牛カレー",
+      "category": "curry",
+      "active": false,
+      "description": "",
+      "price": 569,
+      "priceUnit": "通常",
+      "priceSource": "https://www.yoshinoya.com/menu/curry/gyu-curry/",
+      "priceSourceType": "official",
+      "priceHistorical": true,
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "karaage_black_curry",
+      "name": "から揚げ黒カレー",
+      "category": "curry",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 707,
+      "priceUnit": "通常",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/karaage_blackcurry/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 694,
+        "source": "https://www.yoshinoya.com/menu/karaage/karaage_blackcurry/",
+        "checkedOn": "2026-12-02"
+      },
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "karaage_black_curry",
+      "requiresAllowed": [
+        "black_curry",
+        "karaage_don"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "karaage_black_curry_rice_large",
+      "name": "から揚げ黒カレー（ご飯増量）",
+      "category": "curry",
+      "active": true,
+      "description": "",
+      "storeLimited": true,
+      "price": 762,
+      "priceUnit": "ご飯増量",
+      "priceSource": "https://www.yoshinoya.com/menu/karaage/karaage_blackcurry/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 748,
+        "source": "https://www.yoshinoya.com/menu/karaage/karaage_blackcurry/",
+        "checkedOn": "2026-12-02"
+      },
+      "salesHours": "11:00〜23:00（店舗により異なる）",
+      "familyId": "karaage_black_curry",
+      "requiresAllowed": [
+        "black_curry",
+        "karaage_don",
+        "karaage_black_curry"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "black_curry",
+      "name": "黒カレー",
+      "category": "curry",
+      "active": true,
+      "description": "",
+      "price": 498,
+      "priceUnit": "通常",
+      "priceSource": "https://www.yoshinoya.com/menu/curry/blackcurry/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 489,
+        "source": "https://www.yoshinoya.com/menu/curry/blackcurry/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "black_curry",
+      "requiresAllowed": [],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "black_curry_rice_large",
+      "name": "黒カレー（ご飯増量）",
+      "category": "curry",
+      "active": true,
+      "description": "",
+      "price": 553,
+      "priceUnit": "ご飯増量",
+      "priceSource": "https://www.yoshinoya.com/menu/curry/blackcurry/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 543,
+        "source": "https://www.yoshinoya.com/menu/curry/blackcurry/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "black_curry",
+      "requiresAllowed": [
+        "black_curry"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "gyu_black_curry",
+      "name": "牛黒カレー",
+      "category": "curry",
+      "active": true,
+      "description": "",
+      "price": 652,
+      "priceUnit": "通常",
+      "priceSource": "https://www.yoshinoya.com/menu/curry/gyu-blackcurry/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 640,
+        "source": "https://www.yoshinoya.com/menu/curry/gyu-blackcurry/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "gyu_black_curry",
+      "requiresAllowed": [
+        "black_curry",
+        "gyudon"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "gyu_black_curry_rice_large",
+      "name": "牛黒カレー（ご飯増量）",
+      "category": "curry",
+      "active": true,
+      "description": "",
+      "price": 707,
+      "priceUnit": "ご飯増量",
+      "priceSource": "https://www.yoshinoya.com/menu/curry/gyu-blackcurry/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 694,
+        "source": "https://www.yoshinoya.com/menu/curry/gyu-blackcurry/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "gyu_black_curry",
+      "requiresAllowed": [
+        "black_curry",
+        "gyudon",
+        "gyu_black_curry"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "name": "肉だく牛黒カレー",
+      "category": "curry",
+      "active": true,
+      "description": "",
+      "familyId": "nikudaku_black_curry",
+      "requiresAllowed": [
+        "gyu_black_curry",
+        "black_curry",
+        "gyudon",
+        "nikudaku"
+      ],
+      "id": "nikudaku_black_curry",
+      "priceUnit": "通常",
+      "price": 762,
+      "priceSource": "https://www.yoshinoya.com/menu/curry/nikudaku-blackcurry/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 748,
+        "source": "https://www.yoshinoya.com/menu/curry/nikudaku-blackcurry/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "name": "肉だく牛黒カレー（ご飯増量）",
+      "category": "curry",
+      "active": true,
+      "description": "",
+      "familyId": "nikudaku_black_curry",
+      "requiresAllowed": [
+        "gyu_black_curry",
+        "black_curry",
+        "gyudon",
+        "nikudaku",
+        "nikudaku_black_curry"
+      ],
+      "id": "nikudaku_black_curry_rice_large",
+      "priceUnit": "ご飯増量",
+      "price": 817,
+      "priceSource": "https://www.yoshinoya.com/menu/curry/nikudaku-blackcurry/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 802,
+        "source": "https://www.yoshinoya.com/menu/curry/nikudaku-blackcurry/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "name": "チーズ黒カレー",
+      "category": "curry",
+      "active": true,
+      "description": "",
+      "familyId": "cheese_black_curry",
+      "requiresAllowed": [
+        "black_curry",
+        "cheese"
+      ],
+      "id": "cheese_black_curry",
+      "priceUnit": "通常",
+      "price": 660,
+      "priceSource": "https://www.yoshinoya.com/menu/curry/cheese-blackcurry/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 648,
+        "source": "https://www.yoshinoya.com/menu/curry/cheese-blackcurry/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "name": "チーズ黒カレー（ご飯増量）",
+      "category": "curry",
+      "active": true,
+      "description": "",
+      "familyId": "cheese_black_curry",
+      "requiresAllowed": [
+        "black_curry",
+        "cheese",
+        "cheese_black_curry"
+      ],
+      "id": "cheese_black_curry_rice_large",
+      "priceUnit": "ご飯増量",
+      "price": 715,
+      "priceSource": "https://www.yoshinoya.com/menu/curry/cheese-blackcurry/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 702,
+        "source": "https://www.yoshinoya.com/menu/curry/cheese-blackcurry/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "asagyu_small",
+      "name": "朝牛セット（小盛）",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 519,
+      "priceUnit": "小盛",
+      "priceSource": "https://www.yoshinoya.com/menu/morningset/asagyu-set/",
+      "priceSourceType": "official",
+      "salesHours": "04:00〜11:00",
+      "familyId": "asagyu",
+      "requiresAllowed": [
+        "gyudon",
+        "miso",
+        "asagyu"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/asagyu-set/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "asagyu",
+      "name": "朝牛セット（並盛）",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 552,
+      "priceUnit": "並盛",
+      "priceSource": "https://www.yoshinoya.com/menu/morningset/asagyu-set/",
+      "priceSourceType": "official",
+      "salesHours": "04:00〜11:00",
+      "familyId": "asagyu",
+      "requiresAllowed": [
+        "gyudon",
+        "miso"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/asagyu-set/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "asagyu_head",
+      "name": "朝牛セット（アタマ）",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 728,
+      "priceUnit": "アタマの大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/morningset/asagyu-set/",
+      "priceSourceType": "official",
+      "salesHours": "04:00〜11:00",
+      "familyId": "asagyu",
+      "requiresAllowed": [
+        "gyudon",
+        "miso",
+        "asagyu"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/asagyu-set/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "asagyu_large",
+      "name": "朝牛セット（大盛）",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 794,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/morningset/asagyu-set/",
+      "priceSourceType": "official",
+      "salesHours": "04:00〜11:00",
+      "familyId": "asagyu",
+      "requiresAllowed": [
+        "gyudon",
+        "miso",
+        "asagyu"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/asagyu-set/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "asagyu_extra",
+      "name": "朝牛セット（特盛）",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 992,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/morningset/asagyu-set/",
+      "priceSourceType": "official",
+      "salesHours": "04:00〜11:00",
+      "familyId": "asagyu",
+      "requiresAllowed": [
+        "gyudon",
+        "miso",
+        "asagyu"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/asagyu-set/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "asagyu_mega",
+      "name": "朝牛セット（超特盛）",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 1113,
+      "priceUnit": "超特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/morningset/asagyu-set/",
+      "priceSourceType": "official",
+      "salesHours": "04:00〜11:00",
+      "familyId": "asagyu",
+      "requiresAllowed": [
+        "gyudon",
+        "miso",
+        "asagyu"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/asagyu-set/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "natto_set",
+      "name": "納豆定食",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 430,
+      "priceUnit": "通常",
+      "priceSource": "https://www.umenu.jp/menus/19.html",
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/nattou-tei/",
+        "checkedOn": "2026-12-01"
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "natto_gyu_set",
+      "name": "納豆牛小鉢定食",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 468,
+      "priceUnit": "通常",
+      "priceSource": "https://www.umenu.jp/menus/19.html",
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/natto-gyu-tei/",
+        "checkedOn": "2026-12-01"
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "ham_natto_set",
+      "name": "ハムエッグ納豆定食",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 468,
+      "priceUnit": "通常",
+      "priceSource": "https://www.umenu.jp/menus/19.html",
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/hamegg-natto-tei/",
+        "checkedOn": "2026-12-01"
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "ham_gyu_set",
+      "name": "ハムエッグ牛小鉢定食",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 567,
+      "priceUnit": "通常",
+      "priceSource": "https://www.umenu.jp/menus/19.html",
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/hamegg-gyu-tei/",
+        "checkedOn": "2026-12-01"
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "double_ham_natto",
+      "name": "Wハムエッグ納豆定食",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 567,
+      "priceUnit": "通常",
+      "priceSource": "https://www.umenu.jp/menus/19.html",
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "double_ham_gyu",
+      "name": "Wハムエッグ牛小鉢定食",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 666,
+      "priceUnit": "通常",
+      "priceSource": "https://www.umenu.jp/menus/19.html",
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "yakizakana_set",
+      "name": "焼魚定食",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 530,
+      "priceUnit": "通常",
+      "priceSource": "https://www.umenu.jp/menus/19.html",
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "yakizakana_gyu_set",
+      "name": "焼魚牛小鉢定食",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 666,
+      "priceUnit": "通常",
+      "priceSource": "https://www.umenu.jp/menus/19.html",
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/sakana-gyu-tei/",
+        "checkedOn": "2026-12-01"
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "tokuasa",
+      "name": "特朝定食",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 630,
+      "priceUnit": "通常",
+      "priceSource": "https://www.umenu.jp/menus/19.html",
+      "priceSourceType": "secondary",
+      "takeout": {
+        "available": false,
+        "source": "https://www.yoshinoya.com/menu/morningset/tokuasa-tei/",
+        "checkedOn": "2026-12-01"
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "shiosaba_set",
+      "name": "塩さば定食",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 530,
+      "priceUnit": "通常",
+      "priceSource": "https://www.umenu.jp/menus/19.html",
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "shiosaba_gyu_set",
+      "name": "塩さば牛小鉢定食",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 666,
+      "priceUnit": "通常",
+      "priceSource": "https://www.umenu.jp/menus/19.html",
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "shiosaba_tokuasa",
+      "name": "塩さば特朝定食",
+      "category": "morning",
+      "active": true,
+      "description": "",
+      "price": 630,
+      "priceUnit": "通常",
+      "priceSource": "https://www.umenu.jp/menus/19.html",
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "gyu_plate",
+      "name": "牛皿（並盛）",
+      "category": "plate",
+      "active": true,
+      "description": "",
+      "price": 444,
+      "priceUnit": "並盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinomi/gyusara/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 436,
+        "source": "https://www.yoshinoya.com/menu/yoshinomi/gyusara/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "gyu_plate",
+      "requiresAllowed": [],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "gyu_plate_large",
+      "name": "牛皿（大盛）",
+      "category": "plate",
+      "active": true,
+      "description": "",
+      "price": 554,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinomi/gyusara/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 544,
+        "source": "https://www.yoshinoya.com/menu/yoshinomi/gyusara/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "gyu_plate",
+      "requiresAllowed": [
+        "gyu_plate"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "gyu_plate_extra",
+      "name": "牛皿（特盛）",
+      "category": "plate",
+      "active": true,
+      "description": "",
+      "price": 664,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinomi/gyusara/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 652,
+        "source": "https://www.yoshinoya.com/menu/yoshinomi/gyusara/",
+        "checkedOn": "2026-12-02"
+      },
+      "familyId": "gyu_plate",
+      "requiresAllowed": [
+        "gyu_plate"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む"
+    },
+    {
+      "id": "buta_plate",
+      "name": "豚皿（並盛）",
+      "category": "plate",
+      "active": true,
+      "description": "",
+      "price": 435,
+      "priceUnit": "並盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinomi/butasara/",
+      "priceSourceType": "official",
+      "familyId": "buta_plate",
+      "requiresAllowed": [],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 427,
+        "source": "https://www.yoshinoya.com/menu/yoshinomi/butasara/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "buta_plate_large",
+      "name": "豚皿（大盛）",
+      "category": "plate",
+      "active": true,
+      "description": "",
+      "price": 545,
+      "priceUnit": "大盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinomi/butasara/",
+      "priceSourceType": "official",
+      "familyId": "buta_plate",
+      "requiresAllowed": [
+        "buta_plate"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 535,
+        "source": "https://www.yoshinoya.com/menu/yoshinomi/butasara/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "buta_plate_extra",
+      "name": "豚皿（特盛）",
+      "category": "plate",
+      "active": true,
+      "description": "",
+      "price": 655,
+      "priceUnit": "特盛",
+      "priceSource": "https://www.yoshinoya.com/menu/yoshinomi/butasara/",
+      "priceSourceType": "official",
+      "familyId": "buta_plate",
+      "requiresAllowed": [
+        "buta_plate"
+      ],
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 643,
+        "source": "https://www.yoshinoya.com/menu/yoshinomi/butasara/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "negishio_buta_plate",
+      "name": "ねぎ塩豚皿",
+      "category": "plate",
+      "active": true,
+      "description": "",
+      "price": 600,
+      "priceUnit": "通常",
+      "priceSource": "https://www.umenu.jp/menus/19.html",
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "negishio_karubi_plate",
+      "name": "ねぎ塩牛カルビ皿",
+      "category": "plate",
+      "active": true,
+      "description": "",
+      "price": 633,
+      "priceUnit": "通常",
+      "priceSource": "https://www.umenu.jp/menus/19.html",
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "gyuyakiniku_plate",
+      "name": "牛鉄板焼肉皿",
+      "category": "plate",
+      "active": true,
+      "description": "",
+      "price": 633,
+      "priceUnit": "通常",
+      "priceSource": "https://www.umenu.jp/menus/19.html",
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "saba_single",
+      "name": "塩さば（単品）",
+      "category": "plate",
+      "active": true,
+      "description": "",
+      "price": 250,
+      "priceUnit": "通常",
+      "priceSource": "https://www.umenu.jp/menus/19.html",
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "sake_single",
+      "name": "鮭（単品）",
+      "category": "plate",
+      "active": true,
+      "description": "",
+      "price": 250,
+      "priceUnit": "通常",
+      "priceSource": "https://www.umenu.jp/menus/19.html",
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "name": "鰻皿（一枚盛）",
+      "category": "plate",
+      "active": true,
+      "description": "",
+      "familyId": "una_plate",
+      "requiresAllowed": [
+        "unaju"
+      ],
+      "id": "una_plate",
+      "priceUnit": "一枚盛",
+      "price": 1152,
+      "priceSource": "https://www.yoshinoya.com/menu/unajyu/unasara/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1131,
+        "source": "https://www.yoshinoya.com/menu/unajyu/unasara/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "name": "鰻皿（二枚盛）",
+      "category": "plate",
+      "active": true,
+      "description": "",
+      "familyId": "una_plate",
+      "requiresAllowed": [
+        "unaju",
+        "una_plate"
+      ],
+      "id": "una_plate_2",
+      "priceUnit": "二枚盛",
+      "price": 1966,
+      "priceSource": "https://www.yoshinoya.com/menu/unajyu/unasara/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1931,
+        "source": "https://www.yoshinoya.com/menu/unajyu/unasara/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "name": "鰻皿（三枚盛）",
+      "category": "plate",
+      "active": true,
+      "description": "",
+      "familyId": "una_plate",
+      "requiresAllowed": [
+        "unaju",
+        "una_plate"
+      ],
+      "id": "una_plate_3",
+      "priceUnit": "三枚盛",
+      "price": 2780,
+      "priceSource": "https://www.yoshinoya.com/menu/unajyu/unasara/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 2730,
+        "source": "https://www.yoshinoya.com/menu/unajyu/unasara/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "id": "gyusuki_nabe",
+      "name": "牛すき鍋膳",
+      "category": "limited",
+      "active": true,
+      "description": "",
+      "price": 899,
+      "priceUnit": "通常",
+      "priceSource": "https://www.yoshinoya.com/2026/1019_01/",
+      "priceSourceType": "official",
+      "takeout": {
+        "available": true,
+        "price": 883,
+        "source": "https://www.yoshinoya.com/2026/1019_01/",
+        "checkedOn": "2026-12-01"
+      },
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "sundubu_nabe",
+      "name": "牛スンドゥブチゲ鍋膳",
+      "category": "limited",
+      "active": true,
+      "description": "",
+      "price": 954,
+      "priceUnit": "通常",
+      "priceSource": "https://www.yoshinoya.com/menu/set/gyusundubuchige-nabe-zen/",
+      "priceSourceType": "official",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "id": "sundubu_single",
+      "name": "牛スンドゥブチゲ鍋（単品）",
+      "category": "limited",
+      "active": true,
+      "description": "",
+      "price": 844,
+      "priceUnit": "通常",
+      "priceSource": "https://ascii.jp/elem/000/004/454/4454631/",
+      "priceSourceType": "secondary",
+      "verificationStatus": "前版のデータを維持・今回未再確認"
+    },
+    {
+      "name": "とろろおくら牛丼（小盛）",
+      "category": "limited",
+      "active": false,
+      "description": "",
+      "familyId": "tororookura_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "tororookura_gyudon"
+      ],
+      "priceHistorical": true,
+      "availabilityNote": "過去の公式掲載。現在の販売状況未確認",
+      "id": "tororookura_gyudon_small",
+      "priceUnit": "小盛",
+      "price": 759,
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/tororookura-gyu-don/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 745,
+        "source": "https://www.yoshinoya.com/menu/gyudon/tororookura-gyu-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "name": "とろろおくら牛丼（並盛）",
+      "category": "limited",
+      "active": false,
+      "description": "",
+      "familyId": "tororookura_gyudon",
+      "requiresAllowed": [
+        "gyudon"
+      ],
+      "priceHistorical": true,
+      "availabilityNote": "過去の公式掲載。現在の販売状況未確認",
+      "id": "tororookura_gyudon",
+      "priceUnit": "並盛",
+      "price": 792,
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/tororookura-gyu-don/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 778,
+        "source": "https://www.yoshinoya.com/menu/gyudon/tororookura-gyu-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "name": "とろろおくら牛丼（アタマ）",
+      "category": "limited",
+      "active": false,
+      "description": "",
+      "familyId": "tororookura_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "tororookura_gyudon"
+      ],
+      "priceHistorical": true,
+      "availabilityNote": "過去の公式掲載。現在の販売状況未確認",
+      "id": "tororookura_gyudon_head",
+      "priceUnit": "アタマの大盛",
+      "price": 968,
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/tororookura-gyu-don/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 950,
+        "source": "https://www.yoshinoya.com/menu/gyudon/tororookura-gyu-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "name": "とろろおくら牛丼（大盛）",
+      "category": "limited",
+      "active": false,
+      "description": "",
+      "familyId": "tororookura_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "tororookura_gyudon"
+      ],
+      "priceHistorical": true,
+      "availabilityNote": "過去の公式掲載。現在の販売状況未確認",
+      "id": "tororookura_gyudon_large",
+      "priceUnit": "大盛",
+      "price": 1034,
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/tororookura-gyu-don/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1015,
+        "source": "https://www.yoshinoya.com/menu/gyudon/tororookura-gyu-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "name": "とろろおくら牛丼（特盛）",
+      "category": "limited",
+      "active": false,
+      "description": "",
+      "familyId": "tororookura_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "tororookura_gyudon"
+      ],
+      "priceHistorical": true,
+      "availabilityNote": "過去の公式掲載。現在の販売状況未確認",
+      "id": "tororookura_gyudon_extra",
+      "priceUnit": "特盛",
+      "price": 1232,
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/tororookura-gyu-don/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1210,
+        "source": "https://www.yoshinoya.com/menu/gyudon/tororookura-gyu-don/",
+        "checkedOn": "2026-12-02"
+      }
+    },
+    {
+      "name": "とろろおくら牛丼（超特盛）",
+      "category": "limited",
+      "active": false,
+      "description": "",
+      "familyId": "tororookura_gyudon",
+      "requiresAllowed": [
+        "gyudon",
+        "tororookura_gyudon"
+      ],
+      "priceHistorical": true,
+      "availabilityNote": "過去の公式掲載。現在の販売状況未確認",
+      "id": "tororookura_gyudon_mega",
+      "priceUnit": "超特盛",
+      "price": 1353,
+      "priceSource": "https://www.yoshinoya.com/menu/gyudon/tororookura-gyu-don/",
+      "priceSourceType": "official",
+      "priceCheckedOn": "2026-12-02",
+      "priceSourceSnapshot": "約3か月前の公式保存ページを含む",
+      "takeout": {
+        "available": true,
+        "price": 1328,
+        "source": "https://www.yoshinoya.com/menu/gyudon/tororookura-gyu-don/",
+        "checkedOn": "2026-12-02"
       }
     }
   ],
   "priceInfo": {
-    "checkedOn": "2026-12-01",
+    "checkedOn": "2026-12-02",
     "currency": "JPY",
-    "basis": "店内税込・並盛または通常サイズ・通常価格",
-    "note": "参照元には2026年4月16日更新の価格一覧および公式の過去取得ページを含む。価格・販売状況は店舗や時期で異なる。販売終了品は掲載当時の参考価格。",
+    "basis": "店内税込参考価格（各サイズ）",
+    "note": "第1次サイズ拡張。公式取得ページには約3か月前の保存版を含む。未再確認商品は前版情報を維持。価格・販売状況は店舗・時期により異なる。",
     "sources": [
       "https://www.yoshinoya.com/menu/",
       "https://www.umenu.jp/menus/19.html",
-      "https://ascii.jp/elem/000/004/454/4454631/"
+      "https://ascii.jp/elem/000/004/454/4454631/",
+      "https://www.yoshinoya.com/menu/gyudon/gyu-don/",
+      "https://www.yoshinoya.com/menu/gyudon/nikudaku-gyu-don/",
+      "https://www.yoshinoya.com/menu/gyudon/negidaku-gyu-don/",
+      "https://www.yoshinoya.com/menu/gyudon/gyu-negitama-don/",
+      "https://www.yoshinoya.com/menu/gyudon/cheese-gyu-don/",
+      "https://www.yoshinoya.com/menu/gyudon/kimuchi-gyu-don/",
+      "https://www.yoshinoya.com/menu/gyudon/onioroshi-ponzu-gyudon/",
+      "https://www.yoshinoya.com/menu/gyudon/negirayu-gyu-don/",
+      "https://www.yoshinoya.com/menu/gyudon/mentaitakanamayo-gyu-don/",
+      "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-don/",
+      "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-cheese-don/",
+      "https://www.yoshinoya.com/menu/yoshinoyanodon/buta-kimuchi-don/",
+      "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_buta_don/",
+      "https://www.yoshinoya.com/menu/yoshinoyanodon/negishio_gyukarubi_don/",
+      "https://www.yoshinoya.com/menu/karaage/karaage-don/",
+      "https://www.yoshinoya.com/menu/karaage/karagyu/",
+      "https://www.yoshinoya.com/menu/karaage/tarutarukaraage-don/",
+      "https://www.yoshinoya.com/menu/karaage/onioroshi-ponzu-karaage-don/",
+      "https://www.yoshinoya.com/menu/yoshinoyanodon/gyu-yakiniku-don/",
+      "https://www.yoshinoya.com/menu/unajyu/unajyu-ichimaimori/",
+      "https://www.yoshinoya.com/menu/unajyu/unajyu-gyukobachi-misoshiru-set/",
+      "https://www.yoshinoya.com/menu/set/gyusara-teisyoku/",
+      "https://www.yoshinoya.com/menu/karaage/karaage_tei/",
+      "https://www.yoshinoya.com/menu/karaage/tarutarukaraage_tei/",
+      "https://www.yoshinoya.com/menu/karaage/onioroshi-ponzu-karaage-tei/",
+      "https://www.yoshinoya.com/menu/karaage/karaage_blackcurry/",
+      "https://www.yoshinoya.com/menu/curry/blackcurry/",
+      "https://www.yoshinoya.com/menu/curry/gyu-blackcurry/",
+      "https://www.yoshinoya.com/menu/curry/nikudaku-blackcurry/",
+      "https://www.yoshinoya.com/menu/curry/cheese-blackcurry/",
+      "https://www.yoshinoya.com/menu/morningset/asagyu-set/",
+      "https://www.yoshinoya.com/menu/yoshinomi/gyusara/",
+      "https://www.yoshinoya.com/menu/yoshinomi/butasara/",
+      "https://www.yoshinoya.com/menu/unajyu/unasara/",
+      "https://www.yoshinoya.com/menu/gyudon/tororookura-gyu-don/"
     ]
   },
   "takeoutInfo": {
-    "checkedOn": "2026-12-01",
+    "checkedOn": "2026-12-02",
     "basis": "公式掲載の通常・税込テイクアウト価格。未確認品と持ち帰り不可商品は抽選対象外。店舗・時期によって異なる。",
-    "note": "店内価格は既存データを維持。弁当として別掲載される商品は未登録。"
+    "note": "公式掲載価格および明示された増量料金を使用。未再確認商品は前版データを維持。"
   }
 }
