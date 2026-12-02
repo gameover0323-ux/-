@@ -1,0 +1,7 @@
+#scene{display:block;width:100%;height:auto;max-height:75vh;object-fit:contain;background:#eee;border-radius:8px;touch-action:none;user-select:none}
+#workspace fieldset{border:1px solid var(--line);border-radius:10px;padding:10px;margin:12px 0;min-width:0}
+#workspace input[type=range]{padding:0;accent-color:var(--ink)}
+.studio-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#output-img{display:block;width:100%;height:auto;margin-top:12px;border-radius:8px}
+#download{text-align:center;text-decoration:none}
+#studio-status{white-space:pre-wrap;color:var(--accent)}

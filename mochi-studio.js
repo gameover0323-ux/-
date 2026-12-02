@@ -1,0 +1,95 @@
+'use strict';
+(function studioApp(){
+ const $=id=>document.getElementById(id), canvas=$('scene'),ctx=canvas.getContext('2d');
+ const poses=[['mochi_nomal.png','通常'],['mochi_tap3.png','おしゃべり'],['mochi_up5.png','ジャンプ'],['mochi_idol2.png','目を閉じる'],['sita_nomal.png','正面'],['hidari_nomal.png','左向き'],['migi_nomal.png','右向き'],['ue_nomal.png','後ろ向き'],['msita_nomal.png','右ななめ前'],['hsita_nomal.png','左ななめ前'],['mue_nomal.png','右ななめ後ろ'],['hue_nomal.png','左ななめ後ろ']];
+ const configs=window.mochiCharacters, assets=new Map(), MAX=20;
+ let background=null,items=[],selected=null,seq=0,revision=0,loading=false,drag=null,outputUrl=null,photoJob=0,poseJob=0,busy=false;
+ const status=s=>$('studio-status').textContent=s;
+ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+ const load=url=>new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(new Error('画像を読み込めません'));img.src=url;});
+ function frame(character,file){
+  const key=character+':'+file;if(assets.has(key))return assets.get(key);
+  const c=configs[character];
+  const task=(async()=>{if(c.assetType==='files')return load(c.base+file);
+   const i=c.frames.indexOf(file);if(i<0)throw Error('コマがありません');
+   const atlasKey=character+':atlas';
+   if(!assets.has(atlasKey))assets.set(atlasKey,load(c.atlas).catch(e=>{assets.delete(atlasKey);throw e;}));
+   const atlas=await assets.get(atlasKey),s=c.frameSize,x=(i%c.columns)*s,y=Math.floor(i/c.columns)*s;
+   if(x+s>atlas.naturalWidth||y+s>atlas.naturalHeight)throw Error('素材範囲外');
+   const tile=document.createElement('canvas');tile.width=tile.height=s;tile.getContext('2d').drawImage(atlas,x,y,s,s,0,0,s,s);return tile;
+  })().catch(e=>{assets.delete(key);throw e;});assets.set(key,task);return task;
+ }
+ const current=()=>items.find(m=>m.id===selected);
+ const sizeOf=m=>m.size/100*Math.min(canvas.width,canvas.height);
+ function paint(c,outline){
+  c.fillStyle='#fff';c.fillRect(0,0,canvas.width,canvas.height);
+  if(!background)return;c.drawImage(background,0,0,canvas.width,canvas.height);
+  for(const m of items){
+   const s=sizeOf(m),w=m.image.naturalWidth||m.image.width,h=m.image.naturalHeight||m.image.height,ratio=Math.min(s/w,s/h),dw=w*ratio,dh=h*ratio;
+   c.save();c.translate(m.x*canvas.width,m.y*canvas.height);c.rotate(m.angle*Math.PI/180);c.scale(m.flip?-1:1,1);c.drawImage(m.image,-dw/2,-dh/2,dw,dh);
+   if(outline&&m.id===selected){c.strokeStyle='#ffffff';c.lineWidth=Math.max(2,canvas.width/500);c.strokeRect(-dw/2,-dh/2,dw,dh);c.strokeStyle='#394650';c.setLineDash([6,4]);c.strokeRect(-dw/2,-dh/2,dw,dh);}
+   c.restore();
+  }
+ }
+ function invalidate(){revision++;if(outputUrl){URL.revokeObjectURL(outputUrl);outputUrl=null;}$('output').hidden=true;}
+ function sync(){
+  const m=current(),sel=$('selected');sel.replaceChildren();
+  if(!items.length)sel.append(new Option('もちを追加してください',''));
+  for(const x of items)sel.append(new Option(configs[x.character].name+' #'+x.id,String(x.id)));
+  sel.value=m?String(m.id):'';sel.disabled=!items.length||loading;
+  $('edit').disabled=!m||loading;$('add-chika').disabled=$('add-you').disabled=loading||items.length>=MAX;
+  $('save-photo').disabled=loading||busy||!background||!items.length;
+  $('count').textContent=items.length+' / '+MAX+' 体';
+  if(m){$('pose').value=m.pose;$('size').value=m.size;$('angle').value=m.angle;$('pos-x').value=Math.round(m.x*1000);$('pos-y').value=Math.round(m.y*1000);$('flip').setAttribute('aria-pressed',String(m.flip));}
+  paint(ctx,true);
+ }
+ function change(fn){const m=current();if(!m)return;fn(m);invalidate();sync();}
+ for(const [file,label] of poses)$('pose').append(new Option(label,file));
+ $('photo').addEventListener('change',async()=>{
+  const file=$('photo').files?.[0];if(!file)return;
+  if(file.size>20*1024*1024){status('20MB以下の写真を選んでください。');return;}
+  const job=++photoJob;loading=true;poseJob++;drag=null;sync();status('写真を読み込んでいます…');
+  const url=URL.createObjectURL(file);
+  try{const img=await load(url);if(job!==photoJob)return;
+   const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)throw Error('invalid image');
+   const ratio=Math.min(1,1600/Math.max(w,h));
+   canvas.width=Math.max(1,Math.round(w*ratio));canvas.height=Math.max(1,Math.round(h*ratio));
+   canvas.style.maxHeight='none';
+   background=img;items=[];selected=null;invalidate();$('workspace').hidden=false;status('写真を読み込みました。もちを追加しよう！');
+  }catch(e){if(job===photoJob)status('写真を読み込めませんでした。JPEG・PNGなどをお試しください。');}
+  finally{URL.revokeObjectURL(url);if(job===photoJob){loading=false;sync();}}
+ });
+ async function add(character){
+  if(!background||loading||items.length>=MAX)return;
+  const job=photoJob;loading=true;sync();
+  try{const image=await frame(character,poses[0][0]);if(job!==photoJob)return;
+   const id=++seq;items.push({id,character,image,pose:poses[0][0],x:.3+(items.length%4)*.13,y:.65-Math.floor(items.length/4)*.1,size:25,angle:0,flip:false});selected=id;invalidate();status(configs[character].name+'を追加しました。');
+  }catch(e){if(job===photoJob)status('もち素材を読み込めませんでした。');}
+  finally{if(job===photoJob){loading=false;sync();}}
+ }
+ $('add-chika').addEventListener('click',()=>add('chika'));$('add-you').addEventListener('click',()=>add('you'));
+ $('selected').addEventListener('change',()=>{selected=Number($('selected').value);sync();});
+ $('pose').addEventListener('change',async()=>{
+  const m=current();if(!m)return;const file=$('pose').value,job=++poseJob,photo=photoJob;loading=true;sync();
+  try{const image=await frame(m.character,file);if(job!==poseJob||photo!==photoJob||!items.includes(m))return;m.image=image;m.pose=file;invalidate();}
+  catch(e){status('ポーズの読み込みに失敗しました。');}
+  finally{if(job===poseJob&&photo===photoJob){loading=false;sync();}}
+ });
+ for(const [id,fn] of [['size',(m,v)=>m.size=v],['angle',(m,v)=>m.angle=v],['pos-x',(m,v)=>m.x=v/1000],['pos-y',(m,v)=>m.y=v/1000]])$(id).addEventListener('input',()=>change(m=>fn(m,Number($(id).value))));
+ $('flip').addEventListener('click',()=>change(m=>m.flip=!m.flip));
+ $('front').addEventListener('click',()=>change(m=>{items=items.filter(x=>x!==m);items.push(m);}));
+ $('remove').addEventListener('click',()=>{items=items.filter(m=>m.id!==selected);selected=items.at(-1)?.id??null;invalidate();sync();});
+ $('clear').addEventListener('click',()=>{items=[];selected=null;invalidate();sync();});
+ function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height};}
+ function hit(m,p){const dx=(p.x-m.x)*canvas.width,dy=(p.y-m.y)*canvas.height,a=-m.angle*Math.PI/180,s=sizeOf(m)/2;return Math.abs(dx*Math.cos(a)-dy*Math.sin(a))<=s&&Math.abs(dx*Math.sin(a)+dy*Math.cos(a))<=s;}
+ canvas.addEventListener('pointerdown',e=>{if(loading||drag||!e.isPrimary)return;const p=point(e),m=[...items].reverse().find(x=>hit(x,p));if(!m)return;selected=m.id;drag={id:e.pointerId,m,dx:p.x-m.x,dy:p.y-m.y};canvas.setPointerCapture(e.pointerId);sync();});
+ canvas.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const p=point(e);drag.m.x=clamp(p.x-drag.dx,0,1);drag.m.y=clamp(p.y-drag.dy,0,1);invalidate();sync();});
+ for(const name of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(name,e=>{if(drag?.id===e.pointerId)drag=null;});
+ $('save-photo').addEventListener('click',()=>{
+  if(!background||!items.length||busy||loading)return;busy=true;sync();const rev=revision;
+  const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;paint(out.getContext('2d'),false);
+  out.toBlob(blob=>{busy=false;if(rev!==revision){sync();return;}if(!blob){status('画像の作成に失敗しました。');sync();return;}
+   if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=URL.createObjectURL(blob);$('output-img').src=outputUrl;$('download').href=outputUrl;$('output').hidden=false;status('完成！ 画像を保存してください。');sync();},'image/jpeg',.9);
+ });
+ sync();
+})();
