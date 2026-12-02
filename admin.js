@@ -29,7 +29,7 @@
  async function load(){
   const keep=selected&&idOf(selected);clearDetail();all=[];errors=[];gate=null;purgeReady=false;publications=new Map();representatives=new Map();
   const jobs=[
-   ['写真',async()=>{const [rows,p,m,ready]=await Promise.all([get(client.from('photo_submissions').select('id,user_id,menu_id,storage_path,caption,status,display_name,photo_type,created_at').order('created_at',{ascending:false}).limit(300)),get(client.from('published_menu_photos').select('photo_id,menu_id,storage_path,published_at').limit(300)),rpc('get_menu_photo_representatives'),rpc('menu_photo_purge_ready')]);publications=new Map(p.map(x=>[x.photo_id,x]));representatives=new Map(m.map(x=>[x.menu_id,x.photo_id]));purgeReady=ready===true;return rows.filter(r=>['menu','mochi'].includes(r.photo_type)).map(r=>({...r,kind:r.photo_type}));}],
+   ['写真',async()=>{const [rows,p,m,ready]=await Promise.all([get(client.from('photo_submissions').select('id,user_id,menu_id,storage_path,caption,status,display_name,photo_type,created_at').order('created_at',{ascending:false}).limit(300)).catch(e=>{if(e?.code!=='42501')throw e;return get(client.from('photo_submissions').select('id,menu_id,storage_path,caption,status,display_name,photo_type,created_at').order('created_at',{ascending:false}).limit(300));}),get(client.from('published_menu_photos').select('photo_id,menu_id,storage_path,published_at').limit(300)),rpc('get_menu_photo_representatives'),rpc('menu_photo_purge_ready')]);publications=new Map(p.map(x=>[x.photo_id,x]));representatives=new Map(m.map(x=>[x.menu_id,x.photo_id]));purgeReady=ready===true;return rows.filter(r=>['menu','mochi'].includes(r.photo_type)).map(r=>({...r,kind:r.photo_type}));}],
    ['猛者',async()=> (await rpc('hall_list_admin_v032')).map(r=>({...r,kind:'hall'}))],
    ['プロフィール',async()=> (await rpc('player_admin_list_v033')).map(r=>({...r,kind:'profile'}))],
    ['料理・もち通報',async()=> (await rpc('list_menu_photo_reports_v029')).map(r=>({...r,kind:'report',source:'photo'}))],
@@ -46,7 +46,7 @@
  function renderActions(){
   const r=selected,root=$('actions');root.replaceChildren();$('advanced').replaceChildren();if(!r)return;
   const s=state(r),img=!!blob&&!loadingImage;
-  if(r.kind==='report'){action(root,'通報を対応済みにする',()=>resolveReport(r),{primary:true});if(r.target)action(root,'対象投稿を開く',async()=>{tab=r.target.kind;$('filter').value='all';render();await select(r.target,true);});const p=all.find(x=>x.kind==='profile'&&x.user_id===r.target?.user_id);if(p)action(root,'投稿者プロフィールを開く',async()=>{tab='profile';$('filter').value='all';render();await select(p,true);});controls();return;}
+  if(r.kind==='report'){action(root,'通報を対応済みにする',()=>resolveReport(r),{primary:true});if(r.target)action(root,'対象投稿を開く',async()=>{tab=r.target.kind;$('filter').value='all';render();await select(r.target,true);});const targetUser=r.target?.user_id||r.target?.storage_path?.split('/')[0];const p=all.find(x=>x.kind==='profile'&&x.user_id===targetUser);if(p)action(root,'投稿者プロフィールを開く',async()=>{tab='profile';$('filter').value='all';render();await select(p,true);});controls();return;}
   if(r.kind==='profile'){
    if(s==='pending'){action(root,'承認して公開・次へ',()=>profileDecision(r,'approve'),{primary:true});action(root,'見送り・次へ',()=>profileDecision(r,'reject'));}
    if(r.approved||r.draft)action(advanced(),'プロフィールを非公開にする',()=>profileDecision(r,'hide'));controls();return;
@@ -67,7 +67,7 @@
   controls();
  }
  async function select(r,scroll=false){
-  clearDetail();selected=r;const job=serial;$('detail').hidden=false;$('detail-title').textContent=title(r);$('detail-state').textContent=(labels[state(r)]||state(r))+' ／ '+name(r);$('comment-box').hidden=r.kind!=='hall';$('criteria').hidden=r.kind==='report';$('image-status').textContent='';const content=$('detail-content');
+  clearDetail();selected=r;const job=serial;$('detail').hidden=false;$('detail-title').textContent=title(r);$('detail-state').textContent=(labels[state(r)]||state(r))+' ／ '+name(r)+(r.kind==='profile'&&r.approved&&r.review_state!=='approved'?' ／ 以前の承認済みプロフィールは公開中':'');$('comment-box').hidden=r.kind!=='hall';$('criteria').hidden=r.kind==='report';$('image-status').textContent='';const content=$('detail-content');
   if(r.kind==='profile'){const p=r.draft||r.approved;const holder=el('div');window.gamePlayerCard.mount(holder,p,'名無し');content.append(holder);addText(content,'自己紹介',p?.bio);addText(content,'希望称号',window.gamePlayerCard.titles[p?.title]);if(r.approved&&r.draft&&JSON.stringify(r.approved)!==JSON.stringify(r.draft)){const d=el('details');d.append(el('summary','以前の公開プロフィール'));addText(d,'名前',r.approved.name);addText(d,'自己紹介',r.approved.bio);content.append(d);}}
   else if(r.kind==='report'){addText(content,'理由',reason[r.reason]||r.reason);addText(content,'対象',r.target?title(r.target)+' ／ '+name(r.target):r.photo_id);addText(content,'受理日時',r.created_at);content.append(el('p','対象を確認した上で、必要に応じて非公開・削除してください。対応済み操作だけでは投稿は削除されません。','muted'));}
   else{
@@ -85,7 +85,7 @@
   finally{if(job===serial){loadingImage=false;renderActions();}}
  }
  function autoSelect(){const rows=visible();if(!selected&&rows.length&&tab!=='settings')return select(rows[0]);}
- async function refreshAfter(r,stay=false){const old=idOf(r);await load();const current=all.find(x=>idOf(x)===old);if(stay&&current){await select(current);return;}await autoSelect();}
+ async function refreshAfter(r,stay=false){const old=idOf(r);await load();const current=all.find(x=>idOf(x)===old);if(stay&&current){await select(current);return;}const next=visible().find(x=>idOf(x)!==old&&todo(x));if(next){await select(next);$('detail').scrollIntoView({block:'start'});}else{$('queue').scrollIntoView({block:'nearest'});}}
  async function run(fn){if(busy||!admin)return;busy=true;controls();try{await fn();}catch(e){say('処理できませんでした：'+msg(e)+'。途中まで反映された可能性があります。一覧を更新して確認してください。',true);await load();}finally{busy=false;controls();}}
  async function approve(r){if(!blob||loadingImage||selected!==r)throw Error('画像確認が必要です');if(r.kind==='hall')await exact('hall_decide_v032',{p_id:r.id,p_action:'approve',p_comment:''},true);else await exact('review_menu_photo_admin',{p_id:r.id,p_decision:'approved'},'approved');}
  async function approveOnly(r){if(!confirm('作品・投稿名・説明文を確認しましたか？ 承認だけでは公開されません。'))return;await approve(r);await refreshAfter(r,true);say('承認しました。まだ非公開です。');}
