@@ -43,7 +43,7 @@
 
     <p class="muted">
       この名前はこのブラウザ内にのみ保存されます。
-    </p><p><a href="./player-profile.html?v=035">公開プロフィール・パートナーもち・称号を設定</a></p><p><a href="./titles.html?v=035">称号図鑑・組み合わせ試着</a></p>
+    </p><p><a href="./player-profile.html?v=035">公開プロフィール・パートナーもち・称号を設定</a></p><p><a href="./titles.html?v=036b">称号図鑑・組み合わせ試着</a></p>
   `;
 
   other.querySelector('h2').after(panel);
