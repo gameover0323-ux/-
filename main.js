@@ -33,6 +33,14 @@ const menuById = id =>
   data.menus.find(m => m.id === id);
 
 let privateMeta=[],privatePhotoJob=0,privatePhotoUrls=new Set();
+let visitSaving=false;
+const visitPhotoDrafts=new Map();
+const photoNote=s=>$('visit-photo-status').textContent=s;
+function discardRowPhotos(row){const d=visitPhotoDrafts.get(row);if(!d)return;for(const p of d.files)URL.revokeObjectURL(p.url);visitPhotoDrafts.delete(row);}
+function discardVisitPhotos(){for(const row of visitPhotoDrafts.keys())discardRowPhotos(row);}
+function hasVisitPhotos(){return [...visitPhotoDrafts.values()].some(d=>d.files.length);}
+function mayReplaceVisit(){return !visitSaving&&(!hasVisitPhotos()||confirm('添付した未保存の写真を取り消しますか？'));}
+
 const photoVisitIds=()=>new Set(privateMeta.filter(p=>p.kind==='meal').filter(p=>visits.some(v=>v.id===p.visitId&&v.items.some(i=>i.menuId===p.menuId))).map(p=>p.visitId));
 const friendship = () =>
   visits.reduce((sum, v) =>
@@ -162,6 +170,7 @@ function speak(trigger, vars = {}) {
 // Navigation
 
 function showPage(id) {
+  if(visitSaving)return;
   if(id!=='home')window.characterStage?.leave();
 
   document.querySelectorAll('.page')
@@ -370,6 +379,7 @@ function renderHistory() {
     edit.type = 'button';
 
     edit.onclick = () => {
+      if(!mayReplaceVisit())return;
       loadForm(v);
       showPage('records');
     };
@@ -380,7 +390,8 @@ function renderHistory() {
     del.type = 'button';
 
     del.onclick = () => {
-
+      if(visitSaving)return;
+      if(editingId===v.id&&!mayReplaceVisit())return;
       if (!confirm('この来店記録を削除する？')) {
         return;
       }
@@ -420,6 +431,35 @@ function option(value, text) {
   return o;
 }
 
+
+// Per-item, optional private photo attachments. Files remain in memory until the visit is saved.
+function attachVisitPhotos(row,select){
+ const el=node('div',undefined,'order-photo-attach'),label=node('label','料理写真（任意）'),input=node('input'),hint=node('p',undefined,'muted'),preview=node('div',undefined,'order-photo-previews');
+ input.type='file';input.accept='image/*';input.multiple=true;input.setAttribute('aria-label','この商品の料理写真を選択');
+ label.append(input);el.append(label,hint,preview);
+ let menu=select.value;
+ function refresh(){
+  input.disabled=visitSaving||!select.value;
+  const files=visitPhotoDrafts.get(row)?.files||[];
+  hint.textContent=select.value?(files.length?files.length+' 枚を添付中（来店保存時に登録）':'写真を選択・撮影できます。最大5枚、各20MBまで。'):'先に商品を選択してください。';
+  preview.replaceChildren();
+  for(const p of files){const fig=node('div',undefined,'order-photo-preview'),img=node('img'),del=node('button','取り消す','quiet');img.src=p.url;img.alt=p.file.name;del.type='button';del.disabled=visitSaving;del.onclick=()=>{if(visitSaving)return;const d=visitPhotoDrafts.get(row);if(!d)return;d.files=d.files.filter(x=>x!==p);URL.revokeObjectURL(p.url);if(!d.files.length)visitPhotoDrafts.delete(row);refresh();};fig.append(img,del);preview.append(fig);}
+ }
+ select.addEventListener('change',()=>{if(visitPhotoDrafts.get(row)?.files.length&&!confirm('商品を変更すると添付した写真を取り消します。よろしいですか？')){select.value=menu;return;}discardRowPhotos(row);menu=select.value;input.value='';refresh();});
+ input.addEventListener('change',()=>{
+  if(visitSaving||!select.value)return;
+  const d=visitPhotoDrafts.get(row)||{menuId:select.value,files:[],refresh};
+  let rejected=0;
+  for(const file of Array.from(input.files||[])){
+   if(!file.size||file.size>20*1024*1024||(file.type&&!file.type.startsWith('image/'))||d.files.length>=5){rejected++;continue;}
+   if(d.files.some(p=>p.file.name===file.name&&p.file.size===file.size&&p.file.lastModified===file.lastModified))continue;
+   d.files.push({file,url:URL.createObjectURL(file)});
+  }
+  if(d.files.length)visitPhotoDrafts.set(row,d);
+  input.value='';refresh();photoNote(rejected?'一部の写真を添付できませんでした。商品ごとに5枚、各20MB以下の画像を選んでください。':'写真を添付しました。まだ公開・送信はされていません。');
+ });
+ refresh();return {el,refresh};
+}
 
 // Order item
 
@@ -468,16 +508,21 @@ function addItem(id = '', qty = 1) {
   );
 
   remove.onclick = () => {
-
+    if(visitSaving)return;
+    if(visitPhotoDrafts.get(row)?.files.length&&!confirm('この商品の未保存写真も取り消しますか？'))return;
+    discardRowPhotos(row);
     if ($('order-items').children.length > 1) {
       row.remove();
     } else {
       select.value = '';
       amount.value = 1;
+      attach.refresh();
     }
   };
 
   row.append(select, amount, remove);
+  const attach=attachVisitPhotos(row,select);
+  row.append(attach.el);
   $('order-items').append(row);
 }
 
@@ -486,6 +531,8 @@ function addItem(id = '', qty = 1) {
 
 function loadForm(v = null, proposal = null) {
 
+  discardVisitPhotos();
+  photoNote('');
   editingId = v?.id || null;
 
   formProposalItems = v
@@ -571,9 +618,10 @@ function draw(){
 
 // Save visit
 
-function saveVisit(e) {
+async function saveVisit(e) {
 
   e.preventDefault();
+  if(visitSaving)return;
 
   const combined = new Map();
 
@@ -640,17 +688,41 @@ function saveVisit(e) {
       )
     : [...visits, record];
 
-  if (!persist(next)) return;
-
+  // Save the visit before attaching photos, keeping its ID stable for retries.
+  const pending=[...visitPhotoDrafts.entries()].filter(([row,d])=>row.isConnected&&combined.has(d.menuId)&&row.querySelector('select').value===d.menuId);
+  if (!persist(next)) {photoNote('来店記録を保存できませんでした。添付写真はそのままです。');return;}
+  let saved=0,failed=0;
+  if(pending.length){
+    visitSaving=true;
+    const controls=[...$('visit-form').querySelectorAll('button,input,select,textarea')].map(el=>[el,el.disabled]);
+    for(const [el] of controls)el.disabled=true;
+    $('save-visit').textContent='写真を保存中…';
+    try{
+      for(const [row,d] of pending){
+        for(const p of [...d.files]){
+          photoNote('写真を保存中…（'+(saved+failed+1)+' 枚目）');
+          try{await window.privatePhotos.save(p.file,{kind:'meal',menuId:d.menuId,visitId:record.id});d.files=d.files.filter(x=>x!==p);URL.revokeObjectURL(p.url);saved++;}catch(e){failed++;console.warn('Visit photo save failed',e);}
+        }
+        if(!d.files.length)visitPhotoDrafts.delete(row);
+      }
+      await refreshPrivate();
+    }finally{
+      visitSaving=false;
+      for(const [el,disabled] of controls)el.disabled=disabled;
+      for(const [,d] of pending)d.refresh();
+    }
+    if(failed){
+      editingId=record.id;$('save-visit').textContent='変更を保存・写真を再試行';$('cancel-edit').hidden=false;
+      photoNote('来店記録は保存済み。写真 '+saved+' 枚保存、'+failed+' 枚失敗。空き容量・画像形式を確認して再試行してください。失敗した写真だけ残しています。');
+      refresh();return;
+    }
+  }
   loadForm();
-
   clearProposal();
-
   refresh();
   showPage('home');
   speak('record');
-
-  status('来店記録を保存しました。');
+  status('来店記録を保存しました。'+(saved?' マイ図鑑に写真 '+saved+' 枚を登録しました（非公開）。':''));
 }
 
 
@@ -769,7 +841,7 @@ window.menuPreferences.init(data, updateBudget);
 
     $('accept').onclick = () => {
 
-      if (!currentProposal) return;
+      if (!currentProposal || !mayReplaceVisit()) return;
 
       if (
         editingId &&
@@ -786,7 +858,7 @@ window.menuPreferences.init(data, updateBudget);
       () => addItem();
 
     $('cancel-edit').onclick =
-      () => loadForm();
+      () => {if(mayReplaceVisit())loadForm();};
 
     $('visit-form').onsubmit = saveVisit;
 
