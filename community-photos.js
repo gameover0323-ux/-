@@ -31,11 +31,13 @@
    if(job!==epoch)return;
    if(result.error)throw result.error;
    const rows=result.data||[],batch=rows.slice(0,pageSize);
+   const profiles=await window.gamePhotoAuthors.load(reader,batch);
+   if(job!==epoch)return;
    for(const row of batch){
     if(job!==epoch)return;
     if(row.menu_id!==menu||!row.published_at||!pathOK(row.photo_id,row.storage_path))continue;
     const article=document.createElement('article');article.className='panel';
-    const p=document.createElement('p');p.textContent='投稿者：'+String(row.display_name||'名無し');article.append(p);
+    const p=document.createElement('div');window.gamePhotoAuthors.mount(p,row,profiles.get(row.photo_id)||null,{report:()=>openReport(row)});article.append(p);
     const caption=document.createElement('p');caption.textContent=String(row.caption||'');article.append(caption);
     try{
      const d=await reader.storage.from('menu-photos-approved').download(row.storage_path,{}, {cache:'no-store'});

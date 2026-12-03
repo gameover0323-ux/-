@@ -1,0 +1,11 @@
+/* Keep picture and avatar controls separate; never nest buttons. */
+.photo-author-card{min-width:0;border:1px solid var(--line);border-radius:9px;padding:6px;background:white;overflow:hidden}
+.photo-author-picture{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer}
+.photo-author{margin:6px 0;min-width:0;text-align:left;overflow-wrap:anywhere}
+.photo-author>small{display:block;color:var(--muted);font-size:11px}
+.photo-author .player-inline{max-width:100%;gap:2px}
+.photo-author .player-name{min-width:0}
+.photo-author-titles{margin-top:3px;min-width:0}
+.photo-author-titles .title-line{font-size:12px;max-width:100%}
+.photo-author-card .photo-author{font-size:13px}
+#detail-author .photo-author-titles .title-line{font-size:15px}

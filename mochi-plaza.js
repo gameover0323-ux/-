@@ -28,10 +28,13 @@
    if(job!==epoch)return;
    if(result.error)throw result.error;
    const rows=result.data||[],batch=rows.slice(0,pageSize);
+   const profiles=await window.gamePhotoAuthors.load(reader,batch);
+   if(job!==epoch)return;
    for(const row of batch){
     if(job!==epoch)return;
     if(row.menu_id!==null||!row.published_at||!pathOK(row.photo_id,row.storage_path))continue;
-    const article=document.createElement('button');article.type='button';article.className='quiet';article.style.cssText='padding:4px;min-width:0;overflow:hidden';article.setAttribute('aria-label','作品を拡大：'+String(row.display_name||'名無し'));
+    const article=document.createElement('article');article.className='photo-author-card';
+    const picture=document.createElement('button');picture.type='button';picture.className='photo-author-picture';picture.setAttribute('aria-label','作品を拡大：'+String(row.display_name||'名無し'));article.append(picture);
     try{
      const d=await reader.storage.from('menu-photos-approved').download(row.storage_path,{}, {cache:'no-store'});
      if(job!==epoch)return;
@@ -41,8 +44,10 @@
      const u=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));urls.push(u);
      const img=document.createElement('img');img.alt='公開された料理写真';img.style.maxWidth='100%';img.style.height='auto';img.src=u;await img.decode();
      if(job!==epoch)return;
-     img.alt='公開された作品';img.style.cssText='display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px';article.append(img);
-     article.addEventListener('click',()=>{detailRow=row;$('detail-img').src=u;$('detail-author').textContent='投稿者：'+String(row.display_name||'名無し');$('detail-caption').textContent=row.caption||'説明文なし';$('detail-date').textContent='公開日：'+new Date(row.published_at).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'});$('photo-detail').showModal();});
+     img.alt='公開された作品';img.style.cssText='display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px';picture.append(img);
+     const profile=profiles.get(row.photo_id)||null;
+     const author=document.createElement('div');window.gamePhotoAuthors.mount(author,row,profile,{report:()=>openReport(row)});article.append(author);
+     picture.addEventListener('click',()=>{detailRow=row;$('detail-img').src=u;window.gamePhotoAuthors.mount($('detail-author'),row,profile,{report:()=>{$('photo-detail').close();openReport(row);}});$('detail-caption').textContent=row.caption||'説明文なし';$('detail-date').textContent='公開日：'+new Date(row.published_at).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'});$('photo-detail').showModal();});
      $('gallery').append(article);
     }catch{/* Do not display unavailable images or their captions. */}
    }
