@@ -1,0 +1,2 @@
+'use strict';
+(async()=>{const $=id=>document.getElementById(id);const p=window.gameTitlePicker.create($('slots'),$('book'),$('preview'));try{const r=await window.gameTitles.read();p.set(r.owned,r.progress,['default_1','default_2','default_3']);$('status').textContent='端末の称号を読み込みました。ここは試着用です。';}catch{p.set(Object.values(window.gameTitleCatalog).filter(t=>t.source==='default').map(t=>t.id));$('status').textContent='端末写真を読み込めませんでした。';}})();

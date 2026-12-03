@@ -5,6 +5,7 @@
  const tabs=[['todo','要対応'],['menu','料理写真'],['mochi','もちフォト'],['hall','猛者展示室'],['profile','プロフィール'],['report','通報'],['settings','設定']];
  const labels={pending:'審査待ち',approved:'承認・非公開',rejected:'却下',hidden:'非公開',public:'公開中',incomplete:'送信未確認',report:'未対応通報'};
  const reason={rights:'権利・個人情報',removal:'削除希望',inappropriate:'不適切・迷惑行為',other:'その他'};
+ let titleWindowReady=false;
  let client,widget=null,token='',admin=false,busy=false,loadingImage=false,tab='todo',limit=30,selected=null,serial=0,blob=null,url=null,all=[],errors=[],gate=null,publications=new Map(),representatives=new Map(),purgeReady=false,menus=new Map();
  const say=(s,error=false)=>{$('notice').hidden=!s;$('notice').textContent=s;$('notice').dataset.error=String(error);};
  const status=s=>$('status').textContent=s;
@@ -12,7 +13,7 @@
  async function rpc(n,a={}){const r=await client.rpc(n,a);if(r.error)throw r.error;return r.data;}
  async function get(q){const r=await q;if(r.error)throw r.error;return r.data;}
  async function exact(n,a,want){const result=await rpc(n,a);if(result!==want)throw Error(n+' の応答が一致しません');}
- function controls(){$('sign-in').disabled=!client||!token||busy||admin;$('retry').disabled=busy||admin||widget===null;$('login-panel').hidden=admin;$('console').hidden=!admin;$('logout').disabled=busy;$('refresh').disabled=busy;$('filter').disabled=busy;$('toggle-hall').disabled=busy||gate===null;$('next').disabled=busy||loadingImage;for(const b of document.querySelectorAll('#tabs button,#queue-list button,#actions button,#advanced button,#more'))b.disabled=busy||b.dataset.blocked==='true';}
+ function controls(){$('sign-in').disabled=!client||!token||busy||admin;$('retry').disabled=busy||admin||widget===null;$('login-panel').hidden=admin;$('console').hidden=!admin;$('logout').disabled=busy;$('refresh').disabled=busy;$('filter').disabled=busy;$('toggle-hall').disabled=busy||gate===null;$('title-window-save').disabled=busy||!admin||!titleWindowReady;$('next').disabled=busy||loadingImage;for(const b of document.querySelectorAll('#tabs button,#queue-list button,#actions button,#advanced button,#more'))b.disabled=busy||b.dataset.blocked==='true';}
  function reset(){token='';if(widget!==null)window.turnstile.reset(widget);controls();}
  function clearDetail(){serial++;selected=null;blob=null;loadingImage=false;if($('zoom').open)$('zoom').close();if(url)URL.revokeObjectURL(url);url=null;$('image').removeAttribute('src');$('zoom-image').removeAttribute('src');$('image-button').hidden=true;$('detail').hidden=true;$('detail-content').replaceChildren();$('actions').replaceChildren();$('advanced').replaceChildren();$('comment').value='';}
  function state(r){if(r.kind==='report')return 'report';if(r.kind==='profile')return r.review_state==='approved'?'public':r.review_state;if(r.kind==='hall')return r.published_at?'public':r.state==='pending'&&!r.submitted_at?'incomplete':r.state;return r.status==='approved'&&publications.get(r.id)?.published_at?'public':r.status;}
@@ -29,6 +30,7 @@
  async function load(){
   const keep=selected&&idOf(selected);clearDetail();all=[];errors=[];gate=null;purgeReady=false;publications=new Map();representatives=new Map();
   const jobs=[
+   ['称号期間',async()=>{titleWindowReady=false;try{const w=await rpc('title_window_get_v035');titleWindowReady=true;const day=s=>new Date(s).toLocaleDateString('sv-SE',{timeZone:'Asia/Tokyo'});$('title-window-start').value=w.start?day(w.start):'';$('title-window-end').value=w.end?day(new Date(new Date(w.end).getTime()-1).toISOString()):'';$('title-window-status').textContent=w.start?'設定済み':'未設定（期間称号は解放されません）';}catch(e){$('title-window-status').textContent='称号期間を取得できません。SQL設定を確認してください。';throw e;}return [];}],
    ['写真',async()=>{const [rows,p,m,ready]=await Promise.all([get(client.from('photo_submissions').select('id,user_id,menu_id,storage_path,caption,status,display_name,photo_type,created_at').order('created_at',{ascending:false}).limit(300)).catch(e=>{if(e?.code!=='42501')throw e;return get(client.from('photo_submissions').select('id,menu_id,storage_path,caption,status,display_name,photo_type,created_at').order('created_at',{ascending:false}).limit(300));}),get(client.from('published_menu_photos').select('photo_id,menu_id,storage_path,published_at').limit(300)),rpc('get_menu_photo_representatives'),rpc('menu_photo_purge_ready')]);publications=new Map(p.map(x=>[x.photo_id,x]));representatives=new Map(m.map(x=>[x.menu_id,x.photo_id]));purgeReady=ready===true;return rows.filter(r=>['menu','mochi'].includes(r.photo_type)).map(r=>({...r,kind:r.photo_type}));}],
    ['猛者',async()=> (await rpc('hall_list_admin_v032')).map(r=>({...r,kind:'hall'}))],
    ['プロフィール',async()=> (await rpc('player_admin_list_v033')).map(r=>({...r,kind:'profile'}))],
@@ -68,7 +70,7 @@
  }
  async function select(r,scroll=false){
   clearDetail();selected=r;const job=serial;$('detail').hidden=false;$('detail-title').textContent=title(r);$('detail-state').textContent=(labels[state(r)]||state(r))+' ／ '+name(r)+(r.kind==='profile'&&r.approved&&r.review_state!=='approved'?' ／ 以前の承認済みプロフィールは公開中':'');$('comment-box').hidden=r.kind!=='hall';$('criteria').hidden=r.kind==='report';$('image-status').textContent='';const content=$('detail-content');
-  if(r.kind==='profile'){const p=r.draft||r.approved;const holder=el('div');window.gamePlayerCard.mount(holder,p,'名無し');content.append(holder);addText(content,'自己紹介',p?.bio);addText(content,'希望称号',window.gamePlayerCard.titles[p?.title]);if(r.approved&&r.draft&&JSON.stringify(r.approved)!==JSON.stringify(r.draft)){const d=el('details');d.append(el('summary','以前の公開プロフィール'));addText(d,'名前',r.approved.name);addText(d,'自己紹介',r.approved.bio);content.append(d);}}
+  if(r.kind==='profile'){const p=r.draft||r.approved;const holder=el('div');window.gamePlayerCard.mount(holder,p,'名無し');content.append(holder);addText(content,'自己紹介',p?.bio);const line=el('p');line.append(el('strong','希望称号：'),window.gamePlayerCard.titleLine(window.gamePlayerCard.slots(p)));content.append(line);if(r.approved&&r.draft&&JSON.stringify(r.approved)!==JSON.stringify(r.draft)){const d=el('details');d.append(el('summary','以前の公開プロフィール'));addText(d,'名前',r.approved.name);addText(d,'自己紹介',r.approved.bio);content.append(d);}}
   else if(r.kind==='report'){addText(content,'理由',reason[r.reason]||r.reason);addText(content,'対象',r.target?title(r.target)+' ／ '+name(r.target):r.photo_id);addText(content,'受理日時',r.created_at);content.append(el('p','対象を確認した上で、必要に応じて非公開・削除してください。対応済み操作だけでは投稿は削除されません。','muted'));}
   else{
    addText(content,'投稿者',name(r));addText(content,'説明文',r.caption);addText(content,'投稿日時',r.created_at?new Date(r.created_at).toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'}):'');
@@ -108,6 +110,7 @@
  $('more').onclick=()=>{limit+=30;render();};
  $('next').onclick=()=>{const rows=visible(),i=rows.findIndex(r=>selected&&idOf(r)===idOf(selected));if(rows.length)select(rows[(i+1)%rows.length],true);};
  $('refresh').onclick=()=>run(async()=>{const keep=await load(),r=all.find(x=>idOf(x)===keep);if(r)await select(r);else await autoSelect();say(errors.length?'一部の一覧を取得できませんでした：\n'+errors.join('\n'):'一覧を更新しました。',!!errors.length);});
+ $('title-window-save').onclick=()=>run(async()=>{const a=$('title-window-start').value,b=$('title-window-end').value;if(!a||!b||a>b)throw Error('開始日と終了日を確認してください');const end=new Date(b+'T00:00:00+09:00');end.setTime(end.getTime()+86400000);if(!confirm('期間限定称号の対象期間を変更しますか？'))return;await exact('title_window_set_v035',{p_start:new Date(a+'T00:00:00+09:00').toISOString(),p_end:end.toISOString()},true);await load();say('称号対象期間を設定しました。');});
  $('toggle-hall').onclick=()=>run(async()=>{if(gate===null||!confirm(gate?'受付を停止しますか？':'猛者展示室の受付を開始しますか？'))return;await exact('hall_set_gate_v032',{p_enabled:!gate},!gate);await load();say('受付設定を変更しました。');});
  $('image-button').onclick=()=>{if(url){$('zoom-image').src=url;$('zoom').showModal();}};$('close-zoom').onclick=()=>$('zoom').close();
  $('retry').onclick=reset;

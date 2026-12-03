@@ -33,7 +33,8 @@
   const job=epoch;
   loading=true;controls();$('gallery-status').textContent='公開写真を読み込み中…';
   try{
-   let result=await reader.rpc('hall_public_v033',{p_offset:offset});
+   let result=await reader.rpc('hall_public_v035',{p_offset:offset});
+   if(result.error&&['PGRST202','42883'].includes(result.error.code))result=await reader.rpc('hall_public_v033',{p_offset:offset});
    if(result.error&&['PGRST202','42883'].includes(result.error.code))result=await reader.rpc('hall_public_v032',{p_offset:offset});
    if(job!==epoch)return;
    if(result.error)throw result.error;
