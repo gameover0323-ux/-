@@ -1,7 +1,7 @@
 'use strict';
 (() => {
  const mochi=Object.freeze({izumi_smile:{name:'いずみもち',src:'./assets/profile-mochi/izumi_smile.png'},izumi_sleepy:{name:'おやすみいずみもち',src:'./assets/profile-mochi/izumi_sleepy.png'}});
- const catalog=window.gameTitleCatalog||{};
+ const catalog=window.gameTitleCatalog||{hall_challenger:{name:'気まぐれ挑戦者',rank:4},hall_master:{name:'猛者認定',rank:6}};
  const titles=Object.freeze(Object.fromEntries(Object.entries(catalog).map(([k,v])=>[k,v.name])));
  const slots=p=>(Array.isArray(p?.titles)?p.titles:p?.title?[p.title]:[]).filter(id=>Object.prototype.hasOwnProperty.call(catalog,id)).slice(0,4);
  function titleLine(ids){const root=node('span',undefined,'title-line');for(const id of slots({titles:ids})){const t=catalog[id],s=node('span',t.name,'title-rank title-rank-'+t.rank);s.title=(t.rank===6?'虹色☆':'☆'.repeat(t.rank))+' '+t.name;root.append(s);}if(!root.children.length)root.textContent='称号未設定';return root;}

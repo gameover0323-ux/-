@@ -433,7 +433,7 @@ function renderHistory() {
     };
 
     const photos=node('a','料理写真（任意）','quiet');photos.href='./local-gallery.html?visit='+encodeURIComponent(v.id);actions.append(edit, del, photos);
-    if(window.hallRecords?.eligible(v)){const hall=node('a','猛者展示室へ応募','quiet');hall.href='./hall.html?v=033&visit='+encodeURIComponent(v.id)+'#post';actions.append(hall);}
+    if(window.hallRecords?.eligible(v)){const hall=node('a','猛者展示室へ応募','quiet');hall.href='./hall.html?v=035&visit='+encodeURIComponent(v.id)+'#post';actions.append(hall);}
     card.append(actions);
     list.append(card);
   });
