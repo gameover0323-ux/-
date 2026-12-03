@@ -12,7 +12,6 @@ let data, dialogue, visits = [],
     formProposalService = null,
     formProposalSnapshot = null,
     lastLine = null,
-    portraitToken = 0,
     storageWarning = '';
 
 const pick = array =>
@@ -113,33 +112,7 @@ function persist(next) {
 // Character portrait
 
 function showPortrait(path) {
-  const token = ++portraitToken;
-  const img = $('portrait');
-
-  img.hidden = true;
-  $('portrait-placeholder').hidden = false;
-
-  img.removeAttribute('src');
-
-  if (!path) return;
-
-  const loader = new Image();
-
-  loader.onload = () => {
-    if (token !== portraitToken) return;
-
-    img.src = loader.src;
-    img.hidden = false;
-
-    $('portrait-placeholder').hidden = true;
-  };
-
-  loader.onerror = () => {};
-
-  loader.src = new URL(
-    path,
-    document.baseURI
-  ).href;
+  window.characterStage.setPortrait(path);
 }
 
 
@@ -147,9 +120,7 @@ function showPortrait(path) {
 
 function speak(trigger, vars = {}) {
 
-  const line = $('line');
   const special = trigger === 'secret_negidaku';
-  line.style.whiteSpace = special ? 'pre-wrap' : '';
 
   const candidates = dialogue.groups.flatMap(g =>
     (g.minLevel || 1) <= level()
@@ -174,30 +145,24 @@ function speak(trigger, vars = {}) {
     pick(special ? pool : (other.length ? other : pool));
 
   if (!chosen) {
-    $('line').textContent =
-      trigger === 'proposal'
-        ? `今日は「${vars.menu}」なんてどうだい？`
-        : '…';
-
+    const text = trigger === 'proposal' ? `今日は「${vars.menu}」なんてどうだい？` : '…';
     showPortrait(null);
+    window.characterStage.speak(text, {chant:special});
     return;
   }
 
   lastLine = chosen.l.id;
 
-  $('line').textContent =
-    chosen.l.text.replaceAll(
-      '{menu}',
-      vars.menu || ''
-    );
-
+  const text = chosen.l.text.replaceAll('{menu}', vars.menu || '');
   showPortrait(chosen.g.portrait);
+  window.characterStage.speak(text, {chant:special});
 }
 
 
 // Navigation
 
 function showPage(id) {
+  if(id!=='home')window.characterStage?.leave();
 
   document.querySelectorAll('.page')
     .forEach(el => {
@@ -750,7 +715,7 @@ async function init() {
 
     [data, dialogue] = await Promise.all([
       getJSON('./data/menus.json?v=023'),
-      getJSON('./data/dialogue.json?v=013')
+      getJSON('./data/dialogue.json?v=036')
     ]);
 
     if (
@@ -798,7 +763,7 @@ window.menuPreferences.init(data, updateBudget);
     $('save-visit').disabled = !canSave;
 
     $('talk').onclick =
-      () => speak('talk');
+      () => {if(!window.characterStage.finish())speak('talk');};
 
     $('draw').onclick = draw;
 

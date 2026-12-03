@@ -2,7 +2,7 @@
   "groups": [
     {
       "id": "izumi_01",
-      "portrait": "assets/characters/izumi_01.png",
+      "portrait": "assets/characters/無題43_20261203095800.png",
       "minLevel": 1,
       "lines": [
         {
@@ -83,7 +83,7 @@
     },
     {
       "id": "izumi_02",
-      "portrait": "assets/characters/izumi_02.png",
+      "portrait": "assets/characters/無題43_20261203095800.png",
       "minLevel": 1,
       "lines": [
         {
@@ -151,7 +151,7 @@
     },
     {
       "id": "izumi_03",
-      "portrait": "assets/characters/izumi_03.png",
+      "portrait": "assets/characters/無題43_20261203095800.png",
       "minLevel": 3,
       "lines": [
         {
