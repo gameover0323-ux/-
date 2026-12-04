@@ -787,7 +787,7 @@ async function init() {
 
     [data, dialogue] = await Promise.all([
       getJSON('./data/menus.json?v=023'),
-      getJSON('./data/dialogue.json?v=036')
+      getJSON('./data/dialogue.json?v=040')
     ]);
 
     if (

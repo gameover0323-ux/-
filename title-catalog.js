@@ -2582,5 +2582,247 @@ window.gameTitleCatalog=Object.freeze({
     "name": "猛者認定",
     "rank": 6,
     "source": "legacy"
+  },
+  "friend_2_1": {
+    "id": "friend_2_1",
+    "name": "馴染み",
+    "rank": 2,
+    "source": "friendship",
+    "need": 2
+  },
+  "friend_2_2": {
+    "id": "friend_2_2",
+    "name": "いらっしゃいませ",
+    "rank": 2,
+    "source": "friendship",
+    "need": 2
+  },
+  "friend_3_1": {
+    "id": "friend_3_1",
+    "name": "楽しみ",
+    "rank": 2,
+    "source": "friendship",
+    "need": 3
+  },
+  "friend_3_2": {
+    "id": "friend_3_2",
+    "name": "うまい",
+    "rank": 2,
+    "source": "friendship",
+    "need": 3
+  },
+  "friend_4_1": {
+    "id": "friend_4_1",
+    "name": "常連",
+    "rank": 2,
+    "source": "friendship",
+    "need": 4
+  },
+  "friend_4_2": {
+    "id": "friend_4_2",
+    "name": "デート",
+    "rank": 2,
+    "source": "friendship",
+    "need": 4
+  },
+  "friend_5_1": {
+    "id": "friend_5_1",
+    "name": "桂城",
+    "rank": 2,
+    "source": "friendship",
+    "need": 5
+  },
+  "friend_5_2": {
+    "id": "friend_5_2",
+    "name": "泉",
+    "rank": 2,
+    "source": "friendship",
+    "need": 5
+  },
+  "friend_6_1": {
+    "id": "friend_6_1",
+    "name": "何にする？",
+    "rank": 3,
+    "source": "friendship",
+    "need": 6
+  },
+  "friend_6_2": {
+    "id": "friend_6_2",
+    "name": "迷うね",
+    "rank": 3,
+    "source": "friendship",
+    "need": 6
+  },
+  "friend_7_1": {
+    "id": "friend_7_1",
+    "name": "いつもの",
+    "rank": 3,
+    "source": "friendship",
+    "need": 7
+  },
+  "friend_7_2": {
+    "id": "friend_7_2",
+    "name": "推し",
+    "rank": 3,
+    "source": "friendship",
+    "need": 7
+  },
+  "friend_8_1": {
+    "id": "friend_8_1",
+    "name": "よく見る人",
+    "rank": 3,
+    "source": "friendship",
+    "need": 8
+  },
+  "friend_8_2": {
+    "id": "friend_8_2",
+    "name": "とりあえず",
+    "rank": 3,
+    "source": "friendship",
+    "need": 8
+  },
+  "friend_9_1": {
+    "id": "friend_9_1",
+    "name": "やぁ。",
+    "rank": 3,
+    "source": "friendship",
+    "need": 9
+  },
+  "friend_9_2": {
+    "id": "friend_9_2",
+    "name": "ふふふ。",
+    "rank": 3,
+    "source": "friendship",
+    "need": 9
+  },
+  "friend_10_1": {
+    "id": "friend_10_1",
+    "name": "桂城",
+    "rank": 3,
+    "source": "friendship",
+    "need": 10
+  },
+  "friend_10_2": {
+    "id": "friend_10_2",
+    "name": "泉",
+    "rank": 3,
+    "source": "friendship",
+    "need": 10
+  },
+  "friend_11_1": {
+    "id": "friend_11_1",
+    "name": "常連",
+    "rank": 5,
+    "source": "friendship",
+    "need": 11
+  },
+  "friend_11_2": {
+    "id": "friend_11_2",
+    "name": "マスター",
+    "rank": 5,
+    "source": "friendship",
+    "need": 11
+  },
+  "friend_12_1": {
+    "id": "friend_12_1",
+    "name": "栄養バランス",
+    "rank": 5,
+    "source": "friendship",
+    "need": 12
+  },
+  "friend_12_2": {
+    "id": "friend_12_2",
+    "name": "知らんけど",
+    "rank": 5,
+    "source": "friendship",
+    "need": 12
+  },
+  "friend_13_1": {
+    "id": "friend_13_1",
+    "name": "やるじゃないか",
+    "rank": 5,
+    "source": "friendship",
+    "need": 13
+  },
+  "friend_13_2": {
+    "id": "friend_13_2",
+    "name": "玄人",
+    "rank": 5,
+    "source": "friendship",
+    "need": 13
+  },
+  "friend_14_1": {
+    "id": "friend_14_1",
+    "name": "やりこみ",
+    "rank": 5,
+    "source": "friendship",
+    "need": 14
+  },
+  "friend_14_2": {
+    "id": "friend_14_2",
+    "name": "達人",
+    "rank": 5,
+    "source": "friendship",
+    "need": 14
+  },
+  "friend_15_1": {
+    "id": "friend_15_1",
+    "name": "桂城",
+    "rank": 5,
+    "source": "friendship",
+    "need": 15
+  },
+  "friend_15_2": {
+    "id": "friend_15_2",
+    "name": "泉",
+    "rank": 5,
+    "source": "friendship",
+    "need": 15
+  },
+  "friend_20_1": {
+    "id": "friend_20_1",
+    "name": "泉ちゃーん",
+    "rank": 6,
+    "source": "friendship",
+    "need": 20,
+    "secret": true
+  },
+  "friend_20_2": {
+    "id": "friend_20_2",
+    "name": "何が好き？",
+    "rank": 6,
+    "source": "friendship",
+    "need": 20,
+    "secret": true
+  },
+  "friend_20_3": {
+    "id": "friend_20_3",
+    "name": "チョコミントよりも",
+    "rank": 6,
+    "source": "friendship",
+    "need": 20,
+    "secret": true
+  },
+  "friend_20_4": {
+    "id": "friend_20_4",
+    "name": "ぎゅ・う・どん♡",
+    "rank": 6,
+    "source": "friendship",
+    "need": 20,
+    "secret": true
+  },
+  "friend_50_1": {
+    "id": "friend_50_1",
+    "name": "桂城",
+    "rank": 6,
+    "source": "friendship",
+    "need": 50
+  },
+  "friend_50_2": {
+    "id": "friend_50_2",
+    "name": "泉",
+    "rank": 6,
+    "source": "friendship",
+    "need": 50
   }
 });

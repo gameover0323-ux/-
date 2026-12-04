@@ -165,6 +165,231 @@
           "text": "こうして一緒に過ごす時間も、悪くないね。"
         }
       ]
+    },
+    {
+      "id": "izumi_friend_2",
+      "portrait": "assets/characters/無題43_20261203095800.png",
+      "minLevel": 2,
+      "lines": [
+        {
+          "id": "friend_line_2_1",
+          "trigger": "talk",
+          "text": "やぁ、今日もお誘いかい？　ふふっ、私でよければお付き合いしよう。"
+        },
+        {
+          "id": "friend_line_2_2",
+          "trigger": "talk",
+          "text": "私を食事に誘ってくれるとは、物好きな人だね。さて、今日は何をいただこうか。"
+        },
+        {
+          "id": "friend_line_2_3",
+          "trigger": "talk",
+          "text": "牛丼屋というのはいいね。こんなにも気軽に、美味しいものをいただけるのだから。"
+        }
+      ]
+    },
+    {
+      "id": "izumi_friend_4",
+      "portrait": "assets/characters/無題43_20261203095800.png",
+      "minLevel": 4,
+      "lines": [
+        {
+          "id": "friend_line_4_1",
+          "trigger": "talk",
+          "text": "あなたはいつも何を頼むんだい？　人の食の好みというのは、なかなか興味深いものだからね。"
+        },
+        {
+          "id": "friend_line_4_2",
+          "trigger": "talk",
+          "text": "メニューを眺めている時間も、案外楽しいものだね。……おっと、そろそろ決めなくては。"
+        },
+        {
+          "id": "friend_line_4_3",
+          "trigger": "talk",
+          "text": "私の好きな食べ物かい？　イタリアンにハンバーガー、それから牛丼だね。意外だったかな？"
+        }
+      ]
+    },
+    {
+      "id": "izumi_friend_6",
+      "portrait": "assets/characters/無題43_20261203095800.png",
+      "minLevel": 6,
+      "lines": [
+        {
+          "id": "friend_line_6_1",
+          "trigger": "talk",
+          "text": "私としては、玉ねぎをもう少しいただきたいところだね。あの甘みが実にいいんだ。"
+        },
+        {
+          "id": "friend_line_6_2",
+          "trigger": "talk",
+          "text": "つゆだくにすると、最後のひと口までお米が美味しいんだよ。あなたも試してみてはどうかな？"
+        },
+        {
+          "id": "friend_line_6_3",
+          "trigger": "talk",
+          "text": "牛丼にするか、定食にするか……。ふむ。これほど私を悩ませるとは、恐るべきお店だね。"
+        }
+      ]
+    },
+    {
+      "id": "izumi_friend_8",
+      "portrait": "assets/characters/無題43_20261203095800.png",
+      "minLevel": 8,
+      "lines": [
+        {
+          "id": "friend_line_8_1",
+          "trigger": "talk",
+          "text": "吉野家は明治時代からあるそうだよ。いやはや、百年以上も人々を魅了し続けるとは。大したものだ。"
+        },
+        {
+          "id": "friend_line_8_2",
+          "trigger": "talk",
+          "text": "知っているかい？　吉野家のおたまには47個もの穴が開いているんだ。美味しい牛丼のために、そこまで研究を重ねているとはね。"
+        },
+        {
+          "id": "friend_line_8_3",
+          "trigger": "talk",
+          "text": "かつての築地店には、玉ねぎを増やしてくれる独自の注文方法があったそうだよ。……ふふっ、当時の常連さんとは気が合いそうだ。"
+        },
+        {
+          "id": "friend_line_8_4",
+          "trigger": "talk",
+          "text": "ねぇ、君。吉野家の牛丼をスプーンで食べてみたことはあるかい？　たれの染み通る、ほぐれのいいお米に、薄く切られた牛肉と柔らかな玉ねぎ。ひと匙にそのすべてが乗れば、そこには小さな牛丼が完成するんだ。ふふっ、最初のひと口から最後のひと口まで、吉野家の牛丼を味わえるというわけだね。"
+        }
+      ]
+    },
+    {
+      "id": "izumi_friend_10",
+      "portrait": "assets/characters/無題43_20261203095800.png",
+      "minLevel": 10,
+      "lines": [
+        {
+          "id": "friend_line_10_1",
+          "trigger": "talk",
+          "text": "やぁ！　そろそろあなたが来る頃ではないかと思っていたよ。"
+        },
+        {
+          "id": "friend_line_10_2",
+          "trigger": "talk",
+          "text": "今日は私と同じものを頼んでみるかい？　桂城泉のお墨付きだ。ふふっ。"
+        },
+        {
+          "id": "friend_line_10_3",
+          "trigger": "talk",
+          "text": "まったく、あなたといると牛丼が食べたくなってしまうね。困ったものだ。"
+        }
+      ]
+    },
+    {
+      "id": "izumi_friend_12",
+      "portrait": "assets/characters/無題43_20261203095800.png",
+      "minLevel": 12,
+      "lines": [
+        {
+          "id": "friend_line_12_1",
+          "trigger": "talk",
+          "text": "ねぎだく、つゆだく。それから……いや、いけないね。空腹の私に注文を任せるのは危険だよ。"
+        },
+        {
+          "id": "friend_line_12_2",
+          "trigger": "talk",
+          "text": "セラスにも声をかけてみようかな。私たちばかり美味しいものを食べていては、後で何を言われるかわからないからね。"
+        },
+        {
+          "id": "friend_line_12_3",
+          "trigger": "talk",
+          "text": "おや、随分といい食べっぷりじゃないか。見ている私までお腹が空いてきたよ。"
+        }
+      ]
+    },
+    {
+      "id": "izumi_friend_14",
+      "portrait": "assets/characters/無題43_20261203095800.png",
+      "minLevel": 14,
+      "lines": [
+        {
+          "id": "friend_line_14_1",
+          "trigger": "talk",
+          "text": "さやか先輩のお料理は本当に美味しいんだ。私も何かお返しを作ってみようかな。……牛丼とか。"
+        },
+        {
+          "id": "friend_line_14_2",
+          "trigger": "talk",
+          "text": "小鈴さんと体を動かしていると、つい私も夢中になってしまってね。ふふっ、今日はご飯が美味しくいただけそうだ。"
+        },
+        {
+          "id": "friend_line_14_3",
+          "trigger": "talk",
+          "text": "せっちゃん、と呼ぶと怒るんだよ。あんなにも可愛らしい愛称なのにね。あなたはどう思う？"
+        }
+      ]
+    },
+    {
+      "id": "izumi_friend_16",
+      "portrait": "assets/characters/無題43_20261203095800.png",
+      "minLevel": 16,
+      "lines": [
+        {
+          "id": "friend_line_16_1",
+          "trigger": "talk",
+          "text": "昨日は部屋でサメ映画を観ていたんだ。実に自由な生き物だね、映画の中のサメというのは。もはや海にいる必要すらないらしい。"
+        },
+        {
+          "id": "friend_line_16_2",
+          "trigger": "talk",
+          "text": "金沢の街を歩くのは楽しいよ。何度も通った道なのに、ふとしたところに新しい発見があるんだ。"
+        },
+        {
+          "id": "friend_line_16_3",
+          "trigger": "talk",
+          "text": "街ゆく人を眺めて、この人はどんな一日を過ごしてきたのだろう、と想像することがあるんだ。……おっと、あなたのことも観察しているよ？"
+        }
+      ]
+    },
+    {
+      "id": "izumi_friend_18",
+      "portrait": "assets/characters/無題43_20261203095800.png",
+      "minLevel": 18,
+      "lines": [
+        {
+          "id": "friend_line_18_1",
+          "trigger": "talk",
+          "text": "怖い映画かい？　サメが出てくるものなら歓迎するよ。……お化け？　いや、今日は牛丼を食べに行くんだろう？"
+        },
+        {
+          "id": "friend_line_18_2",
+          "trigger": "talk",
+          "text": "この間、セラスに牛丼の話をしていたら、話が長いと言われてしまってね。……そんなに長かったかなぁ。"
+        },
+        {
+          "id": "friend_line_18_3",
+          "trigger": "talk",
+          "text": "あぁ……お腹が空いたなぁ。……ふふっ、今のは少し格好がつかなかったね。"
+        }
+      ]
+    },
+    {
+      "id": "izumi_friend_20",
+      "portrait": "assets/characters/無題43_20261203095800.png",
+      "minLevel": 20,
+      "lines": [
+        {
+          "id": "friend_line_20_1",
+          "trigger": "talk",
+          "text": "やぁ。今日はね、私の方からあなたを誘おうと思っていたんだ。牛丼でも食べに行かないかい？"
+        },
+        {
+          "id": "friend_line_20_2",
+          "trigger": "talk",
+          "text": "随分とあなたとは食事を共にしたものだね。次は何を食べようかと考えるのも、すっかり楽しみになってしまったよ。"
+        },
+        {
+          "id": "friend_line_20_3",
+          "trigger": "talk",
+          "text": "……ん？　あぁ、すまない。あまりにも美味しそうだったものでね。話は食べながらでもいいかい？"
+        }
+      ]
     }
   ]
 }

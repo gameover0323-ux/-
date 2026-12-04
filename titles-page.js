@@ -13,7 +13,8 @@
   try{const s=JSON.parse(localStorage.getItem('izumi_yoshinoya_v002')||'{}');if(Array.isArray(s.visits))visits=s.visits;}catch{recordOK=false;}
   try{photos=await window.privatePhotos.list();}catch{photoOK=false;}
   const r=engine.evaluate(visits,photos);
-  return {...r,unknown:[...(!photoOK?photoIds:[]),...(!recordOK?Object.values(catalog).filter(t=>['order_count','order_all'].includes(t.source)).map(t=>t.id):[])],ok:recordOK&&photoOK};
+  const uncertainFriends=(!photoOK||!recordOK)?Object.values(catalog).filter(t=>t.source==='friendship'&&!r.owned.includes(t.id)).map(t=>t.id):[];
+  return {...r,unknown:[...uncertainFriends,...(!photoOK?photoIds:[]),...(!recordOK?Object.values(catalog).filter(t=>['order_count','order_all'].includes(t.source)).map(t=>t.id):[])],ok:recordOK&&photoOK};
  }
  async function online(){
   if(!client){if(!window.supabase)throw Error('SDK unavailable');client=window.supabase.createClient(base,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'izumi-community-guest-v1'}});}
