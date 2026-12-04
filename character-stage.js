@@ -6,6 +6,48 @@
  const validPath=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$/i;
  let text='',chars=[],cursor=0,chant=false,typing=false,timer=null,portraitJob=0,portraitPath=null,thoughtJob=0,controller=null,thoughtUrl=null,thoughtActive=false,cache=null;
  const home=()=>!$('home').hidden&&!document.hidden;
+ // Size the outline in CSS pixels, not a stretched fixed viewBox. This keeps
+ // the stroke, corner radii and tail consistent for every dialogue length.
+ function installBubbleOutline(){
+  const button=$('stage-bubble'),ns='http://www.w3.org/2000/svg';
+  const svg=document.createElementNS(ns,'svg'),path=document.createElementNS(ns,'path');
+  svg.setAttribute('class','stage-bubble-outline');
+  svg.setAttribute('aria-hidden','true');svg.setAttribute('focusable','false');
+  svg.appendChild(path);button.prepend(svg);
+  function draw(){
+   const w=button.offsetWidth,h=button.offsetHeight;
+   if(w<40||h<20)return;
+   const l=1,t=1,r=w-1,b=h-1;
+   const rx=Math.min(w*.19,48),ry=Math.min(h*.30,29);
+   const a=w*.76,c=w*.64,tip=w*.81;
+   const d=[
+    `M ${l+rx} ${t}`,`H ${r-rx}`,
+    `C ${r-rx*.35} ${t} ${r} ${t+ry*.35} ${r} ${t+ry}`,
+    `V ${b-ry}`,
+    `C ${r} ${b-ry*.35} ${r-rx*.35} ${b} ${r-rx} ${b}`,
+    `H ${a}`,
+    `C ${a+1} ${b+5} ${tip-1} ${b+10} ${tip} ${b+13}`,
+    `Q ${tip+1} ${b+15} ${tip-2} ${b+14}`,
+    `C ${tip-13} ${b+12} ${c+6} ${b+7} ${c} ${b}`,
+    `H ${l+rx}`,
+    `C ${l+rx*.35} ${b} ${l} ${b-ry*.35} ${l} ${b-ry}`,
+    `V ${t+ry}`,
+    `C ${l} ${t+ry*.35} ${l+rx*.35} ${t} ${l+rx} ${t}`,'Z'
+   ].join(' ');
+   svg.setAttribute('viewBox',`0 0 ${w} ${h}`);
+   path.setAttribute('d',d);
+   button.classList.add('has-vector-outline');
+  }
+  // Hidden home/thought views report zero dimensions; redraw when revealed.
+  if(typeof ResizeObserver==='function')new ResizeObserver(draw).observe(button);
+  else {
+   window.addEventListener('resize',draw);
+   new MutationObserver(draw).observe(button,{attributes:true,attributeFilter:['hidden'],subtree:true,childList:true,characterData:true});
+   const homeView=$('home');if(homeView)new MutationObserver(draw).observe(homeView,{attributes:true,attributeFilter:['hidden']});
+  }
+  draw();
+ }
+ installBubbleOutline();
  function paint(){const t=chars.slice(0,cursor).join('');$('line').textContent=t;$('bubble-line').textContent=chant?'※詠唱中':t;}
  function controls(){const b=$('stage-bubble');b.tabIndex=typing&&!thoughtActive?0:-1;b.setAttribute('aria-hidden',String(!typing||thoughtActive));$('talk').textContent=typing?'全文表示（タップでスキップ）':'話しかける';}
  function finish(){if(!typing)return false;clearTimeout(timer);timer=null;cursor=chars.length;typing=false;paint();controls();return true;}

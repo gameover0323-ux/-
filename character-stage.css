@@ -5,7 +5,13 @@
 #portrait-frame.is-source-canvas #portrait{inset:auto;left:-135.36036%;top:-244.08602%;width:243.24324%;height:auto;max-width:none;object-fit:fill}
 #portrait-placeholder{position:relative;order:1;align-self:flex-end;flex:none;margin-top:auto;margin-right:12px;margin-bottom:12px;width:42%;font-size:16px;z-index:0}
 .character-stage .stage-bubble,.character-stage .stage-thought{position:relative;z-index:2;display:grid;width:76%;max-width:100%;min-height:94px;margin:0 0 0 12px;flex:none;padding:14px 15px;border:2px solid #48413d;border-radius:32% 28% 29% 25% / 28% 29% 26% 27%;background:#fffdfb;color:#333;font-family:inherit;font-size:clamp(14px,4.1vw,18px);font-weight:500;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;align-items:center;justify-items:center;box-shadow:0 2px 0 #00000010}
-.stage-bubble::after{content:"";position:absolute;right:22%;bottom:-13px;width:21px;height:22px;background:#fffdfb;border-right:2px solid #48413d;border-bottom:2px solid #48413d;border-radius:0 0 3px 75%;transform:skew(25deg) rotate(14deg);z-index:-1}
+/* The speech outline and tail are one continuous SVG path. The button keeps its
+   original border box so text measurement and portrait spacing do not change. */
+.character-stage .stage-bubble{appearance:none;-webkit-appearance:none;overflow:visible}
+.character-stage .stage-bubble.has-vector-outline{border-color:transparent;background:transparent;box-shadow:none}
+.stage-bubble .stage-bubble-outline{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);overflow:visible;pointer-events:none;z-index:0;filter:drop-shadow(0 2px 0 #00000010)}
+.stage-bubble .stage-bubble-outline path{fill:#fffdfb;stroke:#48413d;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.stage-bubble #bubble-reserve,.stage-bubble #bubble-line{position:relative;z-index:1}
 #bubble-reserve,#bubble-line{grid-area:1/1;min-width:0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
 #bubble-reserve{visibility:hidden;pointer-events:none}
 .stage-bubble:focus-visible{outline:2px solid #536d7b;outline-offset:3px}
