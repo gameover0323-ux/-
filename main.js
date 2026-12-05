@@ -836,6 +836,7 @@ window.menuPreferences.init(data, updateBudget);
     const page=location.hash.slice(1);if(['dictionary','records','mochi','other'].includes(page))showPage(page);
     window.edelMind.init({
       level,
+      facts:now=>window.edelMemories?.facts(visits,id=>menuById(id)?.name||null,v=>window.menuCourses.adopted(v),now),
       emit:(text,meta)=>{const stage=$('character-stage');stage.dataset.emotion=meta.emotion||'neutral';showPortrait(window.edelLife?.resolvePortrait(meta.emotion,level())||null);window.characterStage.speak(text,{thought:meta.thought});window.edelMind.record(text,meta);},
       replay:(text,meta)=>{const stage=$('character-stage');stage.dataset.emotion=meta.emotion||'neutral';showPortrait(window.edelLife?.resolvePortrait(meta.emotion,level())||null);window.characterStage.speak(text,{thought:false});},
       fallback:()=>speak('talk')

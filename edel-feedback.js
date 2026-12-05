@@ -60,6 +60,7 @@ window.edelFeedback=(function feedbackFactory(){
    if(s.data.session){const u=await client.auth.getUser();if(u.error||u.data.user?.is_anonymous!==true||u.data.user.id!==s.data.session.user.id)throw Error('Guest required');session=s.data.session;}
    if(!session){
     $('mind-feedback-captcha').hidden=false;
+    if(pending?.kind==='favorite'&&!dialog.open){$('mind-feedback-title').textContent='お気に入りを共有';$('mind-feedback-preview').textContent=pending.body.p_body;$('mind-feedback-work').hidden=false;$('mind-feedback-reason-wrap').hidden=true;show();}
     if(widget===null){
      await loadScript('https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',()=>!!win.turnstile?.render);
      widget=win.turnstile.render('#mind-feedback-captcha',{sitekey:'0x4AAAAAAGb8K1QLt49bXdU2',language:'ja',size:'flexible',callback:t=>{token=t;status('認証が完了しました。確認して送信してください。');controls();},'expired-callback':()=>{token='';status('認証期限が切れました。認証をやり直してください。');controls();},'error-callback':()=>{token='';status('認証に失敗しました。認証をやり直してください。');controls();},'timeout-callback':()=>{token='';status('認証がタイムアウトしました。');controls();}});
@@ -124,7 +125,7 @@ window.edelFeedback=(function feedbackFactory(){
  }
  function report(item){
   if(!item)return;
-  if(item.privateLine){status('個人の来店記録を含むため、このセリフはオンラインに送信できません。');$('mind-feedback-title').textContent='解釈違いを報告';$('mind-feedback-work').hidden=true;show();return;}
+  if(item.privateLine){if(pending){show();return;}status('個人の来店記録を含むため、このセリフはオンラインに送信できません。');$('mind-feedback-title').textContent='解釈違いを報告';$('mind-feedback-work').hidden=true;show();return;}
   if(busy){show();status('現在、別の評価を処理しています。完了後に報告してください。');return;}
   if(pending&&pending.kind==='report'&&pending.body.p_body===item.text){show();return;}
   // Explicitly replace the unsent item; never silently send it.

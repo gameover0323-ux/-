@@ -3,7 +3,7 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const KEY='izumi_edel_mind_v1';
-  const fresh=()=>({seed:Math.random().toString(36).slice(2),history:[],favorites:[],enabled:true,awakeUntil:0,mind:null,lastSeenAt:0,worldSeen:{},newsSeen:{read:{},voiced:{},last:0}});
+  const fresh=()=>({seed:Math.random().toString(36).slice(2),history:[],favorites:[],enabled:true,awakeUntil:0,mind:null,lastSeenAt:0,worldSeen:{},newsSeen:{read:{},voiced:{},last:0},interval:30,memoryEnabled:true,lastMemory:0,lastRare:0});
   let state=fresh(),storageOK=true;
   try{
     const raw=localStorage.getItem(KEY);
@@ -11,7 +11,9 @@
   }catch(e){storageOK=false;console.warn('Edel Mind save unavailable',e);}
   const model=modelFactory(state.seed);
   if(!state.worldSeen||typeof state.worldSeen!=='object'||Array.isArray(state.worldSeen))state.worldSeen={};
-  let weatherUI=null,feedbackUI=null;
+  let weatherUI=null,feedbackUI=null,watching=false,getFacts=()=>null;
+  if(![15,30,60].includes(state.interval))state.interval=30;
+  if(typeof state.memoryEnabled!=='boolean')state.memoryEnabled=true;
   if(!state.newsSeen||typeof state.newsSeen!=='object'||Array.isArray(state.newsSeen))state.newsSeen={read:{},voiced:{},last:0};
   function save(){
     if(storageOK)try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){storageOK=false;console.warn('Edel Mind save unavailable',e);}
@@ -22,11 +24,11 @@
   const stop=()=>{clearTimeout(timer);timer=null;};
   const context=()=>model.context(new Date(),state.awakeUntil);
   function schedule(){
-    stop();if(!home()||!state.enabled||($('mind-archive').open||$('mind-news-panel').open))return;
-    timer=setTimeout(tick,30000);
+    stop();if(!home()||!state.enabled||($('mind-archive').open||$('mind-news-panel').open||$('mind-diary').open))return;
+    timer=setTimeout(tick,state.interval*1000);
   }
   function tick(){
-    timer=null;if(!home()||!state.enabled||($('mind-archive').open||$('mind-news-panel').open))return;
+    timer=null;if(!home()||!state.enabled||($('mind-archive').open||$('mind-news-panel').open||$('mind-diary').open))return;
     if(window.characterStage.isTyping()||document.querySelector('dialog[open]')){timer=setTimeout(tick,1000);return;}
     void weatherUI?.auto();
     void window.edelPolicy?.refresh();
@@ -84,6 +86,12 @@
         const saved=window.edelPolicy.favorite(state.favorites,rows,state.history);
         if(saved){if(state.mind)state.mind.lastArc=null;const line={...saved,tag:saved.rule,thought:false};emit(line.text,life&&state.mind?life.decorate(line,state.mind,c):line);return;}
       }
+      if(!state.mind?.arc&&window.edelMemories){
+        const api=window.edelMemories,rare=api.rare(c,kind,getLevel(),now,state.history,state.lastRare,Math.random,window.edelPolicy);
+        if(rare){state.lastRare=+now;emit(rare.text,rare);return;}
+        const line=state.memoryEnabled&&api.choose(getFacts(now),c,kind,getLevel(),now,state.history,state.lastMemory,Math.random,window.edelPolicy);
+        if(line){state.lastMemory=+now;emit(line.text,line);return;}
+      }
       // Existing handwritten conversations remain available, without making a sleeping character chat normally.
       if(life&&state.mind){
         // An active thought is answered first; authored talk retains its prior share for fresh conversations.
@@ -121,7 +129,7 @@
     emit(line,life&&state.mind?life.decorate(meta,state.mind,nightTalk?model.context(now,state.awakeUntil):c):meta);
   }
   function record(text,meta={}){
-    current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',topic:meta.topic||null,rule:meta.rule||null,fragments:Array.isArray(meta.fragments)?meta.fragments:[],engine:meta.engine||null,condition:meta.condition||null,emotion:meta.emotion||null,activity:meta.activity||null,arcId:meta.arcId||null,arcTurn:meta.arcTurn||null,intent:meta.intent||null,worldKey:meta.worldKey||null,replayed:!!meta.replayed,protected:!!meta.protected,newsId:meta.newsId||null,newsRevision:meta.newsRevision||null,at:Date.now()};
+    current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',topic:meta.topic||null,rule:meta.rule||null,fragments:Array.isArray(meta.fragments)?meta.fragments:[],engine:meta.engine||null,condition:meta.condition||null,emotion:meta.emotion||null,activity:meta.activity||null,arcId:meta.arcId||null,arcTurn:meta.arcTurn||null,intent:meta.intent||null,worldKey:meta.worldKey||null,replayed:!!meta.replayed,protected:!!meta.protected,newsId:meta.newsId||null,newsRevision:meta.newsRevision||null,privateLine:!!meta.privateLine,at:Date.now()};
     if(state.mind&&!meta.arcId&&!meta.engine){state.mind.arc=null;state.mind.lastArc=null;}
     state.lastSeenAt=Date.now();
     state.history=[current,...state.history].slice(0,30);
@@ -151,7 +159,7 @@
     $('mind-favorite').disabled=!current;
     const policy=window.edelPolicy;
     $('mind-policy-version').textContent='人格監修ルール版 '+(policy?.version()||0);
-    $('mind-report').disabled=!current;
+    $('mind-report').disabled=!current||!!current.privateLine;$('mind-report').textContent=current?.privateLine?'個人の思い出（報告対象外）':'解釈違いを報告';
     $('mind-favorite').textContent=starred(current)?'★ お気に入り済み':'☆ お気に入り';
     $('mind-favorite').setAttribute('aria-pressed',String(starred(current)));
     $('mind-history').textContent='履歴 '+state.history.length+'/30';
@@ -164,15 +172,40 @@
       const box=document.createElement('article'),small=document.createElement('small'),p=document.createElement('p'),b=document.createElement('button');
       small.textContent=new Date(item.at).toLocaleString('ja-JP')+' / '+({solo:'独り言',talk:'会話',greeting:'挨拶'}[item.mode]||item.mode);
       p.textContent=item.text;b.type='button';b.className='quiet';b.textContent=starred(item)?'★ 保存済み':'☆ 保存';b.onclick=()=>favorite(item);
-      const report=document.createElement('button');report.type='button';report.className='quiet';report.textContent='解釈違いを報告';report.onclick=()=>feedbackUI?.report(item);
+      const report=document.createElement('button');report.type='button';report.className='quiet';report.textContent=item.privateLine?'個人の思い出（報告対象外）':'解釈違いを報告';report.disabled=!!item.privateLine;report.onclick=()=>feedbackUI?.report(item);
       const censored=window.edelPolicy?.ban(item);
-      const again=document.createElement('button');again.type='button';again.className='quiet';again.textContent=item.newsId?'ニュース発話（再鑑賞対象外）':'再鑑賞（過去のセリフ）';again.disabled=!!censored||!!item.newsId;again.onclick=()=>{if(window.edelPolicy?.ban(item)||item.newsId)return;current=item;replay(item.text,item);render();schedule();};
+      const again=document.createElement('button');again.type='button';again.className='quiet';again.textContent=item.newsId?'ニュース発話（再鑑賞対象外）':item.privateLine?'個人記録の発話（再鑑賞対象外）':'再鑑賞（過去のセリフ）';again.disabled=!!censored||!!item.newsId||!!item.privateLine;again.onclick=()=>{if(window.edelPolicy?.ban(item)||item.newsId||item.privateLine)return;current=item;replay(item.text,item);render();schedule();};
       if(censored){const note=document.createElement('p');note.className='muted';note.textContent='検閲済み：'+censored.reason+' ／ ルール版 '+censored.version+(censored.date?' ／ '+new Date(censored.date).toLocaleDateString('ja-JP'):'');box.append(small,note,p,b,report,again);}else box.append(small,p,b,report,again);list.append(box);
     }
     if(!list.children.length)list.textContent='まだセリフはありません。';
   }
+  function pruneMemories(){
+    const now=new Date(),f=getFacts(now),api=window.edelMemories;if(!f||!api)return;
+    const valid=new Set(['solo','talk'].flatMap(k=>api.lines(f,k,now)).map(x=>x.text)),allowed=x=>!x.privateLine||valid.has(x.text);
+    const h=state.history.filter(allowed),fav=state.favorites.filter(allowed);
+    if(h.length!==state.history.length||fav.length!==state.favorites.length){state.history=h;state.favorites=fav;if(current?.privateLine&&!allowed(current))current=null;save();}
+  }
+  function diary(){
+    const root=$('mind-diary-content');root.replaceChildren();const f=getFacts(new Date()),add=s=>{const p=document.createElement('p');p.textContent=s;root.append(p);};
+    if(!f?.count){add('まだ有効な来店記録はありません。');return;}
+    add('来店 '+f.count+'回 ／ 実食 '+f.distinct+'種類 ／ 提案採用 '+f.adopted+'回');add('初回：'+f.first+' ／ 最近：'+f.last);
+    if(f.top)add('最も注文数の多い商品：'+f.top.name+'（'+f.top.qty+'点）');
+    add('ふふっ、これまでの記録を振り返ると、ひとつひとつの積み重ねが見えてくるね。');
+  }
+  function setWatch(v){
+    watching=!!v;document.body.classList.toggle('edel-watch',watching);$('mind-watch-controls').hidden=!watching;
+    if(watching){$('mind-archive').open=false;$('mind-news-panel').open=false;$('mind-diary').open=false;window.scrollTo(0,0);$('mind-watch-exit').focus();}
+    schedule();
+  }
+  function enabled(v){state.enabled=!!v;$('mind-enabled').checked=state.enabled;$('mind-watch-pause').textContent=state.enabled?'自律会話を停止':'自律会話を再開';save();schedule();}
+  function interval(v){const n=Number(v);if(![15,30,60].includes(n))return;state.interval=n;$('mind-interval').value=String(n);$('mind-watch-interval').value=String(n);save();schedule();}
   function init(opts){
-    if(ready)return;getLevel=opts.level;emit=opts.emit;replay=opts.replay||(()=>{});fallback=opts.fallback;ready=true;
+    if(ready)return;getLevel=opts.level;emit=opts.emit;replay=opts.replay||(()=>{});fallback=opts.fallback;getFacts=opts.facts||(()=>null);ready=true;
+    $('mind-watch-enter').onclick=()=>setWatch(true);$('mind-watch-exit').onclick=()=>setWatch(false);
+    $('mind-watch-pause').onclick=()=>enabled(!state.enabled);$('mind-watch-pause').textContent=state.enabled?'自律会話を停止':'自律会話を再開';
+    $('mind-interval').value=$('mind-watch-interval').value=String(state.interval);$('mind-interval').onchange=()=>interval($('mind-interval').value);$('mind-watch-interval').onchange=()=>interval($('mind-watch-interval').value);
+    $('mind-memory-enabled').checked=state.memoryEnabled;$('mind-memory-enabled').onchange=()=>{state.memoryEnabled=$('mind-memory-enabled').checked;save();};
+    $('mind-diary').addEventListener('toggle',()=>{if($('mind-diary').open)diary();schedule();});
     window.edelPolicy?.init({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},render);
     window.edelNews?.init(renderNews);void window.edelNews?.refresh(true);
     $('mind-news-panel').addEventListener('toggle',()=>{renderNews();if($('mind-news-panel').open)void window.edelNews?.refresh();schedule();});
@@ -183,7 +216,7 @@
     $('mind-report').onclick=()=>feedbackUI?.report(current);
     $('mind-feedback-dialog').addEventListener('close',schedule);
     $('mind-enabled').checked=state.enabled;
-    $('mind-enabled').onchange=()=>{state.enabled=$('mind-enabled').checked;save();schedule();};
+    $('mind-enabled').onchange=()=>enabled($('mind-enabled').checked);
     $('mind-favorite').onclick=()=>favorite(current);
     $('mind-history').onclick=()=>{mode='history';render();};
     $('mind-favorites').onclick=()=>{mode='favorites';render();};
@@ -192,11 +225,11 @@
     document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();weatherUI?.pause();state.lastSeenAt=Date.now();save();}else if(home()){void weatherUI?.auto();void window.edelPolicy?.refresh();void window.edelNews?.refresh();renderNews();const c=context();if(state.enabled&&((c.sleeping&&current?.tag!=='sleep')||(!c.sleeping&&current?.tag==='sleep')))generate('greeting');else schedule();}});
     window.addEventListener('pagehide',()=>{stop();weatherUI?.pause();});
     window.addEventListener('pageshow',schedule);
-    save();render();
+    pruneMemories();save();render();
   }
   function navigate(){
-    if(!home()){stop();return;}
-    const c=context();if(state.enabled&&((c.sleeping&&current?.tag!=='sleep')||(!c.sleeping&&current?.tag==='sleep')))generate('greeting');else schedule();
+    if(!home()){if(watching)setWatch(false);stop();return;}
+    pruneMemories();render();const c=context();if(state.enabled&&((c.sleeping&&current?.tag!=='sleep')||(!c.sleeping&&current?.tag==='sleep')))generate('greeting');else schedule();
   }
   window.edelMind={init,record,generate,navigate,stop,isSleeping:()=>context().sleeping};
 })(function lifeModel(seed) {
