@@ -11,3 +11,6 @@
 - Validated sleep guard, minimum friendship, meal/hunger conditions, no player-address terms in generated solo, JS syntax. This is not a semantic proof or real mobile browser test.
 ## Follow-up
 - EM-03: deeper state, conversation arcs, mood/expression; EM-04: calendar/weather, EM-05/06 feedback and censorship; news later. Existing favorites remain local; replay not implemented.
+
+## Follow-up validation
+- em02.2: improved meal recall phrasing; all 32 meal patterns verified in both modes, 384 unique meal-memory outputs. 1023 distinct outputs across full level-20 context enumeration (seasons, day periods, two modes, hunger states, all meals; theoretical across contexts, not simultaneous availability).

@@ -1,7 +1,7 @@
 /* EM-02 editable personality rules. Fictional fan dialogue; author review required. */
 'use strict';
 window.edelGrammar=(function grammarFactory(rows){
- const VERSION='em02.1';
+ const VERSION='em02.2';
  const topics=rows.map(([id,topic,min,periods,heads,solo,talk,season,mode='both',condition])=>({id,topic,min,periods,heads,solo,talk,season,mode,condition}));
  const season=m=>m===12||m<=2?'winter':m<=5?'spring':m<=8?'summer':'autumn';
  const punct=s=>!s||/[。！？…]$/.test(s)?s:s+'。';
@@ -34,7 +34,7 @@ window.edelGrammar=(function grammarFactory(rows){
   }
   if(c.last&&c.hunger<65){
    const [label,,[food,detail]]=c.last,action=mealAction(food);
-   const heads=mode==='solo'?[`今日の${label}には、${action}ね`,`そういえば、${label}には${action}ね`,`今日の${label}は、${action}のだったね`]:[`今日の${label}には、${action}んだ`,`そういえば、${label}には${action}よ`,`君に少し話をしようか。今日の${label}には${action}んだ`];
+   const heads=mode==='solo'?[`今日の${label}には、${action}んだね`,`そういえば、${label}には${action}ね`,`そうだ、今日の${label}には${action}んだったね`]:[`今日の${label}には、${action}んだ`,`そういえば、${label}には${action}よ`,`君に少し話をしようか。今日の${label}には${action}んだ`];
    // Past-tense clauses are tied to the same saved fictional meal. Avoid duplicate punctuation.
    const ends=[detail,mode==='solo'?'ふふっ、美味しくいただけて何よりだね。':'君はどんな食事を楽しんだんだい？'];
    for(let i=0;i<heads.length;i++)for(let j=0;j<ends.length;j++)add('meal_memory','食事の記憶',[`meal:${label}:${food}`,`meal:${mode}:head:${i}`,`meal:tail:${j}`],punct(heads[i])+punct(ends[j]));
