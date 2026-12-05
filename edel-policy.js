@@ -33,8 +33,8 @@ window.edelPolicy=(function policyFactory(){
  }
  function apply(x){
   if(!valid(x)||x.version<snap.version)return false;
-  if(x.version===snap.version&&JSON.stringify(x)!==JSON.stringify(snap))return false;
-  snap=x;exact=new Map(x.entries.map(a=>[a[0],a.slice(1)]));targets=new Map(x.targets.map(a=>[a[0]+':'+a[1],a.slice(2)]));return true;
+  if(x.version===snap.version&&(x.published_at!==snap.published_at||JSON.stringify(x.entries)!==JSON.stringify(snap.entries)||JSON.stringify(x.targets)!==JSON.stringify(snap.targets)))return false;
+  snap={schema:1,version:x.version,published_at:x.published_at,entries:x.entries,targets:x.targets};exact=new Map(x.entries.map(a=>[a[0],a.slice(1)]));targets=new Map(x.targets.map(a=>[a[0]+':'+a[1],a.slice(2)]));return true;
  }
  function matches(line){
   if(!line||typeof line.text!=='string')return [];

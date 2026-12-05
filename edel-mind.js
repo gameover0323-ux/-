@@ -53,6 +53,7 @@
     return pick(starts)+detail;
   };
   function generate(kind){
+    void window.edelPolicy?.refresh();
     const now=new Date(),c=model.context(now,state.awakeUntil),wasSleeping=c.sleeping,nightTalk=c.night&&kind==='talk';
     const life=window.edelLife;
     if(life)state.mind=life.update(state.mind,c,now);
@@ -79,11 +80,11 @@
       // Existing handwritten conversations remain available, without making a sleeping character chat normally.
       if(life&&state.mind){
         // An active thought is answered first; authored talk retains its prior share for fresh conversations.
-        if(!state.mind.arc&&kind==='talk'&&Math.random()<.28){state.mind.lastArc=null;fallback();return;}
+        if(!state.mind.arc&&kind==='talk'&&Math.random()<.28){state.mind.lastArc=null;fallback();schedule();return;}
         const result=life.generate(state.mind,c,kind,getLevel(),state.history,now);
         state.mind=result.state;
         if(result.line){previousTopic=result.line.topic;emit(result.line.text,life.decorate(result.line,state.mind,c));return;}
-      }else if(kind==='talk'&&Math.random()<.28){fallback();return;}
+      }else if(kind==='talk'&&Math.random()<.28){fallback();schedule();return;}
       const generated=window.edelGrammar?.choose(c,kind,getLevel(),new Date().getMonth()+1,state.history);
       if(generated){
         previousTopic=generated.topic;

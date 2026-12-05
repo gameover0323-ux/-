@@ -16,13 +16,13 @@ window.edelFeedbackAdmin=(function adminFactory(){
     const card=el('article');card.className='panel';card.append(el('strong',(labels[r.state]||r.state)+' ／ '+(mode[r.mode]||r.mode)),el('p',r.body),el('p','お気に入り '+r.favorite_count+'件 ／ 解釈違い '+r.report_count+'件'));
     card.append(el('small','口調 '+r.voice_count+'・性格 '+r.personality_count+'・事実 '+r.fact_count+'・状況 '+r.context_count+'・その他 '+r.other_count));
     const details=el('details');details.append(el('summary','生成情報'),el('p','版：'+(r.engine||'不明')+' ／ ルール：'+(r.rule_id||'なし')),el('p','話題：'+(r.topic||'なし')),el('p',(r.fragments||[]).join(' / ')));card.append(details);
-    const reason=el('textarea');reason.rows=2;reason.maxLength=500;reason.value=r.reason||'';reason.placeholder='審査理由（滅却候補は必須）';reason.setAttribute('aria-label','審査理由');card.append(reason);const pubReason=reasonSelect(r.public_reason);card.append(el('p','端末に配信する理由の分類（詳細メモは非公開）'),pubReason);
+    const reason=el('textarea');reason.rows=2;reason.maxLength=500;reason.value=r.reason||'';reason.placeholder='審査理由（滅却候補は必須）';reason.setAttribute('aria-label','審査理由');card.append(reason);const pubReason=reasonSelect(r.public_reason);if(policyStatus)card.append(el('p','端末に配信する理由の分類（詳細メモは非公開）'),pubReason);
     for(const [state,label] of Object.entries(labels)){const b=el('button',label+'にする');b.type='button';b.className=state==='adopted'?'primary':'quiet';b.onclick=async()=>{
       if(busy||!active||job!==epoch)return;
       if(state==='rejected'&&!reason.value.trim()){status('滅却候補には理由が必要です。');reason.focus();return;}
       if(!confirm(label+'として記録しますか？ 公開ボタンを押すまでは生成に反映されません。'))return;
       busy=true;controls();
-      try{const ok=await rpc('edel_feedback_admin_decide_v046',{p_id:r.id,p_state:state,p_reason:reason.value.trim(),p_expected:r.revision,p_public_reason:pubReason.value});if(ok!==true)throw Error('競合');if(active&&job===epoch){busy=false;await load();}}
+      try{const args={p_id:r.id,p_state:state,p_reason:reason.value.trim(),p_expected:r.revision};const ok=policyStatus?await rpc('edel_feedback_admin_decide_v046',{...args,p_public_reason:pubReason.value}):await rpc('edel_feedback_admin_decide_v045',args);if(ok!==true)throw Error('競合');if(active&&job===epoch){busy=false;await load();}}
       catch{if(active&&job===epoch)status('更新できませんでした。再取得して確認してください。');}
       finally{if(job===epoch){busy=false;if(active)controls();}}
      };card.append(b);}
@@ -41,7 +41,7 @@ window.edelFeedbackAdmin=(function adminFactory(){
   async function load(){
    if(!active||busy)return;
    busy=true;const job=++epoch;controls();status('評価を取得しています…');
-   try{const [rows,p]=await Promise.all([rpc('edel_feedback_admin_list_v046',{p_state:$('mind-admin-filter').value,p_offset:offset}),rpc('edel_policy_admin_status_v046')]);if(!p||!Number.isSafeInteger(p.version)||!Array.isArray(p.targets))throw Error('policy status');if(!Array.isArray(rows))throw Error('Invalid result');if(active&&job===epoch){drawPolicy(p,job);draw(rows,job);status((offset+1)+'件目から '+rows.length+'件表示（報告数・お気に入り数順）');}}
+   try{const args={p_state:$('mind-admin-filter').value,p_offset:offset};let rows,p=null;try{[rows,p]=await Promise.all([rpc('edel_feedback_admin_list_v046',args),rpc('edel_policy_admin_status_v046')]);if(!p||!Number.isSafeInteger(p.version)||!Array.isArray(p.targets))throw Error('policy status');}catch(e){if(!['PGRST202','42883'].includes(e?.code))throw e;rows=await rpc('edel_feedback_admin_list_v045',args);p=null;}if(!Array.isArray(rows))throw Error('Invalid result');if(active&&job===epoch){if(p)drawPolicy(p,job);else{policyStatus=null;$('mind-policy-targets').replaceChildren();$('mind-policy-admin-status').textContent='EM-06のSQL未適用。候補の審査のみ利用できます。';}draw(rows,job);status((offset+1)+'件目から '+rows.length+'件表示（報告数・お気に入り数順）');}}
    catch{if(active&&job===epoch){$('mind-admin-list').replaceChildren();policyStatus=null;$('mind-policy-targets').replaceChildren();$('mind-policy-admin-status').textContent='公開版未取得';status('取得できません。EM-06のSQL適用・権限・接続をご確認ください。');}}
    finally{if(job===epoch){busy=false;controls();}}
   }
