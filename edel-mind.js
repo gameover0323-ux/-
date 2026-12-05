@@ -11,7 +11,7 @@
   }catch(e){storageOK=false;console.warn('Edel Mind save unavailable',e);}
   const model=modelFactory(state.seed);
   if(!state.worldSeen||typeof state.worldSeen!=='object'||Array.isArray(state.worldSeen))state.worldSeen={};
-  let weatherUI=null;
+  let weatherUI=null,feedbackUI=null;
   function save(){
     if(storageOK)try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){storageOK=false;console.warn('Edel Mind save unavailable',e);}
     if($('mind-status'))$('mind-status').textContent=storageOK?'セリフはこの端末に保存されます。':'保存領域を利用できません。今の画面内だけで記録します。';
@@ -116,11 +116,13 @@
     const exists=state.favorites.some(x=>x.text===item.text);
     state.favorites=exists?state.favorites.filter(x=>x.text!==item.text):[{...item},...state.favorites];
     save();render();
+    if(!exists)void feedbackUI?.favorite(item);
   }
   function render(){
     if(!$('mind-favorite'))return;
     const starred=x=>!!x&&state.favorites.some(f=>f.text===x.text);
     $('mind-favorite').disabled=!current;
+    $('mind-report').disabled=!current;
     $('mind-favorite').textContent=starred(current)?'★ お気に入り済み':'☆ お気に入り';
     $('mind-favorite').setAttribute('aria-pressed',String(starred(current)));
     $('mind-history').textContent='履歴 '+state.history.length+'/30';
@@ -133,13 +135,16 @@
       const box=document.createElement('article'),small=document.createElement('small'),p=document.createElement('p'),b=document.createElement('button');
       small.textContent=new Date(item.at).toLocaleString('ja-JP')+' / '+({solo:'独り言',talk:'会話',greeting:'挨拶'}[item.mode]||item.mode);
       p.textContent=item.text;b.type='button';b.className='quiet';b.textContent=starred(item)?'★ 保存済み':'☆ 保存';b.onclick=()=>favorite(item);
-      box.append(small,p,b);list.append(box);
+      const report=document.createElement('button');report.type='button';report.className='quiet';report.textContent='解釈違いを報告';report.onclick=()=>feedbackUI?.report(item);
+      box.append(small,p,b,report);list.append(box);
     }
     if(!list.children.length)list.textContent='まだセリフはありません。';
   }
   function init(opts){
     if(ready)return;getLevel=opts.level;emit=opts.emit;fallback=opts.fallback;ready=true;
     if(window.edelWorld){weatherUI=window.edelWorld.createWeatherUI(document,navigator,(...args)=>fetch(...args),{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});weatherUI.init();}
+    if(window.edelFeedback){feedbackUI=window.edelFeedback.createUI(document,window,{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});feedbackUI.init();}
+    $('mind-report').onclick=()=>feedbackUI?.report(current);
     $('mind-enabled').checked=state.enabled;
     $('mind-enabled').onchange=()=>{state.enabled=$('mind-enabled').checked;save();schedule();};
     $('mind-favorite').onclick=()=>favorite(current);
