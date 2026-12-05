@@ -7,6 +7,7 @@ window.edelNewsAdmin=(function adminNewsFactory(){
  function mount(doc,rpc){
   const $=id=>doc.getElementById(id),el=(t,s)=>{const e=doc.createElement(t);if(s!==undefined)e.textContent=s;return e;};
   const f=k=>$('news-'+k);let active=false,busy=false,epoch=0,offset=0,selected=null;
+  const candidates=window.edelNewsCandidates?.mount(doc,x=>{if(!active||busy)return;if((selected||fields.some(k=>!['category','priority'].includes(k)&&f(k).value))&&!confirm('現在の入力を破棄して新規候補を入力しますか？'))return;edit(null);f('source_url').value=x.url;f('category').value=x.source==='yoshinoya'?'menu':'goods';$('news-admin-form').scrollIntoView({block:'start'});say('候補URLを入力しました。公式記事を確認し、タイトル・要約・発表日・期限を入力してください。');});
   const say=s=>$('news-admin-status').textContent=s;
   const localTime=v=>v?new Date(Date.parse(v)+9*3600000).toISOString().slice(0,16):'';
   const controls=()=>{for(const e of $('news-admin').querySelectorAll('button,input,select,textarea'))e.disabled=busy;};
@@ -30,7 +31,7 @@ window.edelNewsAdmin=(function adminNewsFactory(){
   async function load(){
    if(!active||busy)return;
    busy=true;const job=++epoch;controls();say('取得中…');
-   try{const rows=await rpc('edel_news_admin_list_v047',{p_offset:offset});if(!Array.isArray(rows))throw Error('Invalid rows');if(active&&job===epoch){draw(rows,job);say(rows.length+'件表示');}}
+   try{const rows=await rpc('edel_news_admin_list_v047',{p_offset:offset});if(!Array.isArray(rows))throw Error('Invalid rows');if(active&&job===epoch){draw(rows,job);candidates?.registered(rows);say(rows.length+'件表示');}}
    catch(e){if(active&&job===epoch){$('news-admin-list').replaceChildren();say('取得できません。EM-07 SQL・権限を確認してください：'+error(e));}}
    finally{if(job===epoch){busy=false;controls();}}
   }
@@ -40,12 +41,12 @@ window.edelNewsAdmin=(function adminNewsFactory(){
    const x=collect(),old=selected;
    if(old&&!confirm('編集すると公開が停止し、再確認・再公開が必要になります。保存しますか？'))return;
    const job=epoch;busy=true;controls();
-   try{const id=await rpc('edel_news_admin_save_v047',{p_id:old?.id||null,p_expected:old?.revision||null,p_data:x});if(typeof id!=='string')throw Error('Invalid result');if(active&&job===epoch){edit(null);offset=0;busy=false;await load();}}
+   try{const id=await rpc('edel_news_admin_save_v047',{p_id:old?.id||null,p_expected:old?.revision||null,p_data:x});if(typeof id!=='string')throw Error('Invalid result');if(active&&job===epoch){candidates?.saved(x.source_url);edit(null);offset=0;busy=false;await load();}}
    catch(e){if(job===epoch)say('保存できません：'+error(e));}
    finally{if(job===epoch){busy=false;controls();}}
   };
   $('news-admin-new').onclick=()=>edit(null);$('news-admin-refresh').onclick=()=>void load();$('news-admin-prev').onclick=()=>{offset=Math.max(0,offset-50);void load();};$('news-admin-next').onclick=()=>{offset+=50;void load();};
-  return {show(){if(active)return;active=true;offset=0;edit(null);void load();},hide(){if(!active)return;active=false;epoch++;busy=false;edit(null);$('news-admin-list').replaceChildren();say('');},refresh:load};
+  return {show(){if(active)return;active=true;offset=0;edit(null);candidates?.show();void load();},hide(){if(!active)return;active=false;epoch++;busy=false;candidates?.hide();edit(null);$('news-admin-list').replaceChildren();say('');},refresh:load};
  }
  return {mount};
 })();

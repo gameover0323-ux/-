@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "checked_at": null,
+  "sources": {
+    "hasunosora": {
+      "state": "disabled",
+      "count": 0,
+      "checked_at": null
+    },
+    "yoshinoya": {
+      "state": "disabled",
+      "count": 0,
+      "checked_at": null
+    }
+  },
+  "items": []
+}
