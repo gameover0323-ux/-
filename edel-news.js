@@ -4,29 +4,29 @@ window.edelNews=(function newsFactory(){
  const VERSION='em07.1',BASE='https://rependcvbsqttqfbflxq.supabase.co',KEY='sb_publishable_uMJUgGny2Kc0ahmc7ZEgbQ_TF5vR5K1',TTL=5*60000;
  const categories={goods:'グッズ',live:'ライブ・イベント',music:'音楽',media:'配信・番組',menu:'メニュー',campaign:'キャンペーン',other:'その他'};
  const official=/^https:\/\/(?:www\.lovelive-anime\.jp|lovelive-anime\.jp|www\.yoshinoya\.com|yoshinoya\.com|e-shop\.yoshinoya\.com)\/[^\s#]+$/u;
- const source=url=>official.test(url)?url.includes('yoshinoya.com/')?'吉野家公式':'ラブライブ！公式':null;
+ const source=url=>official.test(url)?/^https:\/\/(?:www\.|e-shop\.)?yoshinoya\.com\//.test(url)?'吉野家公式':'ラブライブ！公式':null;
  const dates=['event_start','event_end','reservation_start','reservation_end'];
  const stamp=x=>typeof x==='string'&&Number.isFinite(Date.parse(x));
  const validItem=x=>!!x&&typeof x.id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x.id)&&typeof x.source_url==='string'&&x.source_url.length<=1000&&!!source(x.source_url)&&typeof x.title==='string'&&x.title.trim().length>0&&x.title.length<=120&&typeof x.summary==='string'&&x.summary.trim().length>0&&x.summary.length<=400&&Object.hasOwn(categories,x.category)&&/^\d{4}-\d{2}-\d{2}$/.test(x.published_on)&&stamp(x.published_on)&&stamp(x.expires_at)&&stamp(x.verified_at)&&stamp(x.updated_at)&&dates.every(k=>x[k]===null||stamp(x[k]))&&(!x.event_start||!x.event_end||Date.parse(x.event_start)<Date.parse(x.event_end))&&(!x.reservation_start||!x.reservation_end||Date.parse(x.reservation_start)<Date.parse(x.reservation_end))&&Number.isSafeInteger(x.revision)&&x.revision>0&&Number.isInteger(x.priority)&&x.priority>=0&&x.priority<=2;
  const key=x=>x.id+':'+x.revision;
  const fresh=(x,now)=>validItem(x)&&Date.parse(x.expires_at)>now&&(!x.event_end||Date.parse(x.event_end)>now)&&(!x.reservation_end||Date.parse(x.reservation_end)>now);
- let rows=[],received=0,server=0,last=0,busy=false,onChange=()=>{},timer=null;
+ let rows=[],received=0,server=0,last=0,busy=false,onChange=()=>{},timer=null,connection='waiting';
  function accept(data,now){
   if(!data||data.schema!==1||!stamp(data.server_time)||!Array.isArray(data.items)||data.items.length>40||!data.items.every(validItem)||new Set(data.items.map(x=>x.id)).size!==data.items.length||new Set(data.items.map(x=>x.source_url)).size!==data.items.length)return false;
-  server=Date.parse(data.server_time);received=now;rows=data.items.map(x=>({...x}));return true;
+  server=Date.parse(data.server_time);received=now;rows=data.items.map(x=>({...x}));connection='ok';return true;
  }
- function clear(){rows=[];received=0;server=0;}
+ function clear(){rows=[];received=0;server=0;connection='failed';}
  function list(now=Date.now()){if(!received||now<received||now-received>=TTL)return [];const time=server+(now-received);return rows.filter(x=>fresh(x,time));}
  function get(id,revision,now=Date.now()){return list(now).find(x=>x.id===id&&x.revision===revision)||null;}
  function init(fn){onChange=fn||(()=>{});}
  function expireTimer(){
-  clearTimeout(timer);if(!received)return;
+  clearTimeout(timer);if(!received||Date.now()>=received+TTL||Date.now()<received)return;
   const end=Math.min(received+TTL,...rows.map(x=>received+Math.min(...[x.expires_at,x.event_end,x.reservation_end].filter(Boolean).map(Date.parse))-server).filter(v=>v>Date.now()));
-  timer=setTimeout(()=>{onChange();},Math.max(0,end-Date.now()+30));
+  timer=setTimeout(()=>{onChange();expireTimer();},Math.max(0,end-Date.now()+30));
  }
  async function refresh(force=false){
   if(busy||typeof fetch!=='function'||typeof document!=='undefined'&&document.hidden)return false;
-  const now=Date.now();if(!force&&last&&now>=last&&now-last<4*60000)return false;
+  const now=Date.now();if(last&&now>=last&&now-last<(force?30000:4*60000))return false;
   last=now;busy=true;let timeout,ctrl;
   try{
    ctrl=new AbortController();timeout=setTimeout(()=>ctrl.abort(),10000);
@@ -37,11 +37,11 @@ window.edelNews=(function newsFactory(){
   }catch{clear();clearTimeout(timer);return false;}finally{clearTimeout(timeout);busy=false;onChange();}
  }
  const comments={
- goods:[['グッズに関する公式のお知らせがあるようだね。ふふっ、どんなデザインなのかな。','グッズのお知らせがあるようだね。君も気になるものがあれば、公式情報を見てみるかい？'],['新しいグッズの情報か。細かな意匠にも目を向けてみたいね。','ふふっ、グッズの情報が出ているね。君はどんなデザインに惹かれるんだい？']],
+ goods:[['グッズに関する公式のお知らせがあるようだね。ふふっ、どんなデザインなのかな。','グッズのお知らせがあるようだね。君も気になるものがあれば、公式情報を見てみるかい？'],['グッズの情報か。細かな意匠にも目を向けてみたいね。','ふふっ、グッズの情報が出ているね。君はどんなデザインに惹かれるんだい？']],
  live:[['ライブやイベントに関する公式発表があるね。舞台というものには、やはり心が躍るなぁ。','ライブ・イベントのお知らせがあるようだよ。詳細は公式情報で確かめようじゃないか。']],
  music:[['音楽に関するお知らせか。どんな音に出会えるのかな。','音楽のお知らせがあるね。君も興味があれば、詳細を見てみるかい？']],
  media:[['配信や番組のお知らせがあるようだね。内容を確認しておこうかな。','配信・番組について公式発表があるよ。日時は公式のお知らせで確認しておくれ。']],
- menu:[['吉野家のメニューに関する情報か。ふふっ、興味深いね。','吉野家からメニューのお知らせがあるようだよ。君も詳細を確認してみるかい？']],
+ menu:[['メニューに関する情報か。ふふっ、興味深いね。','メニューのお知らせがあるようだよ。君も詳細を確認してみるかい？']],
  campaign:[['キャンペーンのお知らせがあるようだね。利用条件も確認しておこうかな。','キャンペーンの情報があるよ。ふふっ、条件は公式ページで確かめようじゃないか。']],
  other:[['公式のお知らせがあるようだね。少し内容を確認してみようかな。','おや、公式のお知らせがあるよ。興味があれば詳細を見てみるといいね。']]
  };
@@ -73,5 +73,5 @@ window.edelNews=(function newsFactory(){
   const p=el('p');p.append(a);box.append(p);
   const b=el('button',read?'閲覧済み':'閲覧済みにする');b.type='button';b.className='quiet';b.disabled=read;b.onclick=markRead;box.append(b);return box;
  }
- return {VERSION,categories,source,validItem,accept,clear,list,get,init,refresh,choose,mark,key,card};
+ return {VERSION,categories,source,validItem,accept,clear,list,get,init,refresh,choose,mark,key,card,connection:()=>connection};
 })();

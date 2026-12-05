@@ -56,7 +56,7 @@
     return pick(starts)+detail;
   };
   function generate(kind){
-    void window.edelPolicy?.refresh();
+    void window.edelPolicy?.refresh();void window.edelNews?.refresh();
     const now=new Date(),c=model.context(now,state.awakeUntil),wasSleeping=c.sleeping,nightTalk=c.night&&kind==='talk';
     const life=window.edelLife;
     if(life)state.mind=life.update(state.mind,c,now);
@@ -139,9 +139,9 @@
     const mark=x=>{state.newsSeen=api.mark(state.newsSeen,x,'read');save();renderNews();};
     const card=x=>api.card(document,x,!!state.newsSeen.read?.[api.key(x)],()=>mark(x));
     const x=current?.newsId?api.get(current.newsId,current.newsRevision):null;
-    currentRoot.replaceChildren();currentRoot.hidden=!x;
-    if(x){const label=document.createElement('small');label.textContent='公式ニュースの要約（泉のセリフは創作）';currentRoot.append(label,card(x));}
-    const rows=api.list();$('mind-news-status').textContent=rows.length?rows.length+'件の確認済みニュース':'現在表示できる確認済みニュースはありません。';
+    currentRoot.replaceChildren();currentRoot.hidden=!current?.newsId;
+    if(x){const label=document.createElement('small');label.textContent='公式ニュースの要約（泉のセリフは創作）';currentRoot.append(label,card(x));}else if(current?.newsId){const note=document.createElement('small');note.className='muted';note.textContent='過去のニュース発話です。掲載情報の期限・更新・接続状況により詳細を表示できません。';currentRoot.append(note);}
+    const rows=api.list();$('mind-news-status').textContent=rows.length?rows.length+'件の確認済みニュース':api.connection()==='failed'?'ニュースを取得できません。通常会話は利用できます。':api.connection()==='waiting'?'ニュースを確認しています…':'現在表示できる確認済みニュースはありません。';
     root.replaceChildren();if($('mind-news-panel').open)for(const row of rows)root.append(card(row));
   }
   function render(){
@@ -158,7 +158,7 @@
     $('mind-favorites').textContent='お気に入り '+state.favorites.length;
     $('mind-history').setAttribute('aria-pressed',String(mode==='history'));
     $('mind-favorites').setAttribute('aria-pressed',String(mode==='favorites'));
-    if(!($('mind-archive').open||$('mind-news-panel').open))return;
+    if(!$('mind-archive').open)return;
     const list=$('mind-lines');list.replaceChildren();
     for(const item of (mode==='history'?state.history:state.favorites)){
       const box=document.createElement('article'),small=document.createElement('small'),p=document.createElement('p'),b=document.createElement('button');
@@ -166,7 +166,7 @@
       p.textContent=item.text;b.type='button';b.className='quiet';b.textContent=starred(item)?'★ 保存済み':'☆ 保存';b.onclick=()=>favorite(item);
       const report=document.createElement('button');report.type='button';report.className='quiet';report.textContent='解釈違いを報告';report.onclick=()=>feedbackUI?.report(item);
       const censored=window.edelPolicy?.ban(item);
-      const again=document.createElement('button');again.type='button';again.className='quiet';again.textContent='再鑑賞（過去のセリフ）';again.disabled=!!censored||!!item.newsId;again.onclick=()=>{if(window.edelPolicy?.ban(item)||item.newsId)return;current=item;replay(item.text,item);render();schedule();};
+      const again=document.createElement('button');again.type='button';again.className='quiet';again.textContent=item.newsId?'ニュース発話（再鑑賞対象外）':'再鑑賞（過去のセリフ）';again.disabled=!!censored||!!item.newsId;again.onclick=()=>{if(window.edelPolicy?.ban(item)||item.newsId)return;current=item;replay(item.text,item);render();schedule();};
       if(censored){const note=document.createElement('p');note.className='muted';note.textContent='検閲済み：'+censored.reason+' ／ ルール版 '+censored.version+(censored.date?' ／ '+new Date(censored.date).toLocaleDateString('ja-JP'):'');box.append(small,note,p,b,report,again);}else box.append(small,p,b,report,again);list.append(box);
     }
     if(!list.children.length)list.textContent='まだセリフはありません。';
