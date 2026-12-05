@@ -60,6 +60,12 @@
       const isTalk=kind!=='solo';
       // Existing handwritten conversations remain available, without making a sleeping character chat normally.
       if(kind==='talk'&&Math.random()<.28){fallback();return;}
+      const generated=window.edelGrammar?.choose(c,kind,getLevel(),new Date().getMonth()+1,state.history);
+      if(generated){
+        previousTopic=generated.topic;
+        emit(generated.text,{...generated,tag:generated.rule,thought:false});
+        return;
+      }
       pool=[...(isTalk?talks[c.period]:solos[c.period])];
       if(getLevel()>=8&&isTalk)pool.push('ふふっ、君と話す時間も随分と増えたね。','やぁ。今日も君に会えて嬉しいよ。');
       if(c.last&&c.hunger<65&&previousTopic!=='meal'&&Math.random()<.38){
@@ -78,7 +84,7 @@
     emit(line,{tag,mode:kind,thought:false});
   }
   function record(text,meta={}){
-    current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',at:Date.now()};
+    current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',topic:meta.topic||null,rule:meta.rule||null,fragments:Array.isArray(meta.fragments)?meta.fragments:[],engine:meta.engine||null,condition:meta.condition||null,at:Date.now()};
     state.history=[current,...state.history].slice(0,30);
     save();render();schedule();
   }
