@@ -1,0 +1,6 @@
+# Edel Mind EM-01 / 0.0.39 — 2026-12-05
+- Base: 8ad5ac373243143567d32f6429982c309a74bcf5. Added independent local engine, 30-second foreground timer, 30-line history, favorites, daily fictional life and meal plan. No Supabase or player records changed.
+- Sleep: daily deterministic 21:00–23:00 / 05:00–06:00 local time. Tap Talk to wake; provisional 3-minute wake window, extended by subsequent conversation. Sleep text only when idle and asleep; manual existing events retain priority.
+- Meals: breakfast 20–60 min after wake, lunch 11:45–13:00, dinner 17:30–19:30. 8/12/12 coherent meal records, stable for a device/date including after reload. No extra scheduled meals, no user visit/points, regular portion, companionship always allowed. Fictional examples subject to author review.
+- Favorites are local, no upload or replay yet. Future phases: larger grammar/personality data, weather, review, news, portrait assets. Version header advances from 0.0.38; cache keys use 041-em.
+- 400-day deterministic schedule and boundary checks run in tool JS; actual browser/mobile checks required.

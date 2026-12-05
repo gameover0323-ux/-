@@ -156,6 +156,7 @@ function speak(trigger, vars = {}) {
     const text = trigger === 'proposal' ? `今日は「${vars.menu}」なんてどうだい？` : '…';
     showPortrait(null);
     window.characterStage.speak(text, {chant:special});
+    if(!$('home').hidden&&!document.hidden)window.edelMind?.record(text,{mode:trigger});
     return;
   }
 
@@ -164,6 +165,7 @@ function speak(trigger, vars = {}) {
   const text = chosen.l.text.replaceAll('{menu}', vars.menu || '');
   showPortrait(chosen.g.portrait);
   window.characterStage.speak(text, {chant:special});
+  if(!$('home').hidden&&!document.hidden)window.edelMind?.record(text,{mode:trigger});
 }
 
 
@@ -196,6 +198,7 @@ function showPage(id) {
     window.gameMenuPhotos?.clear('dictionary');
     if(id==='home')renderProposalPhotos();else window.gameMenuPhotos?.clear('proposal');
   }
+  window.edelMind?.navigate();
   window.scrollTo(0, 0);
 }
 
@@ -828,14 +831,19 @@ window.menuPreferences.init(data, updateBudget);
     refresh();
     refreshPrivate();
     const page=location.hash.slice(1);if(['dictionary','records','mochi','other'].includes(page))showPage(page);
-    speak('greeting');
+    window.edelMind.init({
+      level,
+      emit:(text,meta)=>{showPortrait(null);window.characterStage.speak(text,{thought:meta.thought});window.edelMind.record(text,meta);},
+      fallback:()=>speak('talk')
+    });
+    if(!$('home').hidden)window.edelMind.generate('greeting');else speak('greeting');
 
     $('draw').disabled = false;
     $('talk').disabled = false;
     $('save-visit').disabled = !canSave;
 
     $('talk').onclick =
-      () => {if(!window.characterStage.finish())speak('talk');};
+      () => {if(window.edelMind.isSleeping()){window.edelMind.generate('talk');return;}if(!window.characterStage.finish())window.edelMind.generate('talk');};
 
     $('draw').onclick = draw;
 

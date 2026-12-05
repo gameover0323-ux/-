@@ -50,8 +50,8 @@
  installBubbleOutline();
  function paint(){const t=chars.slice(0,cursor).join('');$('line').textContent=t;$('bubble-line').textContent=chant?'※詠唱中':t;}
  function controls(){const b=$('stage-bubble');b.tabIndex=typing&&!thoughtActive?0:-1;b.setAttribute('aria-hidden',String(!typing||thoughtActive));$('talk').textContent=typing?'全文表示（タップでスキップ）':'話しかける';}
- function finish(){if(!typing)return false;clearTimeout(timer);timer=null;cursor=chars.length;typing=false;paint();controls();return true;}
- function step(){if(!typing)return;cursor++;paint();if(cursor>=chars.length){typing=false;timer=null;controls();return;}timer=setTimeout(step,STEP);}
+ function finish(){if(!typing)return false;clearTimeout(timer);timer=null;cursor=chars.length;typing=false;paint();controls();document.dispatchEvent(new Event('edel:complete'));return true;}
+ function step(){if(!typing)return;cursor++;paint();if(cursor>=chars.length){typing=false;timer=null;controls();document.dispatchEvent(new Event('edel:complete'));return;}timer=setTimeout(step,STEP);}
  function clearThought(){thoughtJob++;if(controller)controller.abort();controller=null;if(thoughtUrl)URL.revokeObjectURL(thoughtUrl);thoughtUrl=null;thoughtActive=false;$('thought-image').removeAttribute('src');$('stage-thought').hidden=true;$('stage-bubble').hidden=false;controls();}
  async function req(path,signal){const r=await fetch(base+path,{headers,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal});if(!r.ok)throw Error('photo unavailable');return r;}
  const rowOK=r=>typeof r.photo_id==='string'&&r.storage_path===r.photo_id+'.jpg'&&validPath.test(r.storage_path);
@@ -87,7 +87,7 @@
   $('bubble-reserve').textContent=chant?'※詠唱中':text;$('dialogue-announcement').textContent=text;
   typing=chars.length>0;paint();controls();
   if(!home()||window.matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else if(typing)step();
-  if(home()&&!chant&&Math.random()<THOUGHT_RATE)void think();
+  if(home()&&!chant&&options.thought!==false&&Math.random()<THOUGHT_RATE)void think();
  }
  function setPortrait(path){
   const requested=path||DEFAULT;if(portraitPath===requested&&!$('portrait-frame').hidden)return;
@@ -100,5 +100,5 @@
  $('line').addEventListener('click',finish);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)leave();});
  window.addEventListener('pagehide',leave);
- window.characterStage={speak,finish,setPortrait,leave};
+ window.characterStage={speak,finish,setPortrait,leave,isTyping:()=>typing};
 })();

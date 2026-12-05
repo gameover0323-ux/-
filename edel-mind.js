@@ -1,0 +1,193 @@
+'use strict';
+(function installMind(modelFactory){
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const KEY='izumi_edel_mind_v1';
+  const fresh=()=>({seed:Math.random().toString(36).slice(2),history:[],favorites:[],enabled:true,awakeUntil:0});
+  let state=fresh(),storageOK=true;
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){const v=JSON.parse(raw);if(typeof v.seed!=='string'||!Array.isArray(v.history)||!Array.isArray(v.favorites))throw Error('invalid mind save');state={...state,...v};}
+  }catch(e){storageOK=false;console.warn('Edel Mind save unavailable',e);}
+  const model=modelFactory(state.seed);
+  function save(){
+    if(storageOK)try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){storageOK=false;console.warn('Edel Mind save unavailable',e);}
+    if($('mind-status'))$('mind-status').textContent=storageOK?'セリフはこの端末に保存されます。':'保存領域を利用できません。今の画面内だけで記録します。';
+  }
+  let timer=null,ready=false,current=null,mode='history',getLevel=()=>1,emit=()=>{},fallback=()=>{},previousTopic='';
+  const home=()=>ready&&!document.hidden&&!$('home').hidden;
+  const stop=()=>{clearTimeout(timer);timer=null;};
+  const context=()=>model.context(new Date(),state.awakeUntil);
+  function schedule(){
+    stop();if(!home()||!state.enabled||$('mind-archive').open)return;
+    timer=setTimeout(tick,30000);
+  }
+  function tick(){
+    timer=null;if(!home()||!state.enabled||$('mind-archive').open)return;
+    if(window.characterStage.isTyping()||document.querySelector('dialog[open]')){timer=setTimeout(tick,1000);return;}
+    generate('solo');
+  }
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const solos={
+    朝:['さてと、そろそろ一日の支度を始めようかな。','朝の空気は気持ちがいいね。','今日はどんな練習をしようかな。','ふふっ、早起きすると得をした気分だね。','少し身体を伸ばしておこうかな。'],
+    昼:['さて、午後も頑張ろうじゃないか。','少し読書でもしてみようかな。','次の練習では何を意識しようか。','セラスは今頃どうしているかな。','ひと息つく時間というのも大切だね。'],
+    夕方:['ふぅ……今日も身のある練習ができたね。','帰り道に少し寄り道でもしようかな。','今日の練習を振り返っておこうかな。','夕暮れの色というのは趣深いね。','明日はもう少し上手くできるといいね。'],
+    夜:['さてと、明日の支度をしておこうかな。','静かな時間も悪くないものだね。','今日も充実した一日だったね。','少し本を読んでから休もうかな。','ふふっ、明日はどんな一日になるのかな。']
+  };
+  const talks={
+    朝:['やぁ、おはよう！ 君も早起きなんだね。','おはよう。今日はどんな一日にしようか。','やぁ。朝から会えるとは嬉しいね。','ふふっ、朝食に出かけるのなら私も付き合おうか。'],
+    昼:['やぁ。そろそろひと休みするかい？','ふふっ、ちょうど君と話したいと思っていたところだよ。','やぁ。今日のお昼は何にしたんだい？','君も午後に備えて、少し休んでいかないかい？'],
+    夕方:['やぁ。私は元気だよ。ふふっ、今日は私が夕飯を決めてあげようか？','お疲れ様。今日も充実した一日だったかい？','やぁ！ ちょうどひと息ついていたところなんだ。','君と寄り道するのも楽しそうじゃないか。'],
+    夜:['やぁ。今日も一日お疲れ様。','おや、私と話しに来てくれたのかい？','ふふっ、夜にこうして話すのもいいものだね。','君の今日の一日はどうだったのかな？']
+  };
+  const sleep=['……すぅ……すぅ……。','……ん……すぅ……。','……むにゃ……。','…………すぅ……。','……すやすや……。','……んぅ……。'];
+  const wake=['……ん？ おや、君かい……。ふふっ、どうしたんだい？','……ふぁ……。やぁ、少し眠っていたようだね。どうしたのかな？','おや……君じゃないか。少しならお相手できるよ。','……ん……？ ふふっ、君の顔を見たら目が覚めたよ。'];
+  const sleepy=['ふぁ……少し眠いね。','ふふっ、静かな時間だね……。','さて……もう少し休もうかな。'];
+  const mealText=(c,kind)=>{
+    const [label,,[food,detail]]=c.last;
+    const starts=kind==='solo'?[`今日の${label}は${food}だったね。`,`そういえば、${label}には${food}をいただいたね。`,`今日いただいた${food}……。`]:[`今日の${label}は${food}だったんだ。`,`君に少し話をしようか。${label}は${food}だったんだよ。`,`そういえば今日の${label}には${food}をいただいたよ。`];
+    return pick(starts)+detail;
+  };
+  function generate(kind){
+    const c=context(),wasSleeping=c.sleeping,nightTalk=c.night&&kind==='talk';
+    let pool=[],tag='general';
+    if(nightTalk){
+      state.awakeUntil=Date.now()+180000;save();
+      if(wasSleeping){pool=wake;tag='wake';}else{pool=['ふふっ、まだ起きているよ。どうしたんだい？','ん……君の話なら聞いているよ。','やぁ。もう少しだけ話そうか。'];tag='night-talk';}
+    }else if(c.sleeping){pool=sleep;tag='sleep';}
+    else if(c.night){pool=sleepy;tag='night-awake';}
+    else{
+      const isTalk=kind!=='solo';
+      // Existing handwritten conversations remain available, without making a sleeping character chat normally.
+      if(kind==='talk'&&Math.random()<.28){fallback();return;}
+      pool=[...(isTalk?talks[c.period]:solos[c.period])];
+      if(getLevel()>=8&&isTalk)pool.push('ふふっ、君と話す時間も随分と増えたね。','やぁ。今日も君に会えて嬉しいよ。');
+      if(c.last&&c.hunger<65&&previousTopic!=='meal'&&Math.random()<.38){
+        pool=Array.from({length:5},()=>mealText(c,kind));tag='meal';
+      }else if(isTalk&&c.last&&Math.random()<.24){
+        pool=['食事は済ませたけれど、君と吉野家に行くのなら喜んで。ふふっ、別腹というものだよ。','私の食事は済んでいるけれど、付き添うのはもちろん構わないよ。','君と吉野家に行くのかい？ ふふっ、量はほどほどに楽しもうじゃないか。'];tag='meal-company';
+      }else if(c.hunger>=65&&previousTopic!=='hunger'&&Math.random()<.35){
+        pool=isTalk?['少しお腹が空いてきたね。君もそろそろ食事にするかい？']:['そろそろ食事の時間かな。','少しお腹が空いてきたね。何をいただこうかな。'];tag='hunger';
+      }
+    }
+    const recent=new Set(state.history.slice(0,8).map(x=>x.text));
+    const novel=[...new Set(pool)].filter(x=>!recent.has(x));
+    const alternatives=[...new Set(pool)].filter(x=>x!==current?.text);
+    const line=pick(novel.length?novel:alternatives.length?alternatives:pool);
+    previousTopic=tag;
+    emit(line,{tag,mode:kind,thought:false});
+  }
+  function record(text,meta={}){
+    current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',at:Date.now()};
+    state.history=[current,...state.history].slice(0,30);
+    save();render();schedule();
+  }
+  function favorite(item){
+    if(!item)return;
+    const exists=state.favorites.some(x=>x.text===item.text);
+    state.favorites=exists?state.favorites.filter(x=>x.text!==item.text):[{...item},...state.favorites];
+    save();render();
+  }
+  function render(){
+    if(!$('mind-favorite'))return;
+    const starred=x=>!!x&&state.favorites.some(f=>f.text===x.text);
+    $('mind-favorite').disabled=!current;
+    $('mind-favorite').textContent=starred(current)?'★ お気に入り済み':'☆ お気に入り';
+    $('mind-favorite').setAttribute('aria-pressed',String(starred(current)));
+    $('mind-history').textContent='履歴 '+state.history.length+'/30';
+    $('mind-favorites').textContent='お気に入り '+state.favorites.length;
+    $('mind-history').setAttribute('aria-pressed',String(mode==='history'));
+    $('mind-favorites').setAttribute('aria-pressed',String(mode==='favorites'));
+    if(!$('mind-archive').open)return;
+    const list=$('mind-lines');list.replaceChildren();
+    for(const item of (mode==='history'?state.history:state.favorites)){
+      const box=document.createElement('article'),small=document.createElement('small'),p=document.createElement('p'),b=document.createElement('button');
+      small.textContent=new Date(item.at).toLocaleString('ja-JP')+' / '+({solo:'独り言',talk:'会話',greeting:'挨拶'}[item.mode]||item.mode);
+      p.textContent=item.text;b.type='button';b.className='quiet';b.textContent=starred(item)?'★ 保存済み':'☆ 保存';b.onclick=()=>favorite(item);
+      box.append(small,p,b);list.append(box);
+    }
+    if(!list.children.length)list.textContent='まだセリフはありません。';
+  }
+  function init(opts){
+    if(ready)return;getLevel=opts.level;emit=opts.emit;fallback=opts.fallback;ready=true;
+    $('mind-enabled').checked=state.enabled;
+    $('mind-enabled').onchange=()=>{state.enabled=$('mind-enabled').checked;save();schedule();};
+    $('mind-favorite').onclick=()=>favorite(current);
+    $('mind-history').onclick=()=>{mode='history';render();};
+    $('mind-favorites').onclick=()=>{mode='favorites';render();};
+    $('mind-archive').addEventListener('toggle',()=>{render();schedule();});
+    document.addEventListener('edel:complete',schedule);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(home()){if(context().sleeping&&current?.tag!=='sleep')generate('greeting');else schedule();}});
+    window.addEventListener('pagehide',stop);
+    window.addEventListener('pageshow',schedule);
+    save();render();
+  }
+  function navigate(){
+    if(!home()){stop();return;}
+    if(context().sleeping&&current?.tag!=='sleep')generate('greeting');else schedule();
+  }
+  window.edelMind={init,record,generate,navigate,stop,isSleeping:()=>context().sleeping};
+})(function lifeModel(seed) {
+  const hash=s=>{let n=2166136261;for(const c of String(s)){n=Math.imul(n^c.charCodeAt(0),16777619)}return n>>>0};
+  const dateKey=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
+  const at=(d,m)=>new Date(d.getFullYear(),d.getMonth(),d.getDate(),Math.floor(m/60),m%60).getTime();
+  const num=(d,k,n)=>hash(seed+'|'+dateKey(d)+'|'+k)%n;
+  const choose=(d,k,a)=>a[num(d,k,a.length)];
+  // Each row is a coherent fictional meal record, not real player orders or canonical facts.
+  const breakfast=[
+    ['自分で焼いた卵焼きとご飯','卵焼きの焼き加減がなかなか良かったよ。'],
+    ['トーストとヨーグルト','朝はこのくらいがちょうどいいね。'],
+    ['おにぎりと味噌汁','温かい味噌汁が身体に染み渡ったね。'],
+    ['納豆ご飯','ふふっ、素朴だけれども飽きない味だね。'],
+    ['一人で吉野家の牛丼（並盛）','朝の静かな店内もいいものだね。'],
+    ['鮭とご飯','焼き鮭の香りというのはいいものだね。'],
+    ['セラスとトースト','朝から話が弾んでしまったよ。'],
+    ['小さなサンドイッチとスープ','朝のスープはほっとするね。']
+  ];
+  const lunch=[
+    ['自分で作ったお弁当','彩りにも少しこだわってみたんだ。'],
+    ['さやか先輩の作ったお弁当','ふふっ、さやか先輩の手作りは格別だね。'],
+    ['セラスとおにぎり','たわいもない話をしながら食べるのも楽しいね。'],
+    ['一人で吉野家の牛丼（並盛）','いつもの味には安心させられるね。'],
+    ['メンバーとサンドイッチ','みんなで食べると休憩時間もあっという間だね。'],
+    ['自分で握ったおにぎりと卵焼き','今朝は少し早めに準備をしたんだ。'],
+    ['花帆さんたちとお弁当','賑やかな昼食になったよ。'],
+    ['温かいうどん','出汁の香りが心地よかったね。'],
+    ['自分で作ったサンドイッチ','具材の組み合わせを考えるのも楽しいね。'],
+    ['カレーライス','香辛料の香りには心惹かれるものがあるね。'],
+    ['セラスとパスタ','のんびりとした昼食だったよ。'],
+    ['焼き魚のお弁当','午後に備えるにはちょうど良かったね。']
+  ];
+  const dinner=[
+    ['自分で作った野菜炒めとご飯','味付けも我ながら上手くいったよ。'],
+    ['一人で吉野家の牛丼（並盛）','やはり定番というものは侮れないね。'],
+    ['セラスと定食','食事をしながら話す時間も大切だね。'],
+    ['焼き魚と味噌汁','落ち着く味だったよ。'],
+    ['メンバーとカレー','ふふっ、随分と賑やかな食卓だったね。'],
+    ['自分で作ったオムライス','卵を綺麗に包むのはなかなか奥が深いね。'],
+    ['温かい鍋料理をみんなと少しずつ','温かい食卓はいいものだね。'],
+    ['鶏肉と野菜の定食','ほどよくお腹も満たされたよ。'],
+    ['一人でうどん','今日はさっぱりとしたものにしたんだ。'],
+    ['セラスとお茶漬け','静かな夕食も悪くないね。'],
+    ['自分で作ったスープとパン','今夜は軽めに済ませたよ。'],
+    ['親子丼','卵の柔らかさが実に良かったね。']
+  ];
+  function plan(d) {
+    const wake=300+num(d,'wake',61), bed=1260+num(d,'bed',121);
+    return {date:dateKey(d),wake,bed,meals:[
+      ['朝食',wake+20+num(d,'breakfast-time',41),choose(d,'breakfast',breakfast)],
+      ['昼食',705+num(d,'lunch-time',76),choose(d,'lunch',lunch)],
+      ['夕食',1050+num(d,'dinner-time',121),choose(d,'dinner',dinner)]
+    ]};
+  }
+  function context(now,awakeUntil=0){
+    const p=plan(now),t=now.getTime(),night=t<at(now,p.wake)||t>=at(now,p.bed);
+    const meals=p.meals.filter(x=>t>=at(now,x[1]));
+    const last=meals[meals.length-1]||null;
+    const min=now.getHours()*60+now.getMinutes();
+    const hunger=last?Math.min(85,Math.max(12,12+Math.floor((min-last[1])*0.27))):50;
+    const period=min<600?'朝':min<900?'昼':min<1140?'夕方':'夜';
+    return {plan:p,night,sleeping:night&&t>=awakeUntil,period,last,meals,hunger};
+  }
+  return {plan,context};
+});
