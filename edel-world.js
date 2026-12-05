@@ -69,14 +69,14 @@ window.edelWorld=(function worldFactory(birthdays,events,holidays){
   if(c.sleeping||c.night)return null;
   const ms=now.getTime(),day=dayKey(now),recent=new Set(history.slice(0,30).map(x=>x.text)),last=Number(seen.lastWorld||0);
   if(last&&ms>=last&&ms-last<5*60000)return null;
-  const candidates=calendar(now,kind).filter(x=>!seen[x.key]&&x.lines.some(t=>!recent.has(t))).sort((a,b)=>b.priority-a.priority);
+  const candidates=calendar(now,kind).filter(x=>!seen[x.key]&&x.lines.some(t=>!recent.has(t)&&!window.edelPolicy?.ban({text:t,rule:x.id,fragments:[x.id]}))).sort((a,b)=>b.priority-a.priority);
   const x=candidates[0];
   if(x&&(x.priority>=70||r()<.55)){
-   const text=select(x.lines.filter(t=>!recent.has(t)),r);
+   const text=select(x.lines.filter(t=>!recent.has(t)&&!window.edelPolicy?.ban({text:t,rule:x.id,fragments:[x.id]})),r);
    return {text,tag:'world:calendar',topic:x.topic,rule:x.id,fragments:[x.id],engine:VERSION,mode:kind,emotion:'bright',worldKey:x.key,condition:{date:day,period:c.period},thought:false};
   }
   if(w&&(!seen.lastWeather||ms-seen.lastWeather>=HOUR)&&r()<.18){
-   const text=weatherLine(w,kind,now,r);if(text&&!recent.has(text))return {text,tag:'world:weather',topic:'天気',rule:'weather:'+w.group,fragments:['weather:'+w.group],engine:VERSION,mode:kind,emotion:'curious',worldKey:'weather',condition:{period:c.period},thought:false};
+   const text=weatherLine(w,kind,now,r);if(text&&!recent.has(text)&&!window.edelPolicy?.ban({text,rule:'weather:'+w.group,fragments:['weather:'+w.group]}))return {text,tag:'world:weather',topic:'天気',rule:'weather:'+w.group,fragments:['weather:'+w.group],engine:VERSION,mode:kind,emotion:'curious',worldKey:'weather',condition:{period:c.period},thought:false};
   }
   return null;
  }

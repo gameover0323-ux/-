@@ -57,15 +57,15 @@ window.edelLife=(function lifeFactory(arcs){
   const continuing=!!a;
   if(!a){
    if(!forceStart&&random()>(s.lastArc ? .68 : .58))return {line:null,state:{...s,arc:null,lastArc:null}};
-   const candidates=arcs.filter(x=>eligible(x,c,level)&&x[6][0][mi].some(t=>safe(t,mode)&&!recent.has(t)));
+   const candidates=arcs.filter(x=>eligible(x,c,level)&&x[6][0][mi].some((t,i)=>safe(t,mode)&&!recent.has(t)&&!window.edelPolicy?.ban({text:t,rule:`arc:${x[0]}:0`,fragments:[`arc:${x[0]}:0:${mode}:${i}`]})));
    if(!candidates.length)return {line:null,state:{...s,arc:null}};
    const weights=candidates.map(x=>startWeight(x,s,history,c,kind));
    let n=random()*weights.reduce((x,y)=>x+y,0);
    a=candidates[candidates.length-1];for(let i=0;i<candidates.length;i++){n-=weights[i];if(n<0){a=candidates[i];break;}}
   }
-  const variants=a[6][step][mi],available=variants.map((text,i)=>({text,i})).filter(x=>safe(x.text,mode)&&!recent.has(x.text));
+  const variants=a[6][step][mi],available=variants.map((text,i)=>({text,i,rule:`arc:${a[0]}:${step}`,fragments:[`arc:${a[0]}:${step}:${mode}:${i}`]})).filter(x=>safe(x.text,mode)&&!recent.has(x.text)&&!window.edelPolicy?.ban(x));
   if(!available.length)return {line:null,state:{...s,arc:null,lastArc:a[0]}};
-  const selected=randItem(available,random),emotion=a[0]==='ghost'&&step===2?'calm':a[4];
+  const selected=window.edelPolicy?.pick(available,random)||randItem(available,random),emotion=a[0]==='ghost'&&step===2?'calm':a[4];
   const line={text:selected.text,rule:`arc:${a[0]}:${step}`,topic:a[1],fragments:[`arc:${a[0]}:${step}:${mode}:${selected.i}`],engine:VERSION,mode:kind,tag:`arc:${a[0]}`,arcId:a[0],arcTurn:step+1,intent:['observe','explore','resolve'][step],emotion,condition:{period:c.period,minLevel:a[2],activity:s.stats.activity,requires:a[7]||null},thought:false};
   const end=step+1>=a[6].length;
   return {line,state:{...s,lastArc:end?a[0]:s.lastArc,arc:end?null:{id:a[0],step:step+1,at:now.getTime(),date:c.plan.date,period:c.period,mealKey:mealKey(c)}},continuing};

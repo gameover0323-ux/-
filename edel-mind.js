@@ -16,7 +16,7 @@
     if(storageOK)try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){storageOK=false;console.warn('Edel Mind save unavailable',e);}
     if($('mind-status'))$('mind-status').textContent=storageOK?'セリフはこの端末に保存されます。':'保存領域を利用できません。今の画面内だけで記録します。';
   }
-  let timer=null,ready=false,current=null,mode='history',getLevel=()=>1,emit=()=>{},fallback=()=>{},previousTopic='';
+  let timer=null,ready=false,current=null,mode='history',getLevel=()=>1,emit=()=>{},replay=()=>{},fallback=()=>{},previousTopic='';
   const home=()=>ready&&!document.hidden&&!$('home').hidden;
   const stop=()=>{clearTimeout(timer);timer=null;};
   const context=()=>model.context(new Date(),state.awakeUntil);
@@ -28,6 +28,7 @@
     timer=null;if(!home()||!state.enabled||$('mind-archive').open)return;
     if(window.characterStage.isTyping()||document.querySelector('dialog[open]')){timer=setTimeout(tick,1000);return;}
     void weatherUI?.auto();
+    void window.edelPolicy?.refresh();
     generate('solo');
   }
   const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -70,6 +71,11 @@
         const line=window.edelWorld.choose(c,kind,now,state.history,state.worldSeen,weatherUI?.get());
         if(line){state.worldSeen=window.edelWorld.mark(state.worldSeen,line,now);if(state.mind)state.mind.lastArc=null;emit(line.text,life&&state.mind?life.decorate(line,state.mind,c):line);return;}
       }
+      if(!state.mind?.arc&&kind!=='greeting'&&window.edelPolicy&&window.edelGrammar){
+        const rows=window.edelGrammar.enumerate(c,kind,getLevel(),now.getMonth()+1);
+        const saved=window.edelPolicy.favorite(state.favorites,rows,state.history);
+        if(saved){if(state.mind)state.mind.lastArc=null;const line={...saved,tag:saved.rule,thought:false};emit(line.text,life&&state.mind?life.decorate(line,state.mind,c):line);return;}
+      }
       // Existing handwritten conversations remain available, without making a sleeping character chat normally.
       if(life&&state.mind){
         // An active thought is answered first; authored talk retains its prior share for fresh conversations.
@@ -95,6 +101,8 @@
         pool=isTalk?['少しお腹が空いてきたね。君もそろそろ食事にするかい？']:['そろそろ食事の時間かな。','少しお腹が空いてきたね。何をいただこうかな。'];tag='hunger';
       }
     }
+    pool=pool.filter(text=>!window.edelPolicy?.ban({text,rule:tag}));
+    if(!pool.length){const text='……。';if(window.edelPolicy?.ban({text})){schedule();return;}pool=[text];}
     const recent=new Set(state.history.slice(0,8).map(x=>x.text));
     const novel=[...new Set(pool)].filter(x=>!recent.has(x));
     const alternatives=[...new Set(pool)].filter(x=>x!==current?.text);
@@ -105,7 +113,7 @@
     emit(line,life&&state.mind?life.decorate(meta,state.mind,nightTalk?model.context(now,state.awakeUntil):c):meta);
   }
   function record(text,meta={}){
-    current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',topic:meta.topic||null,rule:meta.rule||null,fragments:Array.isArray(meta.fragments)?meta.fragments:[],engine:meta.engine||null,condition:meta.condition||null,emotion:meta.emotion||null,activity:meta.activity||null,arcId:meta.arcId||null,arcTurn:meta.arcTurn||null,intent:meta.intent||null,worldKey:meta.worldKey||null,at:Date.now()};
+    current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',topic:meta.topic||null,rule:meta.rule||null,fragments:Array.isArray(meta.fragments)?meta.fragments:[],engine:meta.engine||null,condition:meta.condition||null,emotion:meta.emotion||null,activity:meta.activity||null,arcId:meta.arcId||null,arcTurn:meta.arcTurn||null,intent:meta.intent||null,worldKey:meta.worldKey||null,replayed:!!meta.replayed,protected:!!meta.protected,at:Date.now()};
     if(state.mind&&!meta.arcId&&!meta.engine){state.mind.arc=null;state.mind.lastArc=null;}
     state.lastSeenAt=Date.now();
     state.history=[current,...state.history].slice(0,30);
@@ -122,6 +130,8 @@
     if(!$('mind-favorite'))return;
     const starred=x=>!!x&&state.favorites.some(f=>f.text===x.text);
     $('mind-favorite').disabled=!current;
+    const policy=window.edelPolicy;
+    $('mind-policy-version').textContent='人格監修ルール版 '+(policy?.version()||0);
     $('mind-report').disabled=!current;
     $('mind-favorite').textContent=starred(current)?'★ お気に入り済み':'☆ お気に入り';
     $('mind-favorite').setAttribute('aria-pressed',String(starred(current)));
@@ -136,12 +146,16 @@
       small.textContent=new Date(item.at).toLocaleString('ja-JP')+' / '+({solo:'独り言',talk:'会話',greeting:'挨拶'}[item.mode]||item.mode);
       p.textContent=item.text;b.type='button';b.className='quiet';b.textContent=starred(item)?'★ 保存済み':'☆ 保存';b.onclick=()=>favorite(item);
       const report=document.createElement('button');report.type='button';report.className='quiet';report.textContent='解釈違いを報告';report.onclick=()=>feedbackUI?.report(item);
-      box.append(small,p,b,report);list.append(box);
+      const censored=window.edelPolicy?.ban(item);
+      const again=document.createElement('button');again.type='button';again.className='quiet';again.textContent='再鑑賞（過去のセリフ）';again.disabled=!!censored;again.onclick=()=>{if(window.edelPolicy?.ban(item))return;current=item;replay(item.text,item);render();schedule();};
+      if(censored){const note=document.createElement('p');note.className='muted';note.textContent='検閲済み：'+censored.reason+' ／ ルール版 '+censored.version+(censored.date?' ／ '+new Date(censored.date).toLocaleDateString('ja-JP'):'');box.append(small,note,p,b,report,again);}else box.append(small,p,b,report,again);list.append(box);
     }
     if(!list.children.length)list.textContent='まだセリフはありません。';
   }
   function init(opts){
-    if(ready)return;getLevel=opts.level;emit=opts.emit;fallback=opts.fallback;ready=true;
+    if(ready)return;getLevel=opts.level;emit=opts.emit;replay=opts.replay||(()=>{});fallback=opts.fallback;ready=true;
+    window.edelPolicy?.init({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},render);
+    void window.edelPolicy?.refresh(true);
     if(window.edelWorld){weatherUI=window.edelWorld.createWeatherUI(document,navigator,(...args)=>fetch(...args),{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});weatherUI.init();}
     if(window.edelFeedback){feedbackUI=window.edelFeedback.createUI(document,window,{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});feedbackUI.init();}
     $('mind-report').onclick=()=>feedbackUI?.report(current);
@@ -152,7 +166,7 @@
     $('mind-favorites').onclick=()=>{mode='favorites';render();};
     $('mind-archive').addEventListener('toggle',()=>{render();schedule();});
     document.addEventListener('edel:complete',schedule);
-    document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();weatherUI?.pause();state.lastSeenAt=Date.now();save();}else if(home()){void weatherUI?.auto();const c=context();if(state.enabled&&((c.sleeping&&current?.tag!=='sleep')||(!c.sleeping&&current?.tag==='sleep')))generate('greeting');else schedule();}});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();weatherUI?.pause();state.lastSeenAt=Date.now();save();}else if(home()){void weatherUI?.auto();void window.edelPolicy?.refresh();const c=context();if(state.enabled&&((c.sleeping&&current?.tag!=='sleep')||(!c.sleeping&&current?.tag==='sleep')))generate('greeting');else schedule();}});
     window.addEventListener('pagehide',()=>{stop();weatherUI?.pause();});
     window.addEventListener('pageshow',schedule);
     save();render();

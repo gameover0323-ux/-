@@ -42,7 +42,7 @@ window.edelGrammar=(function grammarFactory(rows){
   return [...new Map(result.map(r=>[r.text,r])).values()];
  }
  function choose(c,kind,level,month,history=[],random=Math.random){
-  const all=enumerate(c,kind,level,month);
+  const all=enumerate(c,kind,level,month).filter(x=>!window.edelPolicy?.ban(x));
   if(!all.length)return null;
   const recent=new Set(history.slice(0,30).map(x=>x.text));
   const lastTopics=history.slice(0,4).map(x=>x.topic).filter(Boolean);
@@ -58,7 +58,7 @@ window.edelGrammar=(function grammarFactory(rows){
   const lastFragments=new Set(history.slice(0,5).flatMap(r=>Array.isArray(r.fragments)?r.fragments:[]));
   const novel=selected.list.filter(r=>!r.fragments.some(f=>lastFragments.has(f)));
   const candidates=novel.length?novel:selected.list;
-  return candidates[Math.min(candidates.length-1,Math.floor(random()*candidates.length))];
+  return window.edelPolicy?.pick(candidates,random)||candidates[Math.min(candidates.length-1,Math.floor(random()*candidates.length))];
  }
  return {VERSION,enumerate,choose,topics};
 })([

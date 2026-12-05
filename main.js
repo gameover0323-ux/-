@@ -131,12 +131,13 @@ function speak(trigger, vars = {}) {
   const special = trigger === 'secret_negidaku';
   $('character-stage').dataset.emotion='neutral';
 
+  const protectedLine=!['talk','greeting'].includes(trigger);
   const candidates = dialogue.groups.flatMap(g =>
     (g.minLevel || 1) <= level()
       ? g.lines.filter(l =>
           l.trigger === trigger &&
           (l.minLevel || 1) <= level() &&
-          (!l.menuId || l.menuId === vars.menuId)
+          (!l.menuId || l.menuId === vars.menuId) && (protectedLine||!window.edelPolicy?.ban({text:l.text.replaceAll('{menu}',vars.menu||''),rule:'written:'+l.id}))
         ).map(l => ({ g, l }))
       : []
   );
@@ -150,14 +151,15 @@ function speak(trigger, vars = {}) {
   const other =
     pool.filter(x => x.l.id !== lastLine);
 
-  const chosen =
-    pick(special ? pool : (other.length ? other : pool));
+  const eligiblePool=special ? pool : (other.length ? other : pool);
+  const chosen = protectedLine?pick(eligiblePool):(window.edelPolicy?.pick(eligiblePool,Math.random,x=>({text:x.l.text.replaceAll('{menu}',vars.menu||''),rule:'written:'+x.l.id}))||pick(eligiblePool));
 
   if (!chosen) {
     const text = trigger === 'proposal' ? `今日は「${vars.menu}」なんてどうだい？` : '…';
+    if(!protectedLine&&window.edelPolicy?.ban({text}))return;
     showPortrait(null);
     window.characterStage.speak(text, {chant:special});
-    if(!$('home').hidden&&!document.hidden)window.edelMind?.record(text,{mode:trigger});
+    if(!$('home').hidden&&!document.hidden)window.edelMind?.record(text,{mode:trigger,protected:protectedLine});
     return;
   }
 
@@ -166,7 +168,7 @@ function speak(trigger, vars = {}) {
   const text = chosen.l.text.replaceAll('{menu}', vars.menu || '');
   showPortrait(chosen.g.portrait);
   window.characterStage.speak(text, {chant:special});
-  if(!$('home').hidden&&!document.hidden)window.edelMind?.record(text,{mode:trigger});
+  if(!$('home').hidden&&!document.hidden)window.edelMind?.record(text,{mode:trigger,rule:'written:'+chosen.l.id,protected:protectedLine});
 }
 
 
@@ -835,6 +837,7 @@ window.menuPreferences.init(data, updateBudget);
     window.edelMind.init({
       level,
       emit:(text,meta)=>{const stage=$('character-stage');stage.dataset.emotion=meta.emotion||'neutral';showPortrait(window.edelLife?.resolvePortrait(meta.emotion,level())||null);window.characterStage.speak(text,{thought:meta.thought});window.edelMind.record(text,meta);},
+      replay:(text,meta)=>{const stage=$('character-stage');stage.dataset.emotion=meta.emotion||'neutral';showPortrait(window.edelLife?.resolvePortrait(meta.emotion,level())||null);window.characterStage.speak(text,{thought:false});},
       fallback:()=>speak('talk')
     });
     if(!$('home').hidden)window.edelMind.generate('greeting');else speak('greeting');
