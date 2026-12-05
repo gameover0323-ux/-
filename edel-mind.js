@@ -3,7 +3,7 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const KEY='izumi_edel_mind_v1';
-  const fresh=()=>({seed:Math.random().toString(36).slice(2),history:[],favorites:[],enabled:true,awakeUntil:0});
+  const fresh=()=>({seed:Math.random().toString(36).slice(2),history:[],favorites:[],enabled:true,awakeUntil:0,mind:null,lastSeenAt:0});
   let state=fresh(),storageOK=true;
   try{
     const raw=localStorage.getItem(KEY);
@@ -49,7 +49,9 @@
     return pick(starts)+detail;
   };
   function generate(kind){
-    const c=context(),wasSleeping=c.sleeping,nightTalk=c.night&&kind==='talk';
+    const now=new Date(),c=model.context(now,state.awakeUntil),wasSleeping=c.sleeping,nightTalk=c.night&&kind==='talk';
+    const life=window.edelLife;
+    if(life)state.mind=life.update(state.mind,c,now);
     let pool=[],tag='general';
     if(nightTalk){
       state.awakeUntil=Date.now()+180000;save();
@@ -59,11 +61,18 @@
     else{
       const isTalk=kind!=='solo';
       // Existing handwritten conversations remain available, without making a sleeping character chat normally.
-      if(kind==='talk'&&Math.random()<.28){fallback();return;}
+      if(life&&state.mind){
+        // An active thought is answered first; authored talk retains its prior share for fresh conversations.
+        if(!state.mind.arc&&kind==='talk'&&Math.random()<.28){state.mind.lastArc=null;fallback();return;}
+        const result=life.generate(state.mind,c,kind,getLevel(),state.history,now);
+        state.mind=result.state;
+        if(result.line){previousTopic=result.line.topic;emit(result.line.text,life.decorate(result.line,state.mind,c));return;}
+      }else if(kind==='talk'&&Math.random()<.28){fallback();return;}
       const generated=window.edelGrammar?.choose(c,kind,getLevel(),new Date().getMonth()+1,state.history);
       if(generated){
         previousTopic=generated.topic;
-        emit(generated.text,{...generated,tag:generated.rule,thought:false});
+        const line={...generated,tag:generated.rule,thought:false};
+        emit(generated.text,life&&state.mind?life.decorate(line,state.mind,c):line);
         return;
       }
       pool=[...(isTalk?talks[c.period]:solos[c.period])];
@@ -81,10 +90,14 @@
     const alternatives=[...new Set(pool)].filter(x=>x!==current?.text);
     const line=pick(novel.length?novel:alternatives.length?alternatives:pool);
     previousTopic=tag;
-    emit(line,{tag,mode:kind,thought:false});
+    const meta={tag,mode:kind,thought:false};
+    if(c.night&&state.mind)state.mind.arc=null;
+    emit(line,life&&state.mind?life.decorate(meta,state.mind,c):meta);
   }
   function record(text,meta={}){
-    current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',topic:meta.topic||null,rule:meta.rule||null,fragments:Array.isArray(meta.fragments)?meta.fragments:[],engine:meta.engine||null,condition:meta.condition||null,at:Date.now()};
+    current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',topic:meta.topic||null,rule:meta.rule||null,fragments:Array.isArray(meta.fragments)?meta.fragments:[],engine:meta.engine||null,condition:meta.condition||null,emotion:meta.emotion||null,activity:meta.activity||null,arcId:meta.arcId||null,arcTurn:meta.arcTurn||null,intent:meta.intent||null,at:Date.now()};
+    if(state.mind&&!meta.arcId&&!meta.engine){state.mind.arc=null;state.mind.lastArc=null;}
+    state.lastSeenAt=Date.now();
     state.history=[current,...state.history].slice(0,30);
     save();render();schedule();
   }
@@ -123,14 +136,14 @@
     $('mind-favorites').onclick=()=>{mode='favorites';render();};
     $('mind-archive').addEventListener('toggle',()=>{render();schedule();});
     document.addEventListener('edel:complete',schedule);
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();else if(home()){if(context().sleeping&&current?.tag!=='sleep')generate('greeting');else schedule();}});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();state.lastSeenAt=Date.now();save();}else if(home()){const c=context();if(state.enabled&&((c.sleeping&&current?.tag!=='sleep')||(!c.sleeping&&current?.tag==='sleep')))generate('greeting');else schedule();}});
     window.addEventListener('pagehide',stop);
     window.addEventListener('pageshow',schedule);
     save();render();
   }
   function navigate(){
     if(!home()){stop();return;}
-    if(context().sleeping&&current?.tag!=='sleep')generate('greeting');else schedule();
+    const c=context();if(state.enabled&&((c.sleeping&&current?.tag!=='sleep')||(!c.sleeping&&current?.tag==='sleep')))generate('greeting');else schedule();
   }
   window.edelMind={init,record,generate,navigate,stop,isSleeping:()=>context().sleeping};
 })(function lifeModel(seed) {

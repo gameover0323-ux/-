@@ -129,6 +129,7 @@ function showPortrait(path) {
 function speak(trigger, vars = {}) {
 
   const special = trigger === 'secret_negidaku';
+  $('character-stage').dataset.emotion='neutral';
 
   const candidates = dialogue.groups.flatMap(g =>
     (g.minLevel || 1) <= level()
@@ -833,7 +834,7 @@ window.menuPreferences.init(data, updateBudget);
     const page=location.hash.slice(1);if(['dictionary','records','mochi','other'].includes(page))showPage(page);
     window.edelMind.init({
       level,
-      emit:(text,meta)=>{showPortrait(null);window.characterStage.speak(text,{thought:meta.thought});window.edelMind.record(text,meta);},
+      emit:(text,meta)=>{const stage=$('character-stage');stage.dataset.emotion=meta.emotion||'neutral';showPortrait(window.edelLife?.resolvePortrait(meta.emotion,level())||null);window.characterStage.speak(text,{thought:meta.thought});window.edelMind.record(text,meta);},
       fallback:()=>speak('talk')
     });
     if(!$('home').hidden)window.edelMind.generate('greeting');else speak('greeting');
