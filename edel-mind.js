@@ -181,6 +181,7 @@
     if(window.edelWorld){weatherUI=window.edelWorld.createWeatherUI(document,navigator,(...args)=>fetch(...args),{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});weatherUI.init();}
     if(window.edelFeedback){feedbackUI=window.edelFeedback.createUI(document,window,{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});feedbackUI.init();}
     $('mind-report').onclick=()=>feedbackUI?.report(current);
+    $('mind-feedback-dialog').addEventListener('close',schedule);
     $('mind-enabled').checked=state.enabled;
     $('mind-enabled').onchange=()=>{state.enabled=$('mind-enabled').checked;save();schedule();};
     $('mind-favorite').onclick=()=>favorite(current);
