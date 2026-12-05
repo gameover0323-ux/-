@@ -3,13 +3,15 @@
   'use strict';
   const $=id=>document.getElementById(id);
   const KEY='izumi_edel_mind_v1';
-  const fresh=()=>({seed:Math.random().toString(36).slice(2),history:[],favorites:[],enabled:true,awakeUntil:0,mind:null,lastSeenAt:0});
+  const fresh=()=>({seed:Math.random().toString(36).slice(2),history:[],favorites:[],enabled:true,awakeUntil:0,mind:null,lastSeenAt:0,worldSeen:{}});
   let state=fresh(),storageOK=true;
   try{
     const raw=localStorage.getItem(KEY);
     if(raw){const v=JSON.parse(raw);if(typeof v.seed!=='string'||!Array.isArray(v.history)||!Array.isArray(v.favorites))throw Error('invalid mind save');state={...state,...v};}
   }catch(e){storageOK=false;console.warn('Edel Mind save unavailable',e);}
   const model=modelFactory(state.seed);
+  if(!state.worldSeen||typeof state.worldSeen!=='object'||Array.isArray(state.worldSeen))state.worldSeen={};
+  let weatherUI=null;
   function save(){
     if(storageOK)try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){storageOK=false;console.warn('Edel Mind save unavailable',e);}
     if($('mind-status'))$('mind-status').textContent=storageOK?'セリフはこの端末に保存されます。':'保存領域を利用できません。今の画面内だけで記録します。';
@@ -25,6 +27,7 @@
   function tick(){
     timer=null;if(!home()||!state.enabled||$('mind-archive').open)return;
     if(window.characterStage.isTyping()||document.querySelector('dialog[open]')){timer=setTimeout(tick,1000);return;}
+    void weatherUI?.auto();
     generate('solo');
   }
   const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -62,6 +65,11 @@
     else if(c.night){pool=sleepy;tag='night-awake';}
     else{
       const isTalk=kind!=='solo';
+      // Calendar/weather only between thought arcs. Sleep and explicit events retain priority.
+      if(!state.mind?.arc&&window.edelWorld){
+        const line=window.edelWorld.choose(c,kind,now,state.history,state.worldSeen,weatherUI?.get());
+        if(line){state.worldSeen=window.edelWorld.mark(state.worldSeen,line,now);if(state.mind)state.mind.lastArc=null;emit(line.text,life&&state.mind?life.decorate(line,state.mind,c):line);return;}
+      }
       // Existing handwritten conversations remain available, without making a sleeping character chat normally.
       if(life&&state.mind){
         // An active thought is answered first; authored talk retains its prior share for fresh conversations.
@@ -97,7 +105,7 @@
     emit(line,life&&state.mind?life.decorate(meta,state.mind,nightTalk?model.context(now,state.awakeUntil):c):meta);
   }
   function record(text,meta={}){
-    current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',topic:meta.topic||null,rule:meta.rule||null,fragments:Array.isArray(meta.fragments)?meta.fragments:[],engine:meta.engine||null,condition:meta.condition||null,emotion:meta.emotion||null,activity:meta.activity||null,arcId:meta.arcId||null,arcTurn:meta.arcTurn||null,intent:meta.intent||null,at:Date.now()};
+    current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',topic:meta.topic||null,rule:meta.rule||null,fragments:Array.isArray(meta.fragments)?meta.fragments:[],engine:meta.engine||null,condition:meta.condition||null,emotion:meta.emotion||null,activity:meta.activity||null,arcId:meta.arcId||null,arcTurn:meta.arcTurn||null,intent:meta.intent||null,worldKey:meta.worldKey||null,at:Date.now()};
     if(state.mind&&!meta.arcId&&!meta.engine){state.mind.arc=null;state.mind.lastArc=null;}
     state.lastSeenAt=Date.now();
     state.history=[current,...state.history].slice(0,30);
@@ -131,6 +139,7 @@
   }
   function init(opts){
     if(ready)return;getLevel=opts.level;emit=opts.emit;fallback=opts.fallback;ready=true;
+    if(window.edelWorld){weatherUI=window.edelWorld.createWeatherUI(document,navigator,(...args)=>fetch(...args),{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});weatherUI.init();}
     $('mind-enabled').checked=state.enabled;
     $('mind-enabled').onchange=()=>{state.enabled=$('mind-enabled').checked;save();schedule();};
     $('mind-favorite').onclick=()=>favorite(current);
@@ -138,8 +147,8 @@
     $('mind-favorites').onclick=()=>{mode='favorites';render();};
     $('mind-archive').addEventListener('toggle',()=>{render();schedule();});
     document.addEventListener('edel:complete',schedule);
-    document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();state.lastSeenAt=Date.now();save();}else if(home()){const c=context();if(state.enabled&&((c.sleeping&&current?.tag!=='sleep')||(!c.sleeping&&current?.tag==='sleep')))generate('greeting');else schedule();}});
-    window.addEventListener('pagehide',stop);
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();weatherUI?.pause();state.lastSeenAt=Date.now();save();}else if(home()){void weatherUI?.auto();const c=context();if(state.enabled&&((c.sleeping&&current?.tag!=='sleep')||(!c.sleeping&&current?.tag==='sleep')))generate('greeting');else schedule();}});
+    window.addEventListener('pagehide',()=>{stop();weatherUI?.pause();});
     window.addEventListener('pageshow',schedule);
     save();render();
   }
