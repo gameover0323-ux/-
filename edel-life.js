@@ -1,7 +1,7 @@
 'use strict';
 /* EM-03: local simulated life, bounded thought arcs; all dialogue is fictional and awaiting author review. */
 window.edelLife=(function lifeFactory(arcs){
- const VERSION='em03.1', DAY=86400000, TTL=8*60000, clamp=n=>Math.max(0,Math.min(100,n)), round=n=>Math.round(clamp(n));
+ const VERSION='em03.2', TTL=8*60000, clamp=n=>Math.max(0,Math.min(100,n)), round=n=>Math.round(clamp(n));
  const catalog={neutral:[],focused:[],bright:[],curious:[],calm:[],warm:[],playful:[],uneasy:[],sleepy:[],sleep:[]}; // Only author-approved paths may be registered here. Default portrait remains unchanged.
  const validPath=p=>typeof p==='string'&&/^assets\/characters\/[^/\\?#]+\.png$/iu.test(p);
  function resolvePortrait(emotion,level){
@@ -25,7 +25,7 @@ window.edelLife=(function lifeFactory(arcs){
   const stats={activity:t.activity,hunger:round(t.hunger)};
   for(const key of ['fatigue','sleepiness','mood','curiosity']){
    const prior=Number.isFinite(prev[key])?prev[key]:t[key];
-   stats[key]=round(prior+(t[key]-prior)*alpha);
+   stats[key]=clamp(prior+(t[key]-prior)*alpha);
   }
   // Sleep and awakening are hard state transitions; do not let smoothing keep a sleeping character awake.
   if(c.sleeping){stats.sleepiness=95;stats.curiosity=Math.min(stats.curiosity,20);}
@@ -56,7 +56,7 @@ window.edelLife=(function lifeFactory(arcs){
   if(!eligible(a,c,level)||step>=a[6].length){arc=null;a=null;step=0;}
   const continuing=!!a;
   if(!a){
-   if(!forceStart&&random()>(s.lastArc?.length?.valueOf()? .68:.58))return {line:null,state:{...s,arc:null,lastArc:null}};
+   if(!forceStart&&random()>(s.lastArc ? .68 : .58))return {line:null,state:{...s,arc:null,lastArc:null}};
    const candidates=arcs.filter(x=>eligible(x,c,level)&&x[6][0][mi].some(t=>safe(t,mode)&&!recent.has(t)));
    if(!candidates.length)return {line:null,state:{...s,arc:null}};
    const weights=candidates.map(x=>startWeight(x,s,history,c,kind));
@@ -72,8 +72,9 @@ window.edelLife=(function lifeFactory(arcs){
  }
  function decorate(line,s,c){
   let emotion='neutral';
-  if(c.sleeping||line.tag==='sleep')emotion='sleep';
-  else if(c.night||line.tag==='wake')emotion='sleepy';
+  if(line.tag==='wake'||line.tag==='night-talk'||line.tag==='night-awake')emotion='sleepy';
+  else if(c.sleeping||line.tag==='sleep')emotion='sleep';
+  else if(c.night)emotion='sleepy';
   else if(line.rule==='ghost')emotion='uneasy';
   else if(/^(shark|ceras|friend20)$/.test(line.rule||''))emotion='playful';
   else if(/^(lesson|lesson_review|stage)$/.test(line.rule||''))emotion='focused';

@@ -54,7 +54,9 @@
     if(life)state.mind=life.update(state.mind,c,now);
     let pool=[],tag='general';
     if(nightTalk){
-      state.awakeUntil=Date.now()+180000;save();
+      state.awakeUntil=now.getTime()+180000;
+      if(life)state.mind=life.update(state.mind,model.context(now,state.awakeUntil),now);
+      save();
       if(wasSleeping){pool=wake;tag='wake';}else{pool=['ふふっ、まだ起きているよ。どうしたんだい？','ん……君の話なら聞いているよ。','やぁ。もう少しだけ話そうか。'];tag='night-talk';}
     }else if(c.sleeping){pool=sleep;tag='sleep';}
     else if(c.night){pool=sleepy;tag='night-awake';}
@@ -92,7 +94,7 @@
     previousTopic=tag;
     const meta={tag,mode:kind,thought:false};
     if(c.night&&state.mind)state.mind.arc=null;
-    emit(line,life&&state.mind?life.decorate(meta,state.mind,c):meta);
+    emit(line,life&&state.mind?life.decorate(meta,state.mind,nightTalk?model.context(now,state.awakeUntil):c):meta);
   }
   function record(text,meta={}){
     current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',topic:meta.topic||null,rule:meta.rule||null,fragments:Array.isArray(meta.fragments)?meta.fragments:[],engine:meta.engine||null,condition:meta.condition||null,emotion:meta.emotion||null,activity:meta.activity||null,arcId:meta.arcId||null,arcTurn:meta.arcTurn||null,intent:meta.intent||null,at:Date.now()};

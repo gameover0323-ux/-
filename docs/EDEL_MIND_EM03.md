@@ -8,3 +8,6 @@
 - Simulated 7 days at 30-second steps (20160 steps), low/high friendship and mixed solo/talk, including sleep. Arc outputs 11528; completed 3826; continuations 7664, of which talk 1218; all 19 arc families reached; recent-30 exact repeats 0. Verified state bounds, eligibility, sleep, time/meal/period invalidation, talk continuation and default portrait. JS syntax checked. No physical phone or live Pages test.
 ## Pending
 - Real expression artwork and topic-linked thought photos; richer activity/schedules, deeper conversation, fine-tuning. Next EM-04 date/holiday/birthday/weather. EM-05/06 review and learning. All new timings, weights and fictional text provisional.
+
+## em03.2 follow-up
+- Retained fractional internal state so 30-second updates can change values gradually; fixed wake emotion to sleepy instead of sleep. Reran final 7-day simulation (20160 steps): 11917 arc outputs, 3947 completed, 7916 continuations (1353 talk), 2141 normal grammar lines, 6102 sleep checks, 0 exact recent repeats; 19 arc families. No live browser test.
