@@ -43,7 +43,7 @@ begin
  or p_rule is null or char_length(p_rule)>160
  or p_topic is null or char_length(p_topic)>80
  or p_fragments is null or cardinality(p_fragments)>12
- or exists(select 1 from unnest(p_fragments) f where f is null or char_length(f)>180)
+ or exists(select 1 from unnest(p_fragments) as f(value) where value is null or char_length(value)>180)
  or p_kind is null or p_kind not in ('favorite','report')
  or p_reason is null or (p_kind='favorite' and p_reason<>'')
  or (p_kind='report' and p_reason not in ('voice','personality','fact','context','other'))
@@ -70,7 +70,7 @@ create or replace function public.edel_feedback_admin_list_v045(p_state text def
 returns jsonb language plpgsql stable security definer set search_path='' as $$
 declare result jsonb;
 begin
- if public.hall_admin_v032() is distinct from true then raise exception 'Administrator required';end if;
+ if auth.uid() is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.hall_admin_v032() is distinct from true then raise exception 'Administrator required';end if;
  if p_state is null or p_state not in ('all','pending','adopted','held','rejected') or p_offset is null or p_offset<0 or p_offset>10000 then raise exception 'Invalid filter';end if;
  select coalesce(jsonb_agg(to_jsonb(q) order by q.report_count desc,q.favorite_count desc,q.created_at desc,q.id),'[]'::jsonb) into result
  from (select l.id,l.body,l.mode,l.engine,l.rule_id,l.topic,l.fragments,l.state,l.reason,l.revision,l.created_at,l.reviewed_at,
@@ -89,7 +89,7 @@ end;$$;
 create or replace function public.edel_feedback_admin_decide_v045(p_id uuid,p_state text,p_reason text,p_expected integer)
 returns boolean language plpgsql security definer set search_path='' as $$
 begin
- if public.hall_admin_v032() is distinct from true then raise exception 'Administrator required';end if;
+ if auth.uid() is null or (auth.jwt()->>'is_anonymous') is distinct from 'false' or public.hall_admin_v032() is distinct from true then raise exception 'Administrator required';end if;
  if p_id is null or p_expected is null or p_state is null or p_state not in ('pending','adopted','held','rejected')
  or p_reason is null or char_length(p_reason)>500 or (p_state='rejected' and char_length(btrim(p_reason))=0) then raise exception 'Invalid decision';end if;
  update edel_mind_private.lines set state=p_state,reason=btrim(p_reason),revision=revision+1,reviewed_at=now()

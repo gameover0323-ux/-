@@ -21,7 +21,7 @@ window.edelFeedbackAdmin=(function adminFactory(){
       busy=true;controls();
       try{const ok=await rpc('edel_feedback_admin_decide_v045',{p_id:r.id,p_state:state,p_reason:reason.value.trim(),p_expected:r.revision});if(ok!==true)throw Error('競合');if(active&&job===epoch){busy=false;await load();}}
       catch{if(active&&job===epoch)status('更新できませんでした。再取得して確認してください。');}
-      finally{busy=false;if(active)controls();}
+      finally{if(job===epoch){busy=false;if(active)controls();}}
      };card.append(b);}
     root.append(card);
    }

@@ -17,8 +17,8 @@ window.edelFeedback=(function feedbackFactory(){
   const controls=()=>{$('mind-feedback-send').disabled=busy||!pending||(!session&&!token);$('mind-feedback-auth').disabled=busy;$('mind-feedback-cancel').disabled=false;};
   function setEnabled(v){
    enabled=!!v;try{store.setItem(KEY,enabled?'yes':'no');}catch{}
-   epoch++;if(!enabled&&pending?.kind==='favorite')pending=null;
-   if(!enabled){$('mind-feedback-preview').textContent='';if(!pending)$('mind-feedback-work').hidden=true;}
+   if(pending?.kind==='favorite'){epoch++;if(!enabled)pending=null;}
+   if(!enabled&&!pending){$('mind-feedback-preview').textContent='';$('mind-feedback-work').hidden=true;}
    status(enabled?'新しく登録するお気に入りだけを共有します。':'お気に入りは端末内にだけ保存します。');controls();
   }
   function loadScript(url,check){
@@ -79,6 +79,7 @@ window.edelFeedback=(function feedbackFactory(){
   }
   async function favorite(item){
    if(!enabled||busy||pending)return;
+   $('mind-feedback-reason-wrap').hidden=true;
    if(!open(item,'favorite',''))return;
    const entry=pending,job=epoch;busy=true;controls();
    try{await prepare();if(job!==epoch||entry!==pending||!enabled)return;if(session){busy=false;await send();}else status('初回のみ匿名認証が必要です。認証後に送信してください。');}
@@ -87,6 +88,7 @@ window.edelFeedback=(function feedbackFactory(){
   }
   function report(item){
    if(!item||busy)return;
+   if(pending){$('mind-feedback-panel').open=true;status('送信待ちの評価を送信するか、取り消してから次の報告を選んでください。');return;}
    // Do not submit automatically; the displayed text and reason require an explicit final click.
    const select=$('mind-feedback-reason');select.value='personality';
    if(!open(item,'report',select.value))return;
@@ -102,7 +104,7 @@ window.edelFeedback=(function feedbackFactory(){
    $('mind-feedback-cancel').onclick=()=>{epoch++;pending=null;$('mind-feedback-work').hidden=true;$('mind-feedback-preview').textContent='';status('送信待ちを取り消しました。送信済みの評価は残ります。');controls();};
    status(enabled?'新しいお気に入りの共有がONです。':'お気に入りの共有はOFFです。');controls();
   }
-  return {init,favorite:item=>{$('mind-feedback-reason-wrap').hidden=true;return favorite(item);},report,setEnabled};
+  return {init,favorite,report,setEnabled};
  }
  return {payload,createUI,reasons};
 })();
