@@ -16,7 +16,7 @@ window.cerasEncounter=(function encounterFactory(){
   $('ceras-progress').textContent=progress?'遭遇 '+progress.total+' 回／通常遭遇 '+progress.normal+' 回（猛者条件：通常10回＋初回達成）':enabled?'遭遇称号は匿名アカウント認証後に確認できます。':legacy?'新しい遭遇称号はSQL設定後に有効になります。':'セラスの状態を確認できません。';
  }
  const rpc=async(n,p={})=>{const r=await client.rpc(n,p);if(r.error)throw r.error;return r.data;};
- async function ready(name){try{const r=await fetch(BASE+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:'{}',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout?.(5000)});return r.ok&&(await r.json())===true;}catch{return false;}}
+ async function ready(name){try{const r=await fetch(BASE+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:'{}',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(5000):undefined});return r.ok&&(await r.json())===true;}catch{return false;}}
  async function refresh(){if(refreshing)return;refreshing=true;try{
   enabled=await ready('ceras_ready_v061');legacy=!enabled&&await ready('ceras_ready_v056');
   if(!enabled&&!legacy){account='error';return;}

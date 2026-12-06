@@ -74,7 +74,7 @@ begin
  perform pg_advisory_xact_lock(hashtextextended(u::text,61061));
  select * into r from public.ceras_rolls_v061 where user_id=u;
  if found and r.last_roll>t-interval '1 second' then return jsonb_build_object('hit',false);end if;
- if random()<case when p_boost is true then 0.25 else 0.01 end then v:=gen_random_uuid();end if;
+ if random() < (case when p_boost is true then 0.25 else 0.01 end) then v:=gen_random_uuid();end if;
  insert into public.ceras_rolls_v061(user_id,last_roll,ticket,mode,expires_at) values(u,t,v,case when p_boost is true then 'kanazawa' else 'normal' end,t+interval '10 minutes')
  on conflict(user_id) do update set last_roll=excluded.last_roll,ticket=excluded.ticket,mode=excluded.mode,expires_at=excluded.expires_at;
  return jsonb_build_object('hit',v is not null,'ticket',v);
