@@ -31,7 +31,7 @@ window.edelDialogue=(function dialogueFactory(){
  const free=[
  ['meal','今日は何を食べたのかな？'],['meal','今日のお昼は何にしたんだい？'],['meal','君はどんな食事を楽しんだんだい？'],
  ['meal_preference','あなたはいつも何を頼むんだい？'],['meal_preference','君ならどんな品を選ぶんだい？'],['meal_preference','君はどんな冬の料理が好きかな？'],['meal_preference','君はどんな手作り料理が好きなんだい？'],['meal_preference','君ならお弁当に何を入れるんだい？'],
- ['day','君の今日の一日はどうだったのかな？'],['day','今日はどんな一日だったかな？'],['music','君はどんな曲を聴くのが好きなんだい？'],['music','君は一曲の中で、どんな音に惹かれるんだい？'],['book','君はどんな物語に惹かれるんだい？'],['opinion','君はどう思うんだい？'],['opinion','あなたはどう思う？'],['opinion','君はどう思う？'],['food_opinion','君は牛丼のどの部分を一番楽しんでいるんだい？'],['food_opinion','君は牛丼のどこが好きなんだい？'],['flavor_balance','君ならどんなバランスが好みかな？'],['meal_preference','君はどんなイタリアンが好きなんだい？'],['meal_preference','君はどんなハンバーガーが好みなんだい？'],['exercise','君はどんな運動が好きかな？'],['opinion','君ならどんなところに注目するかな？'],['opinion','君ならどんなふうに受け取るかな？'],['opinion','君ならサメをどんな場所に登場させるかな？'],['opinion','君ならどんなサメ映画を考えるかな？'],['opinion','君ならどんな味付けにするんだい？'],['opinion','君はこの後どんなふうに過ごすつもりかな？']
+ ['day','君の今日の一日はどうだったのかな？'],['day','今日はどんな一日だったかな？'],['music','君はどんな曲を聴くのが好きなんだい？'],['music_sound','君は一曲の中で、どんな音に惹かれるんだい？'],['book','君はどんな物語に惹かれるんだい？'],['opinion','君はどう思うんだい？'],['opinion','あなたはどう思う？'],['opinion','君はどう思う？'],['food_opinion','君は牛丼のどの部分を一番楽しんでいるんだい？'],['food_opinion','君は牛丼のどこが好きなんだい？'],['flavor_balance','君ならどんなバランスが好みかな？'],['italian','君はどんなイタリアンが好きなんだい？'],['burger_preference','君はどんなハンバーガーが好みなんだい？'],['exercise','君はどんな運動が好きかな？'],['opinion','君ならどんなところに注目するかな？'],['opinion','君ならどんなふうに受け取るかな？'],['opinion','君ならサメをどんな場所に登場させるかな？'],['opinion','君ならどんなサメ映画を考えるかな？'],['opinion','君ならどんな味付けにするんだい？'],['opinion','君はこの後どんなふうに過ごすつもりかな？']
  ];
  const normalize=s=>String(s??'').normalize('NFKC').trim().replace(/\s+/g,' ');
  const clean=s=>normalize(s).replace(/\?/g,'？');
@@ -68,19 +68,39 @@ window.edelDialogue=(function dialogueFactory(){
   meat:'牛肉か。ふふっ、たれの染みた牛肉の味わいもいいものだね。',
   onion:'玉ねぎか。ふふっ、あの甘みと食感も欠かせないね。',
   sauce:'たれか。ふふっ、牛肉や玉ねぎ、それからご飯を結びつける味わいだものね。',
-  all:'ふふっ、なるほど。それぞれの味が合わさってこその牛丼だものね。'
+  all:'ふふっ、なるほど。それぞれの味が合わさってこその牛丼だものね。',
+  ginger:'おや、紅しょうがか。ふふっ、牛丼の甘辛いたれに紅しょうがの酸味が加わるのもいいものだね。',
+  ichimi:'一味か。ふふっ、唐辛子の辛さで味わいが変わるのも面白いね。',
+  shichimi:'七味か。ふふっ、辛さだけでなく香りにも個性があるね。',
+  spicy:'おや、辛さを楽しむ方なんだね。ふふっ、好みに合わせて味を変えるのもいいじゃないか。'
  };
  function beefFocus(raw){
   let s=normalize(raw).replace(/[\s。、！!]+$/g,'').replace(/\s/g,'').replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
   if(!s||/ない|嫌|苦手|じゃなく|ではなく|以外|[？?]|かも|迷|だった|より|食べたい|わから|分から|秘密|内緒|特に/.test(s))return null;
   s=s.replace(/(?:が一番好き(?:です|だよ|かな)?|が好き(?:です|だよ|かな)?|が一番|がいい(?:です|かな)?|です|だよ|だなぁ?|かな|ですね|だね)$/,'');
   if(/^(?:ごはん|ご飯|お米|米|白米|白飯|新米|らいす|味しみご飯|味しみごはん|味の染みたご飯|味のしみたごはん|たれご飯|たれごはん|(?:たれ|つゆ|味)(?:が|の)?(?:染み|しみ)(?:込んだ|こんだ|た)(?:ご飯|ごはん|お米|米))$/.test(s))return 'rice';
+  const topping='(?:紅(?:生姜|しょうが)|べにしょうが|一味(?:唐辛子|とうがらし)?|いちみ|七味(?:唐辛子|とうがらし)?|しちみ)';
+  const t=s.match(new RegExp('^(?:たっぷりの|大量の)?('+topping+')(?:派|たっぷり|多め|(?:を|は)(?:大量に|たっぷり|しこたま|多めに|山盛りに)?(?:乗せる|のせる|かける|入れる|載せる|楽しむ)|と牛丼の(?:調和|組み合わせ|はーもにー)|と牛丼を合わせた(?:はーもにー|味))?$'));
+  if(t)return /紅|べに/.test(t[1])?'ginger':/一味|いちみ/.test(t[1])?'ichimi':'shichimi';
+  if(/^(?:辛党|辛いもの|辛さ|唐辛子|とうがらし)$/.test(s))return 'spicy';
   if(/^(?:牛肉|お肉|肉|牛|おにく|にく)$/.test(s))return 'meat';
   if(/^(?:玉ねぎ|玉葱|たまねぎ|ねぎ|長ねぎ)$/.test(s))return 'onion';
   if(/^(?:たれ|つゆ|汁|味付け|味つけ)$/.test(s))return 'sauce';
   if(/^(?:全部|全体|全て|すべて|どれも|全部の組み合わせ|一体感|調和|ばらんす|組み合わせ|具材の調和|具材の組み合わせ|具材が合わさる部分|具材の合わさる部分|牛肉と玉ねぎとご飯|牛肉と玉ねぎとごはん)$/.test(s))return 'all';
   return null;
  }
+ const italianIds=new Set('pasta pizza risotto doria gratin lasagna napolitan carbonara bolognese carpaccio caprese bruschetta focaccia grissini garlic_toast minestrone acquapazza antipasto gnocchi penne fusilli ravioli fettuccine tagliatelle linguine peperoncino arrabbiata vongole pescatore genovese amatriciana puttanesca pomodoro cacio_pepe tarako_pasta mushroom_pasta tomato_pasta cream_pasta margherita quattro marinara calzone milan_doria egg_doria shrimp_salad arrosticini spicy_chicken escargot mussels spinach_saute carrot_salad pea_salad onion_soup zupa tiramisu pannacotta gelato affogato italian_pudding espresso cappuccino caffe_latte limonata prosciutto salami pancetta'.split(' '));
+ function italianFood(a){return a.kind==='food'&&a.foods.length>0&&a.foods.every(id=>italianIds.has(id));}
+ const contextual={
+ music:[[/^(?:ロック|ポップス|J[- ]?POP|クラシック|ジャズ|アニソン|アイドルソング|バラード|演歌|ボカロ)(?:系|です|だよ|が好き)?[。！!]*$/i,'ふふっ、そのジャンルにも様々な曲があるね。君がどんなところに惹かれるのか興味があるよ。']],
+ music_sound:[[/^(?:歌声|ボーカル|メロディー|旋律|ベース|ギター|ドラム|ピアノ|弦楽器|リズム|ハーモニー|コーラス|伴奏|歌詞)(?:です|だよ|が好き)?[。！!]*$/,'おや、そこに耳を傾けるんだね。ふふっ、一曲の中にもいろいろな発見があるものだ。']],
+ book:[[/^(?:ミステリー|推理小説|ファンタジー|SF|恋愛|冒険|歴史|ホラー|青春|漫画|マンガ|小説)(?:もの|作品|です|だよ|が好き)?[。！!]*$/i,'ふふっ、物語の世界に触れるのは面白いね。君が惹かれる作品もいつか聞いてみたいな。']],
+ exercise:[[/^(?:散歩|ウォーキング|ランニング|ジョギング|水泳|筋トレ|ダンス|自転車|サイクリング|野球|サッカー|テニス|バドミントン|バスケ|バスケットボール|卓球|ヨガ|ストレッチ|ステッパー)(?:です|だよ|が好き)?[。！!]*$/,'ふふっ、身体を動かす楽しみ方もいろいろあるものだね。']],
+ burger_preference:[[/^(?:チーズバーガー|てりやき(?:バーガー)?|照り焼き(?:バーガー)?|ダブルチーズ(?:バーガー)?|ビーフバーガー|チキンバーガー|フィッシュバーガー|シンプルなもの)(?:です|だよ|が好き)?[。！!]*$/,'おや、ふふっ、バンズと具材の組み合わせを考えるのは楽しいね。']],
+ flavor_balance:[[/^(?:甘辛|甘め|辛め|薄味|濃い味|濃いめ|あっさり|さっぱり|こってり|塩味|甘さ|辛さ|酸味|素材の味|バランス|ほどほど)(?:です|だよ|が好き)?[。！!]*$/,'なるほど。ふふっ、味のバランスを考えるのも料理の楽しみのひとつだね。']],
+ opinion:[[/^(?:いいと思う|良いと思う|面白い|面白いと思う|そう思う|同感|賛成|好き|楽しそう)(?:よ|です|だよ)?[。！!]*$/,'ふふっ、そう思ってくれるんだね。君の考えも聞けて嬉しいよ。'],[/^(?:そうは思わない|違うと思う|反対|苦手|嫌い)(?:よ|です|だよ)?[。！!]*$/,'そうか。ふふっ、違う見方があるのも興味深いね。']]
+ };
+ function contextualReply(id,s){return contextual[id]?.find(([re])=>re.test(s))?.[1]||null;}
  function respond(q,answer,policy=null){
   if(!q)return null;
   let text,rule='reply:'+q.id;
@@ -94,7 +114,10 @@ window.edelDialogue=(function dialogueFactory(){
    else if(q.id==='food_opinion'){
     const focus=beefFocus(s);if(focus)text=focusReplies[focus];
     else if(a.kind==='negative')text='そうか。ふふっ、好みというのは人それぞれだものね。';
-   }else if(q.id==='flavor_balance'&&a.kind==='food')text='ふふっ、具材の組み合わせも味わいを考える上で大切だね。';
+   }else if(contextualReply(q.id,s))text=contextualReply(q.id,s);
+   else if(q.id==='italian'&&italianFood(a))text=a.foods.length===1?window.edelFood.reply(a.foods[0]):'ふふっ、何品か組み合わせて楽しむのもいいものだね。';
+   else if(q.id==='burger_preference'&&a.kind==='food'&&a.foods.includes('burger'))text=foodReplies.burger;
+   else if(q.id==='flavor_balance'&&a.kind==='food')text='ふふっ、具材の組み合わせも味わいを考える上で大切だね。';
    else if(q.id==='meal'||q.id==='meal_preference'){
     if(a.kind==='not_eaten'&&q.id==='meal')text='おや、まだ食事をしていないのかな。無理なく食べられる時に楽しもうじゃないか。';
     else if(a.kind==='negative')text='おや、そうなんだね。ふふっ、食事の話は奥が深いね。';
@@ -120,5 +143,5 @@ window.edelDialogue=(function dialogueFactory(){
   const pool=starters.map((text,i)=>({text,rule:'question:starter:'+i,fragments:['question:starter:'+i],mode:'talk',tag:'question',engine:VERSION,topic:'交流',emotion:'curious',thought:false})).filter(x=>!history.some(h=>h.text===x.text)&&!policy?.ban(x));
   return pool.length?pool[Math.floor(r()*pool.length)]:null;
  }
- return {VERSION,question,analyze,respond,starter,normalize,beefFocus};
+ return {VERSION,question,analyze,respond,starter,normalize,beefFocus,italianFood,contextualReply,catalog:()=>[...yes,...choices,...free].map(([id,text])=>({id,text}))};
 })();

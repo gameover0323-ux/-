@@ -8,12 +8,40 @@ window.edelConversation=(function conversationFactory(base){
    ['plain','そのまま','ふふっ、牛肉と玉ねぎ、それからお米。その調和を楽しむのもいいものだね。','beef_focus'],
    ['egg','卵','卵か。ふふっ、味わいがまろやかになりそうだね。','beef_focus'],
    ['onion','ねぎ・玉ねぎ','おや、ねぎを加えたんだね。食感や香りの違いも面白そうだ。','beef_focus'],
+   ['ginger','紅しょうが','ふふっ、紅しょうがの風味が加わるとまた違った味わいになるね。','beef_focus'],
+   ['ichimi','一味','一味か。ふふっ、辛さのアクセントも面白いね。','beef_focus'],
+   ['shichimi','七味','七味か。香りと辛さが加わるのもいいものだね。','beef_focus'],
    ['other','その他','ふふっ、牛丼にもいろいろな楽しみ方があるね。','beef_focus']]],
   beef_focus:['牛丼の味では、君はどの部分に惹かれるかな？',[
    ['meat','牛肉','ふふっ、牛肉の味わいは欠かせないね。'],
    ['onion','玉ねぎ','玉ねぎか。私もあの甘みには惹かれるよ。'],
    ['rice','ご飯','おや、お米に注目するんだね。たれの染みたご飯も美味しいものだ。','beef_rice'],
-   ['all','全部','ふふっ、それぞれが合わさってこその一杯だものね。']]],
+   ['all','全部','ふふっ、それぞれが合わさってこその一杯だものね。'],
+   ['ginger','紅しょうが','ふふっ、紅しょうがと牛丼の調和もいいものだね。','beef_ginger'],
+   ['ichimi','一味','ふふっ、唐辛子の辛さで味が変わるのも興味深いね。','beef_spice'],
+   ['shichimi','七味','ふふっ、辛さだけでなく香りも楽しめるね。','beef_spice']]],
+  beef_ginger:['紅しょうがは、どんなところが好みかな？',[
+   ['acid','酸味','ふふっ、甘辛いたれに酸味が加わると味わいも変わるね。'],
+   ['texture','食感','おや、紅しょうがの歯ごたえにも注目するんだね。'],
+   ['balance','牛丼との調和','ふふっ、単独ではなく牛丼との組み合わせが魅力なんだね。'],
+   ['other','その他','ふふっ、楽しみ方は人それぞれだものね。']]],
+  beef_spice:['唐辛子のどんなところが好みかな？',[
+   ['heat','辛さ','ふふっ、辛さのアクセントに惹かれるんだね。'],
+   ['aroma','香り','おや、香りにも注目しているんだね。'],
+   ['balance','牛丼との調和','ふふっ、辛さと甘辛いたれの調和を楽しむのもいいものだね。'],
+   ['other','その他','なるほど。ふふっ、好みに合わせて楽しもうじゃないか。']]],
+  italian_style:['イタリアンではどんな料理を楽しむことが多いかな？',[
+   ['pasta','パスタ','ふふっ、麺とソースの組み合わせを考えるのは楽しいね。','italian_pasta'],
+   ['pizza','ピザ','ピザか。ふふっ、具材と生地の組み合わせにも魅力があるね。'],
+   ['rice','ドリア・リゾット','おや、ご飯ものか。ソースやチーズとの相性も面白いね。'],
+   ['side','前菜・肉料理','ふふっ、いろいろな料理を組み合わせるのもいいものだね。'],
+   ['sweet','デザート','ふふっ、食後の甘いものも楽しみのひとつだね。']]],
+  italian_pasta:['パスタなら、どんな味付けに惹かれるかな？',[
+   ['tomato','トマト系','ふふっ、トマトの酸味と旨味を楽しめるね。'],
+   ['cream','クリーム系','ふふっ、まろやかなソースもいいものだね。'],
+   ['oil','オイル系','おや、素材の香りが引き立つ味付けもいいね。'],
+   ['meat','ミートソース系','ふふっ、お肉の味わいと麺の組み合わせも面白いね。'],
+   ['other','その他','ふふっ、パスタにも様々な楽しみ方があるからね。']]],
   beef_rice:['ご飯のどんなところに惹かれるのかな？',[
    ['sauce','たれの染みた味','ふふっ、牛肉や玉ねぎの味が移ったご飯は、また格別だね。'],
    ['grain','お米そのもの','おや、お米そのものに注目するんだね。ふふっ、一粒一粒の味わいも大切だ。'],
@@ -101,7 +129,7 @@ window.edelConversation=(function conversationFactory(base){
   const n=nodes[id];if(!Object.hasOwn(nodes,id))return null;
   return {id,type:n[1]?'choice':'text',prompt:n[2],options:n[1]?.map(([v,l,t])=>[v,l,t]),followup:true};
  }
- const foodNext={beef:'beef_topping',ramen:'ramen_flavor',curry:'curry_heat',burger:'burger_style',tofu:'tofu_style',cold_tofu:'tofu_condiment',hot_tofu:'tofu_condiment'};
+ const foodNext={ramen_shoyu:'ramen_rich',ramen_miso:'ramen_rich',ramen_salt:'ramen_rich',ramen_pork:'ramen_rich',beef:'beef_topping',ramen:'ramen_flavor',curry:'curry_heat',burger:'burger_style',tofu:'tofu_style',cold_tofu:'tofu_condiment',hot_tofu:'tofu_condiment'};
  const affirmative={prepare:'prep_detail',shark:'shark_title',walk:'walk_detail',cook:'cook_detail',exercise:'exercise_detail',hungry:'meal_plan',music:'music_detail'};
  function knownShark(s){return /^(?:ジョーズ|JAWS|シャークネード|メガロドン|MEG(?: ザ・モンスター)?|ディープ・ブルー)(?:[ 　]*(?:です|だよ|かな|が好き|が印象に残った|を観た|を見た))?[。！!]*$/i.test(s);}
  function detail(raw){
@@ -120,7 +148,9 @@ window.edelConversation=(function conversationFactory(base){
   }
   const a=detail(answer),s=base.normalize(answer);
   if(['pass','empty','negative','question'].includes(a.kind))return null;
-  if(q.id==='food_opinion')return base.beefFocus(answer)==='rice'?'beef_rice':null;
+  if(q.id==='food_opinion')return ({rice:'beef_rice',ginger:'beef_ginger',ichimi:'beef_spice',shichimi:'beef_spice',spicy:'beef_spice'})[base.beefFocus(answer)]||null;
+  if(q.id==='italian'&&base.italianFood(a))return a.foods.length===1&&window.edelFood?.get(a.foods[0])?.group==='noodle'?'italian_pasta':'italian_style';
+  if(q.id==='burger_preference'&&(base.contextualReply(q.id,s)||a.kind==='food'&&a.foods.includes('burger')))return 'burger_style';
   if(q.id==='meal'){
    if(a.kind==='not_eaten'||a.kind==='wish')return 'meal_plan';
    if(a.kind==='food')return a.foods.length===1?(foodNext[a.foods[0]]||'meal_detail'):'meal_detail';
@@ -129,7 +159,7 @@ window.edelConversation=(function conversationFactory(base){
   if(q.id==='meal_preference'&&a.kind==='food')return a.foods.length===1&&a.foods[0]==='burger'?'burger_style':'meal_plan';
   if(q.id==='meal_clarify'&&a.kind==='food')return a.foods.length===1?(foodNext[a.foods[0]]||'meal_detail'):'meal_detail';
   if(q.id==='shark_title'&&a.kind==='unknown'&&knownShark(s))return 'shark_scene';
-  if(q.id==='music'&&a.kind==='unknown'&&s.length<=65)return 'music_detail';
+  if((q.id==='music'||q.id==='music_sound')&&base.contextualReply(q.id,s))return 'music_detail';
   if(q.id==='day'&&!/ない|なかった|じゃない|ではない|わけでは|昨日|明日|[？?]/.test(s)){
    if(/疲れ|つかれ|大変|しんど|辛い|つらい|悲し/.test(s))return 'day_rest';
    if(/楽しかった|楽しい|嬉しかった|嬉しい|うれしい|良かった|よかった/.test(s))return 'day_good';
