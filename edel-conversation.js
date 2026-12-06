@@ -82,6 +82,7 @@ window.edelConversation=(function conversationFactory(base){
    ['herbs','薬味','おや、薬味か。香りや食感にも変化が出るね。'],
    ['plain','そのまま','ふふっ、豆腐そのものの味を楽しむのもいいものだね。'],
    ['other','その他','ふふっ、料理に合わせて考えるのも面白いね。']]],
+  ...{"meal_category_vegetables":["野菜なら、どんなふうにいただきたいかな？",[["raw","サラダ・生野菜","ふふっ、みずみずしい野菜もいいものだね。"],["cooked","炒め物・焼き野菜","火を通すと味わいも変わるからね。"],["soup","煮物・汁物","ふふっ、野菜の旨味が溶け込むのもいいね。"],["undecided","まだ決めていない","ふふっ、ゆっくり決めればいいじゃないか。"],["other","その他","ふふっ、君の気分に合うものが見つかるといいね。"]]],"meal_category_meat":["牛肉、豚肉、鶏肉なら、今はどれがいいかな？",[["beef","牛肉","ふふっ、牛肉か。牛丼も候補に入りそうだね。"],["pork","豚肉","豚肉か。味付けにもいろいろな選択肢があるね。"],["chicken","鶏肉","鶏肉か。焼いたり煮たり、楽しみ方も様々だね。"],["undecided","まだ決めていない","ふふっ、ゆっくり決めればいいじゃないか。"],["other","その他","ふふっ、君の気分に合うものが見つかるといいね。"]]],"meal_category_fish":["焼き魚やお刺身、煮魚ならどれが食べたいかな？",[["grilled","焼き魚","ふふっ、香ばしく焼いた魚もいいものだね。"],["raw","刺身","お刺身か。素材の味わいを楽しめそうだね。"],["simmered","煮魚","ふふっ、煮汁と魚の味の調和も楽しみだね。"],["undecided","まだ決めていない","ふふっ、ゆっくり決めればいいじゃないか。"],["other","その他","ふふっ、君の気分に合うものが見つかるといいね。"]]],"meal_category_instant":["どんな種類の麺が食べたい気分かな？",[["ramen","ラーメン","ふふっ、スープの味を選ぶのも楽しいね。"],["udon","うどん・そば","おや、和風のだしもいいものだね。"],["yakisoba","焼きそば","ふふっ、ソースの香りも魅力だね。"],["undecided","まだ決めていない","ふふっ、ゆっくり決めればいいじゃないか。"],["other","その他","ふふっ、君の気分に合うものが見つかるといいね。"]]],"meal_category_noodles":["ラーメン、うどん、パスタならどれが今の気分かな？",[["ramen","ラーメン","ふふっ、スープにもいろいろな個性があるね。"],["udon","うどん・そば","ふふっ、だしと麺の調和もいいものだ。"],["pasta","パスタ","おや、パスタか。ソースを選ぶ楽しみもあるね。"],["undecided","まだ決めていない","ふふっ、ゆっくり決めればいいじゃないか。"],["other","その他","ふふっ、君の気分に合うものが見つかるといいね。"]]],"meal_category_rice":["丼もの、おにぎり、定食ならどれがいいかな？",[["bowl","丼もの","ふふっ、一杯にいろいろな味が詰まっているね。"],["riceball","おにぎり","具を選ぶのも楽しみのひとつだね。"],["set","定食","ふふっ、いくつかの料理を組み合わせるのもいいね。"],["undecided","まだ決めていない","ふふっ、ゆっくり決めればいいじゃないか。"],["other","その他","ふふっ、君の気分に合うものが見つかるといいね。"]]],"meal_category_italian":["パスタやピザ、ご飯ものなら何がいいかな？",[["pasta","パスタ","ふふっ、ソースを考えるのも楽しいね。"],["pizza","ピザ","具材と生地の組み合わせもいいね。"],["rice","ドリア・リゾット","ふふっ、ソースとお米の調和も楽しみだね。"],["undecided","まだ決めていない","ふふっ、ゆっくり決めればいいじゃないか。"],["other","その他","ふふっ、君の気分に合うものが見つかるといいね。"]]]},
   meal_plan:['今はどんなものをいただきたい気分かな？',null,'料理や食べたいもの'],
   meal_detail:['その食事はどんなところが印象に残ったのかな？',[
    ['taste','味','ふふっ、美味しさにもいろいろな形があるものだね。'],
@@ -147,6 +148,13 @@ window.edelConversation=(function conversationFactory(base){
    return null;
   }
   const a=detail(answer),s=base.normalize(answer);
+  const category=base.mealCategoryReply(q,s)&&base.mealCategory(s);
+  if(category){
+   const past=['meal','meal_clarify'].includes(q.id)&&!/食べたい|にしたい|がいい|の気分|にしよう/.test(s);
+   if(past)return q.id==='meal'?'meal_clarify':null;
+   if(['meal_plan','meal_desire','meal_preference'].includes(q.id))return Object.hasOwn(nodes,'meal_category_'+category)?'meal_category_'+category:null;
+   return null;
+  }
   if(['pass','empty','negative','question'].includes(a.kind))return null;
   if(q.id==='food_opinion')return ({rice:'beef_rice',ginger:'beef_ginger',ichimi:'beef_spice',shichimi:'beef_spice',spicy:'beef_spice'})[base.beefFocus(answer)]||null;
   if(q.id==='italian'&&base.italianFood(a))return a.foods.length===1&&window.edelFood?.get(a.foods[0])?.group==='noodle'?'italian_pasta':'italian_style';
@@ -174,11 +182,14 @@ window.edelConversation=(function conversationFactory(base){
   }
   const s=base.normalize(answer).slice(0,160),a=detail(s);if(!s)return null;
   let t='ふふっ、話してくれてありがとう。君の答えをもっと上手に理解できるようになりたいね。';
-  if(a.kind==='pass')t='ふふっ、無理に答えなくても構わないよ。';
+  const broad=base.mealCategoryReply(q,s);
+  if(broad)t=broad;
+  else if(a.kind==='pass')t='ふふっ、無理に答えなくても構わないよ。';
   else if(a.kind==='question')t='おや、私への質問かな？ まだ上手に答えられないこともあるんだ。';
   else if(q.id==='shark_title'&&a.kind==='unknown')t=knownShark(s)?'おや、その作品か。ふふっ、君がどんなところに惹かれたのか興味があるね。':'ふふっ、作品について話してくれてありがとう。まだ作品名まではうまく理解できないんだ。';
   else if(['meal_plan','cook_detail','meal_clarify'].includes(q.id)&&a.kind==='food')t=a.foods.length===1&&window.edelFood?.reply(a.foods[0])||'ふふっ、料理の話を聞くと、いろいろな組み合わせを考えたくなるね。';
   else if(q.id==='meal_plan'&&a.kind==='wish')t='ふふっ、食べたいものを考える時間も楽しいね。';
+  else if(['meal_plan','cook_detail','meal_clarify'].includes(q.id)&&a.kind==='negative')t='そうか。ふふっ、好みに合うものを選べるといいね。';
   else if(q.id==='exercise_detail'&&a.kind==='unknown'&&/^(?:散歩|ウォーキング|ランニング|ジョギング|水泳|筋トレ|ダンス|自転車|サイクリング|野球|サッカー|テニス)(?:です|だよ|かな|をする)?[。！!]*$/.test(s))t='おや、ふふっ、身体を動かす楽しみ方もいろいろあるものだね。';
   return make(t,'reply:follow:'+q.id+':'+a.kind);
  }

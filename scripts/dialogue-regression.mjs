@@ -22,3 +22,17 @@ const result=(function verify(w){
  return {aliasTests,rootTests,nodeTests,semanticTests,roots:d.catalog().length,nodes:c.nodes.length,food:f.count,aliases:f.aliasCount,fields:p.fieldCount};
 })(w);
 console.log(JSON.stringify(result,null,2));
+
+console.log('Broad meal category tests:',(function categoryRegression(w){
+ const A=(v,m)=>{if(!v)throw Error(m)},d=w.edelDialogue,c=w.edelConversation;
+ const q=c.question('meal_plan'),root=d.question('どんなものが食べたいのかな？',{mode:'talk'}),past=d.question('今日は何を食べたのかな？',{mode:'talk'});
+ let count=0;
+ for(const [s,id,next] of [['野菜','vegetables','meal_category_vegetables'],['野菜が食べたい','vegetables','meal_category_vegetables'],['肉','meat','meal_category_meat'],['お肉かな','meat','meal_category_meat'],['魚','fish','meal_category_fish'],['魚介類','fish','meal_category_fish'],['カップ麺','instant','meal_category_instant'],['カップラーメン','instant','meal_category_instant'],['麺類','noodles','meal_category_noodles'],['和食','japanese',null],['中華','chinese',null],['洋食','western',null],['イタリアン','italian','meal_category_italian'],['温かいもの','warm',null],['軽め','light',null],['まだ決めてない','undecided',null],['なんでもいい','undecided',null]]){
+  A(d.mealCategory(s)===id,'category '+s);
+  for(const question of [q,root]){const l=c.advance(question,s,0);A(l?.privateLine&&l.replyLine&&(l.followupId||null)===next,'route '+s);A(!/十分に理解|もっと上手に理解/.test(l.text),'reply '+s);count++;}
+ }
+ for(const s of ['肉体','魚座','肉まん','牛肉','野菜の写真','肉は嫌い','魚じゃなくて肉','野菜を食べたくない','明日は肉','カップ麺？','不明XYZ']){A(!d.mealCategory(s),'false category '+s);count++;}
+ for(const s of ['野菜','肉','魚','カップ麺']){const l=c.advance(past,s);A(l.followupId==='meal_clarify'&&l.text.includes('どんな料理だった'),'past context '+s);count++;}
+ A(c.advance(q,'肉',1).followupId==='meal_category_meat','second response route');A(!c.advance(q,'肉',2).followupId,'depth cap');A(c.advance(c.question('meal_category_meat'),'beef',2).text.includes('牛肉'),'third response');A(!c.advance(q,'野菜',0,{ban:l=>l.rule==='followup:meal_category_vegetables'}).followupId,'moderation');A(!c.advance(q,'肉は嫌い',0).followupId,'negation');
+ return count+5;
+})(w));

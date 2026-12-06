@@ -29,7 +29,7 @@ window.edelDialogue=(function dialogueFactory(){
  ['flavor','君なら味付けを足すか、それとも素材の味を残すか、どちらを選ぶんだい？',[['add','味付けを足す','なるほど。味付けによって引き出せる魅力もあるね。'],['natural','素材の味','ふふっ、素材の味を活かすのもいいものだね。'],['depends','料理による','確かにね。料理に合わせて考えるのも面白いものだ。']]]
  ];
  const free=[
- ['meal','今日は何を食べたのかな？'],['meal','今日のお昼は何にしたんだい？'],['meal','君はどんな食事を楽しんだんだい？'],
+ ['meal','今日は何を食べたのかな？'],['meal','今日のお昼は何にしたんだい？'],['meal','君はどんな食事を楽しんだんだい？'],['meal_desire','どんなものが食べたいのかな？'],['meal_desire','君はどんなものが食べたいのかな？'],['meal_desire','今はどんなものを食べたい気分かな？'],
  ['meal_preference','あなたはいつも何を頼むんだい？'],['meal_preference','君ならどんな品を選ぶんだい？'],['meal_preference','君はどんな冬の料理が好きかな？'],['meal_preference','君はどんな手作り料理が好きなんだい？'],['meal_preference','君ならお弁当に何を入れるんだい？'],
  ['day','君の今日の一日はどうだったのかな？'],['day','今日はどんな一日だったかな？'],['music','君はどんな曲を聴くのが好きなんだい？'],['music_sound','君は一曲の中で、どんな音に惹かれるんだい？'],['book','君はどんな物語に惹かれるんだい？'],['opinion','君はどう思うんだい？'],['opinion','あなたはどう思う？'],['opinion','君はどう思う？'],['food_opinion','君は牛丼のどの部分を一番楽しんでいるんだい？'],['food_opinion','君は牛丼のどこが好きなんだい？'],['flavor_balance','君ならどんなバランスが好みかな？'],['italian','君はどんなイタリアンが好きなんだい？'],['burger_preference','君はどんなハンバーガーが好みなんだい？'],['exercise','君はどんな運動が好きかな？'],['opinion','君ならどんなところに注目するかな？'],['opinion','君ならどんなふうに受け取るかな？'],['opinion','君ならサメをどんな場所に登場させるかな？'],['opinion','君ならどんなサメ映画を考えるかな？'],['opinion','君ならどんな味付けにするんだい？'],['opinion','君はこの後どんなふうに過ごすつもりかな？']
  ];
@@ -74,6 +74,31 @@ window.edelDialogue=(function dialogueFactory(){
   shichimi:'七味か。ふふっ、辛さだけでなく香りにも個性があるね。',
   spicy:'おや、辛さを楽しむ方なんだね。ふふっ、好みに合わせて味を変えるのもいいじゃないか。'
  };
+ // Broad meal intentions are distinct from named dishes. Full phrase matching avoids 肉体/魚座 etc.
+ const mealGroups=[{"id":"vegetables","label":"野菜","aliases":["野菜","お野菜","やさい","野菜系","野菜料理","野菜もの"],"reply":"おや、野菜か。ふふっ、素材の味を楽しむのもいいものだね。"},{"id":"meat","label":"お肉","aliases":["肉","お肉","にく","おにく","肉系","肉料理","お肉系","肉類"],"reply":"お肉か。ふふっ、何のお肉にするか考えるのも楽しみだね。"},{"id":"fish","label":"魚","aliases":["魚","お魚","さかな","おさかな","魚系","魚料理","魚介","魚介類","海鮮","海鮮系"],"reply":"お魚か。ふふっ、魚によって味わいも随分違うものだね。"},{"id":"instant","label":"カップ麺","aliases":["カップ麺","カップラーメン","カップヌードル","インスタントラーメン","インスタント麺","即席麺","袋麺","カップめん"],"reply":"カップ麺や即席麺か。手軽にいろいろな味を楽しめるね。"},{"id":"noodles","label":"麺類","aliases":["麺","麺類","めん","めん類","麺もの","麺系"],"reply":"麺類か。ふふっ、麺と味付けの組み合わせは実に多彩だね。"},{"id":"rice","label":"ご飯もの","aliases":["米","お米","ご飯もの","ごはんもの","米料理","ご飯系","ごはん系","丼","丼物","丼系"],"reply":"ご飯ものか。ふふっ、お米と具材の組み合わせを考えたくなるね。"},{"id":"japanese","label":"和食","aliases":["和食","日本食","和風","和食系","和風料理"],"reply":"和食か。ふふっ、だしや素材の味わいにも惹かれるね。"},{"id":"western","label":"洋食","aliases":["洋食","洋風","洋食系"],"reply":"洋食か。ふふっ、ソースや具材の組み合わせも楽しみだね。"},{"id":"chinese","label":"中華","aliases":["中華","中華料理","中華系","中国料理"],"reply":"中華か。ふふっ、調理法や味付けにも幅があるね。"},{"id":"italian","label":"イタリアン","aliases":["イタリアン","イタリア料理","イタリアン系"],"reply":"おや、イタリアンか。ふふっ、私も好きなんだ。"},{"id":"light","label":"軽いもの","aliases":["軽いもの","軽食","軽め","少しだけ","あっさりしたもの","さっぱりしたもの","あっさり","さっぱり"],"reply":"今は軽めのものがいいんだね。ふふっ、その時の気分に合わせて選ぼうじゃないか。"},{"id":"hearty","label":"しっかりしたもの","aliases":["がっつり","ガッツリ","こってり","濃いもの","重いもの","しっかりしたもの","ボリュームのあるもの","こってりしたもの"],"reply":"しっかりした味わいのものが気になるんだね。ふふっ、何がいいか考えてみよう。"},{"id":"sweet","label":"甘いもの","aliases":["甘いもの","甘い物","甘味","スイーツ","お菓子","デザート"],"reply":"甘いものか。ふふっ、どんな甘味にするか迷うのも楽しいね。"},{"id":"spicy","label":"辛いもの","aliases":["辛いもの","辛い物","辛い料理","辛め"],"reply":"辛いものか。ふふっ、辛さにも様々な味わいがあるものだね。"},{"id":"warm","label":"温かいもの","aliases":["温かいもの","暖かいもの","あったかいもの","温かい物","熱いもの"],"reply":"温かいものか。ふふっ、汁物や煮込み料理もいいかもしれないね。"},{"id":"cold","label":"冷たいもの","aliases":["冷たいもの","冷たい物","冷たい料理"],"reply":"冷たいものか。ふふっ、さっぱりと楽しめる料理もあるね。"},{"id":"fruit","label":"果物","aliases":["果物","くだもの","フルーツ"],"reply":"果物か。ふふっ、種類によって甘みや酸味も違うものだね。"},{"id":"convenience","label":"手軽なもの","aliases":["手軽なもの","簡単なもの","コンビニ飯","コンビニご飯","惣菜","お惣菜","冷凍食品","レトルト","インスタント"],"reply":"手軽にいただけるものがいいんだね。ふふっ、そういう日もあるものだ。"},{"id":"undecided","label":"未定","aliases":["まだ決めてない","まだ決めていない","決まってない","決まっていない","何でもいい","なんでもいい","特にない","思いつかない","迷ってる","迷っている","未定","わからない","分からない","まだわからない"],"reply":"ふふっ、まだ決めていないんだね。何にするか考える時間も楽しもうじゃないか。"}];
+ const mealGroupQuestionIds=new Set(['meal','meal_preference','meal_plan','meal_clarify','cook_detail','meal_desire']);
+ const mealFold=s=>normalize(s).replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s。！!、]+$/g,'').replace(/\s/g,'');
+ function mealCategory(raw){
+  let s=mealFold(raw);
+  if(!s||/[？?]|昨日|明日|先週|来週|嫌い|苦手|じゃなく|ではなく|以外|食べたくない|食べてない|食べていない|食べなかった|の写真|の動画/.test(s))return null;
+  s=s.replace(/^(?:今日は|今は|今なら|今日なら|今夜は|気分的には|なんか|何か|とりあえず|できれば)/,'');
+  // Exact undecided phrases must be matched before removing ordinary endings.
+  const direct=mealGroups.find(g=>g.aliases.some(a=>mealFold(a)===s));if(direct)return direct.id;
+  s=s.replace(/(?:が食べたい(?:な|かな|です|気分)?|を食べたい(?:な|かな|です|気分)?|食べたい(?:な|かな|です|気分)?|がいい(?:な|かな|です)?|にしたい(?:な|かな|です)?|にしようかな|の気分(?:かな|です)?|系がいい|かなぁ?|かも|です|だよ|だなぁ?|が好き(?:です|だよ)?|を食べた(?:よ|かな)?|食べた(?:よ|かな)?)$/,'');
+  const row=mealGroups.find(g=>g.aliases.some(a=>mealFold(a)===s));return row?.id||null;
+ }
+ function mealCategoryReply(q,raw){
+  if(!mealGroupQuestionIds.has(q?.id)||q.type!=='text')return null;
+  const id=mealCategory(raw),g=mealGroups.find(x=>x.id===id);if(!g)return null;
+  const s=mealFold(raw),past=q.id==='meal'||q.id==='meal_clarify';
+  if(past&&id==='undecided')return null;
+  if(past&&!/食べたい|にしたい|がいい|の気分|にしよう/.test(s)){
+   if(['light','hearty','sweet','spicy','warm','cold','convenience'].includes(id))return 'ふふっ、食事の雰囲気を教えてくれたんだね。';
+   return 'おや、'+g.label+'か。ふふっ、どんな料理だったのかも気になるね。';
+  }
+  if(q.id==='cook_detail')return 'ふふっ、'+g.label+'を使ったり選んだりするんだね。献立を考えるのも面白そうだ。';
+  return g.reply;
+ }
  function beefFocus(raw){
   let s=normalize(raw).replace(/[\s。、！!]+$/g,'').replace(/\s/g,'').replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
   if(!s||/ない|嫌|苦手|じゃなく|ではなく|以外|[？?]|かも|迷|だった|より|食べたい|わから|分から|秘密|内緒|特に/.test(s))return null;
@@ -110,7 +135,9 @@ window.edelDialogue=(function dialogueFactory(){
   }else{
    const s=normalize(answer).slice(0,160);if(!s)return null;
    const a=analyze(s);
-   if(a.kind==='pass')text='ふふっ、無理に答えなくても構わないよ。';
+   const broad=mealCategoryReply(q,s);
+   if(broad)text=broad;
+   else if(a.kind==='pass')text='ふふっ、無理に答えなくても構わないよ。';
    else if(q.id==='food_opinion'){
     const focus=beefFocus(s);if(focus)text=focusReplies[focus];
     else if(a.kind==='negative')text='そうか。ふふっ、好みというのは人それぞれだものね。';
@@ -118,7 +145,7 @@ window.edelDialogue=(function dialogueFactory(){
    else if(q.id==='italian'&&italianFood(a))text=a.foods.length===1?window.edelFood.reply(a.foods[0]):'ふふっ、何品か組み合わせて楽しむのもいいものだね。';
    else if(q.id==='burger_preference'&&a.kind==='food'&&a.foods.includes('burger'))text=foodReplies.burger;
    else if(q.id==='flavor_balance'&&a.kind==='food')text='ふふっ、具材の組み合わせも味わいを考える上で大切だね。';
-   else if(q.id==='meal'||q.id==='meal_preference'){
+   else if(q.id==='meal'||q.id==='meal_preference'||q.id==='meal_desire'){
     if(a.kind==='not_eaten'&&q.id==='meal')text='おや、まだ食事をしていないのかな。無理なく食べられる時に楽しもうじゃないか。';
     else if(a.kind==='negative')text='おや、そうなんだね。ふふっ、食事の話は奥が深いね。';
     else if(a.kind==='wish')text='何をいただくか考えているところなのかな。ふふっ、楽しみだね。';
@@ -130,7 +157,7 @@ window.edelDialogue=(function dialogueFactory(){
     else if(/楽しかった|楽しい|嬉しかった|嬉しい|うれしい|良かった|よかった/.test(s))text='ふふっ、良いことがあったのかな。君の話を聞けて嬉しいよ。';
    }
    if(!text)text=a.kind==='question'?'おや、私への質問かな？ ふふっ、まだ上手に答えられないこともあるんだ。':'ふふっ、話してくれてありがとう。まだその答えを十分に理解できていないかもしれないね。';
-   rule+=':'+a.kind;
+   rule+=':'+(broad?'category:'+mealCategory(s):a.kind);
   }
   // All answers are local: never interpolate raw user text, even into the fallback.
   let line={text,rule,fragments:[rule],mode:'talk',tag:'reply',engine:VERSION,topic:'対話',emotion:'warm',privateLine:true,replyLine:true,thought:false};
@@ -143,5 +170,5 @@ window.edelDialogue=(function dialogueFactory(){
   const pool=starters.map((text,i)=>({text,rule:'question:starter:'+i,fragments:['question:starter:'+i],mode:'talk',tag:'question',engine:VERSION,topic:'交流',emotion:'curious',thought:false})).filter(x=>!history.some(h=>h.text===x.text)&&!policy?.ban(x));
   return pool.length?pool[Math.floor(r()*pool.length)]:null;
  }
- return {VERSION,question,analyze,respond,starter,normalize,beefFocus,italianFood,contextualReply,catalog:()=>[...yes,...choices,...free].map(([id,text])=>({id,text}))};
+ return {VERSION,question,analyze,respond,starter,normalize,beefFocus,italianFood,contextualReply,mealCategory,mealCategoryReply,catalog:()=>[...yes,...choices,...free].map(([id,text])=>({id,text}))};
 })();
