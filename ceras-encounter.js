@@ -7,15 +7,15 @@ window.cerasEncounter=(function encounterFactory(){
  const home=()=>!document.hidden&&!$('home')?.hidden;
  const boost=()=>gpsOn&&!document.hidden&&Date.now()<cityUntil;
  const boostRate=()=>newRules?.30:enabled?.25:.01;
- const boostLabel=()=>`金沢補正：有効（${Math.round(boostRate()*100)}％）`+(newRules?'':'／新仕様はSQL更新後に有効');
+ const boostLabel=()=>'金沢補正：有効';
  function marker(){return read(localStorage,STATE);}
  function saveMarker(m){try{localStorage.setItem(STATE,JSON.stringify(m));}catch{}}
  function render(){const m=marker(),cleared=progress?.cleared===true||challenge?.state==='cleared'||(!progress&&!challenge&&m.cleared===true);
   $('ceras-pending-link').hidden=cleared||!(challenge?['active','waiting','ready'].includes(challenge.state):!m.invite&&(m.waiting||m.until>Date.now()));
   $('ceras-summon').hidden=!(enabled&&account==='guest'&&progress?.cleared&&window.cerasBanter?.ready&&(boost()||progress.master_call));
-  $('ceras-gps-status').textContent=boost()?boostLabel():gpsMessage;
+  $('ceras-gps-status').textContent=boost()?boostLabel():gpsMessage===boostLabel()?'位置情報の再確認が必要です。':gpsMessage;
   $('ceras-gps-toggle').checked=gpsOn;
-  $('ceras-progress').textContent=progress?'遭遇 '+progress.total+' 回／通常 '+progress.normal+' 回／金沢 '+(progress.total-progress.normal)+' 回（猛者条件：'+(newRules?'合計10回':'通常10回・SQL更新待ち')+'＋初回達成）':enabled?'遭遇称号は匿名アカウント認証後に確認できます。':legacy?'新しい遭遇称号はSQL設定後に有効になります。':'セラスの状態を確認できません。';
+  $('ceras-progress').textContent=progress?'遭遇記録：'+progress.total+' 回':enabled?'遭遇記録は匿名アカウント認証後に確認できます。':'セラスの状態を確認できません。';
  }
  const rpc=async(n,p={})=>{const r=await client.rpc(n,p);if(r.error)throw r.error;return r.data;};
  async function ready(name){try{const r=await fetch(BASE+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:'{}',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(5000):undefined});return r.ok&&(await r.json())===true;}catch{return false;}}
