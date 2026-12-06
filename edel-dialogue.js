@@ -58,7 +58,7 @@ window.edelDialogue=(function dialogueFactory(){
   if(/食べて(?:い)?な[いく]|食べなかった|食べてません|食べません|食べず|食べたくない|食べたくなかった|嫌い|苦手|好き(?:じゃ|では)ない|じゃない|ではない|じゃなく|ではなく|以外/.test(s))return {kind:'negative'};
   if(/食べたい|食べたく|食べよう|食べる予定|食べるつもり|食べに行きたい|食べるかも|食べるかな/.test(s))return {kind:'wish'};
   if(/[？?]/.test(s))return {kind:'question'};
-  if(/食べている人|食べた人|食べてる人|食べているのを|食べてるのを|見かけた|見ただけ|買っただけ|作っただけ|売っていた|売ってた|の動画|の写真|という名前|という言葉|食べた夢|食べる夢/.test(s))return {kind:'unknown'};
+  if(/食べている人|食べた人|食べてる人|食べているのを|食べてるのを|見かけた|見ただけ|買っただけ|作っただけ|売っていた|売ってた|の動画|の写真|という名前|という言葉|食べた夢|食べる夢|食べたのは.*(?:友達|友人|家族|母|父|兄|姉|弟|妹|同僚)/.test(s))return {kind:'unknown'};
   if(/昨日|一昨日|明日|先週|来週|この前|昔|今度|食べたことがある|かもしれない|食べたかどうか/.test(s))return {kind:'unknown'};
   const found=window.edelFood?.match(s)||foods.filter(([,re])=>re.test(s)).map(([id])=>id);
   return {kind:found.length?'food':'unknown',foods:found};

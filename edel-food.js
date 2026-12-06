@@ -19,7 +19,13 @@ window.edelFood=(function foodFactory(rows){
    for(const [alias,id] of ordered){
     if(!s.startsWith(alias,i))continue;
     if(ambiguous.has(alias)&&!boundary(s,i,i+alias.length))continue;
-    if(id==='bread'&&/^(?:だ|つ|けーき)/.test(s.slice(i+alias.length)))continue;
+    const tail=s.slice(i+alias.length);
+    if(id==='bread'&&/^(?:だ|つ|けーき)/.test(tail))continue;
+    if(id==='soba'&&/^(?:に(?:いる|いた|いて|ある|あった|寄る|来る)|で(?:待つ|待って))/.test(tail))continue;
+    if(id==='ikura'&&/^(?:ですか|なの|かか|ぐらい|くらい|だった|払|する)/.test(tail))continue;
+    if(id==='squid'&&/^(?:がです|がでしょ|がかな|にして)/.test(tail))continue;
+    if(id==='mochi'&&/^(?:ろん|もの|かえ|帰|運|歩)/.test(tail))continue;
+    if(id==='water'&&/^曜日/.test(tail))continue;
     if(id==='soup'&&s.slice(i+alias.length).startsWith('かれー'))continue;
     best=[alias,id];break;
    }

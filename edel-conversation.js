@@ -118,7 +118,7 @@ window.edelConversation=(function conversationFactory(base){
   if(q.id==='meal'){
    if(a.kind==='not_eaten'||a.kind==='wish')return 'meal_plan';
    if(a.kind==='food')return a.foods.length===1?(foodNext[a.foods[0]]||'meal_detail'):'meal_detail';
-   if(a.kind==='unknown'&&!/昨日|明日|先週|来週|食べたこと|かもしれない/.test(s))return 'meal_clarify';
+   if(a.kind==='unknown'&&!/昨日|明日|先週|来週|食べたこと|かもしれない|の写真|の動画|見ただけ|買っただけ|作っただけ|食べた人|食べてる人|食べている人|食べた夢/.test(s))return 'meal_clarify';
   }
   if(q.id==='meal_preference'&&a.kind==='food')return a.foods.length===1&&a.foods[0]==='burger'?'burger_style':'meal_plan';
   if(q.id==='meal_clarify'&&a.kind==='food')return a.foods.length===1?(foodNext[a.foods[0]]||'meal_detail'):'meal_detail';
