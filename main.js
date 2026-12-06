@@ -138,7 +138,7 @@ function speak(trigger, vars = {}) {
       ? g.lines.filter(l =>
           l.trigger === trigger &&
           (l.minLevel || 1) <= level() &&
-          (!l.menuId || l.menuId === vars.menuId) && (protectedLine||!window.edelPolicy?.ban({text:l.text.replaceAll('{menu}',vars.menu||''),rule:'written:'+l.id}))
+          (!l.menuId || l.menuId === vars.menuId) && (protectedLine||(!window.edelPolicy?.ban({text:l.text.replaceAll('{menu}',vars.menu||''),rule:'written:'+l.id})&&window.edelMind?.allowed(l.text.replaceAll('{menu}',vars.menu||''),{mode:trigger,rule:'written:'+l.id})!==false))
         ).map(l => ({ g, l }))
       : []
   );
@@ -156,6 +156,7 @@ function speak(trigger, vars = {}) {
   const chosen = protectedLine?pick(eligiblePool):(window.edelPolicy?.pick(eligiblePool,Math.random,x=>({text:x.l.text.replaceAll('{menu}',vars.menu||''),rule:'written:'+x.l.id}))||pick(eligiblePool));
 
   if (!chosen) {
+    if(!protectedLine&&window.edelMind?.alternative(trigger))return;
     const text = trigger === 'proposal' ? `今日は「${vars.menu}」なんてどうだい？` : '…';
     if(!protectedLine&&window.edelPolicy?.ban({text}))return;
     showPortrait(null);
