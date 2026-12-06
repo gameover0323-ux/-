@@ -55,8 +55,8 @@ create or replace function public.extra_meal_categories_v070(p_mode text,p_store
  group by category_key order by category_key offset greatest(0,least(coalesce(p_offset,0),100000)) limit 16) g
 $$;
 create or replace function public.extra_meal_list_v070(p_mode text,p_store text,p_category text,p_query text default '',p_offset integer default 0) returns jsonb language sql stable security definer set search_path='' as $$
- select coalesce(jsonb_agg(public.extra_meal_meta_v070(r) order by r.published_at desc,r.id),'[]'::jsonb)
- from (select * from public.extra_meal_posts_v070 where state='approved' and mode=p_mode and store_key=p_store and category_key=p_category and strpos(public.extra_meal_key_v070(store_name||' '||category||' '||dish||' '||location),public.extra_meal_key_v070(left(coalesce(p_query,''),100)))>0 order by published_at desc,id offset greatest(0,least(coalesce(p_offset,0),100000)) limit 9) r
+ select coalesce(jsonb_agg(r.meta order by r.published_at desc,r.id),'[]'::jsonb)
+ from (select public.extra_meal_meta_v070(p) as meta,p.published_at,p.id from public.extra_meal_posts_v070 p where state='approved' and mode=p_mode and store_key=p_store and category_key=p_category and strpos(public.extra_meal_key_v070(store_name||' '||category||' '||dish||' '||location),public.extra_meal_key_v070(left(coalesce(p_query,''),100)))>0 order by published_at desc,id offset greatest(0,least(coalesce(p_offset,0),100000)) limit 9) r
 $$;
 create or replace function public.extra_meal_public_image_v070(p_id uuid) returns text language sql stable security definer set search_path='' as $$ select image_b64 from public.extra_meal_posts_v070 where id=p_id and state='approved' $$;
 create or replace function public.extra_meal_mine_v070(p_local_id uuid) returns jsonb language plpgsql stable security definer set search_path='' as $$
@@ -80,8 +80,8 @@ end;$$;
 create or replace function public.extra_meal_admin_list_v070(p_state text default 'pending',p_offset integer default 0) returns jsonb language plpgsql stable security definer set search_path='' as $$
 begin
  if not coalesce(public.hall_admin_v032(),false) then raise exception 'Administrator required';end if;
- return (select coalesce(jsonb_agg(public.extra_meal_meta_v070(r)||jsonb_build_object('state',r.state,'updatedAt',r.updated_at,'reports',(select count(*) from public.extra_meal_reports_v070 t where t.post_id=r.id and not t.resolved)) order by r.created_at,r.id),'[]'::jsonb)
- from (select p.* from public.extra_meal_posts_v070 p where (p_state='reports' and p.state='approved' and exists(select 1 from public.extra_meal_reports_v070 t where t.post_id=p.id and not t.resolved)) or p.state=p_state order by p.created_at,p.id offset greatest(0,least(coalesce(p_offset,0),100000)) limit 21) r);
+ return (select coalesce(jsonb_agg(r.meta order by r.created_at,r.id),'[]'::jsonb)
+ from (select public.extra_meal_meta_v070(p)||jsonb_build_object('state',p.state,'updatedAt',p.updated_at,'reports',(select count(*) from public.extra_meal_reports_v070 t where t.post_id=p.id and not t.resolved)) as meta,p.created_at,p.id from public.extra_meal_posts_v070 p where (p_state='reports' and p.state='approved' and exists(select 1 from public.extra_meal_reports_v070 t where t.post_id=p.id and not t.resolved)) or p.state=p_state order by p.created_at,p.id offset greatest(0,least(coalesce(p_offset,0),100000)) limit 21) r);
 end;$$;
 create or replace function public.extra_meal_admin_image_v070(p_id uuid) returns text language plpgsql stable security definer set search_path='' as $$
 begin if not coalesce(public.hall_admin_v032(),false) then raise exception 'Administrator required';end if;return (select image_b64 from public.extra_meal_posts_v070 where id=p_id);end;$$;
