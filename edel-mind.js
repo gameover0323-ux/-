@@ -11,7 +11,7 @@
   }catch(e){storageOK=false;console.warn('Edel Mind save unavailable',e);}
   const model=modelFactory(state.seed);
   if(!state.worldSeen||typeof state.worldSeen!=='object'||Array.isArray(state.worldSeen))state.worldSeen={};
-  let weatherUI=null,feedbackUI=null,watching=false,getFacts=()=>null;
+  let weatherUI=null,feedbackUI=null,watching=false,getFacts=()=>null,preferences=null;
   if(![15,30,60].includes(state.interval))state.interval=30;
   if(typeof state.memoryEnabled!=='boolean')state.memoryEnabled=true;
   if(!state.newsSeen||typeof state.newsSeen!=='object'||Array.isArray(state.newsSeen))state.newsSeen={read:{},voiced:{},last:0};
@@ -27,7 +27,7 @@
   function clearQuestion(){
     pendingQuestion=null;const root=$('mind-answer');if(root){root.hidden=true;$('mind-answer-options').replaceChildren();answerInput().value='';$('mind-answer-form').hidden=true;$('mind-answer-status').textContent='';}
   }
-  function blocked(){return $('mind-archive').open||$('mind-news-panel').open||$('mind-diary').open||!!document.querySelector('dialog[open]');}
+  function blocked(){return $('mind-archive').open||$('mind-news-panel').open||$('mind-diary').open||$('mind-preferences').open||!!document.querySelector('dialog[open]');}
   function isDraft(){return !!pendingQuestion&&pendingQuestion.q.type==='text'&&(document.activeElement===answerInput()||!!answerInput().value.trim());}
   function renderQuestion(){
     const root=$('mind-answer');if(!root)return;
@@ -50,6 +50,7 @@
     if(p.q.type==='text'&&!String(value).trim())return;
     const line=window.edelConversation?window.edelConversation.advance(p.q,value,p.depth,window.edelPolicy):window.edelDialogue?.respond(p.q,value,window.edelPolicy);
     if(!line){clearQuestion();if(state.mind)state.mind.arc=null;schedule();return;}
+    if(!['reply:fallback','reply:follow:fallback'].includes(line.rule))preferences?.observe(p.q,value);
     clearQuestion();if(state.mind){state.mind.arc=null;state.mind.lastArc=null;}
     emit(line.text,line);schedule();
   }
@@ -60,7 +61,7 @@
     timer=setTimeout(tick,pendingQuestion?45000:state.interval*1000);
   }
   function tick(){
-    timer=null;if(!home()||!state.enabled||($('mind-archive').open||$('mind-news-panel').open||$('mind-diary').open))return;
+    timer=null;if(!home()||!state.enabled||($('mind-archive').open||$('mind-news-panel').open||$('mind-diary').open||$('mind-preferences').open))return;
     if(window.characterStage.isTyping()||document.querySelector('dialog[open]')){timer=setTimeout(tick,1000);return;}
     if(pendingQuestion){if(isDraft())return;clearQuestion();}
     void weatherUI?.auto();
@@ -126,6 +127,7 @@
         const line=state.memoryEnabled&&api.choose(getFacts(now),c,kind,getLevel(),now,state.history,state.lastMemory,Math.random,window.edelPolicy);
         if(line){state.lastMemory=+now;emit(line.text,line);return;}
       }
+      if(!state.mind?.arc&&!watching&&preferences){const line=preferences.choose(c,kind,getLevel(),now,Math.random,window.edelPolicy);if(line&&preferences.mark(line)){emit(line.text,line);return;}}
       if(!state.mind?.arc&&window.edelDialogue&&!watching){const line=window.edelDialogue.starter(c,kind,state.history,Math.random,window.edelPolicy);if(line){emit(line.text,line);return;}}
       // Existing handwritten conversations remain available, without making a sleeping character chat normally.
       if(life&&state.mind){
@@ -230,13 +232,26 @@
   }
   function setWatch(v){
     clearQuestion();watching=!!v;document.body.classList.toggle('edel-watch',watching);$('mind-watch-controls').hidden=!watching;
-    if(watching){$('mind-archive').open=false;$('mind-news-panel').open=false;$('mind-diary').open=false;window.scrollTo(0,0);$('mind-watch-exit').focus();}
+    if(watching){$('mind-archive').open=false;$('mind-news-panel').open=false;$('mind-diary').open=false;$('mind-preferences').open=false;window.scrollTo(0,0);$('mind-watch-exit').focus();}
     schedule();
   }
   function enabled(v){state.enabled=!!v;$('mind-enabled').checked=state.enabled;$('mind-watch-pause').textContent=state.enabled?'自律会話を停止':'自律会話を再開';save();schedule();}
   function interval(v){const n=Number(v);if(![15,30,60].includes(n))return;state.interval=n;$('mind-interval').value=String(n);$('mind-watch-interval').value=String(n);save();schedule();}
+  function renderPreferences(){
+    const root=$('mind-preference-list');root.replaceChildren();
+    $('mind-preference-enabled').checked=!!preferences?.isEnabled();
+    $('mind-preference-status').textContent=preferences?.status()||(!preferences?.isEnabled()?'記憶はOFFです。':'この端末だけに記憶します。');
+    const rows=preferences?.list()||[];
+    if(!rows.length){const p=document.createElement('p');p.textContent='まだ記憶された好みはありません。';root.append(p);}
+    for(const x of rows){const p=document.createElement('p'),b=document.createElement('button');p.textContent=x.label+'：'+x.value;b.type='button';b.className='quiet';b.textContent='この記憶を消す';b.onclick=()=>{preferences.remove(x.key);renderPreferences();};root.append(p,b);}
+    $('mind-preference-clear').disabled=!rows.length;
+  }
   function init(opts){
     if(ready)return;getLevel=opts.level;emit=opts.emit;replay=opts.replay||(()=>{});fallback=opts.fallback;getFacts=opts.facts||(()=>null);ready=true;
+    preferences=window.edelPreferences?.create(localStorage);
+    $('mind-preference-enabled').onchange=()=>{const v=$('mind-preference-enabled').checked;if(!v&&preferences?.list().length&&!window.confirm('覚えた好みをすべて消して記憶をOFFにしますか？')){renderPreferences();return;}preferences?.enabled(v);renderPreferences();};
+    $('mind-preference-clear').onclick=()=>{if(window.confirm('覚えた好みをすべて消しますか？')){preferences?.enabled(false);renderPreferences();}};
+    $('mind-preferences').addEventListener('toggle',()=>{if($('mind-preferences').open){clearQuestion();renderPreferences();}schedule();});renderPreferences();
     $('mind-answer-form').onsubmit=e=>{e.preventDefault();answer(answerInput().value);};
     $('mind-answer-skip').onclick=()=>{clearQuestion();if(state.mind)state.mind.arc=null;schedule();};
     answerInput().addEventListener('focus',schedule);answerInput().addEventListener('input',schedule);answerInput().addEventListener('blur',schedule);

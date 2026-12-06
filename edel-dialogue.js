@@ -31,7 +31,7 @@ window.edelDialogue=(function dialogueFactory(){
  const free=[
  ['meal','今日は何を食べたのかな？'],['meal','今日のお昼は何にしたんだい？'],['meal','君はどんな食事を楽しんだんだい？'],
  ['meal_preference','あなたはいつも何を頼むんだい？'],['meal_preference','君ならどんな品を選ぶんだい？'],['meal_preference','君はどんな冬の料理が好きかな？'],['meal_preference','君はどんな手作り料理が好きなんだい？'],['meal_preference','君ならお弁当に何を入れるんだい？'],
- ['day','君の今日の一日はどうだったのかな？'],['day','今日はどんな一日だったかな？'],['music','君はどんな曲を聴くのが好きなんだい？'],['music','君は一曲の中で、どんな音に惹かれるんだい？'],['book','君はどんな物語に惹かれるんだい？'],['opinion','君はどう思うんだい？'],['opinion','あなたはどう思う？'],['opinion','君はどう思う？'],['food_opinion','君は牛丼のどの部分を一番楽しんでいるんだい？'],['food_opinion','君は牛丼のどこが好きなんだい？'],['food_opinion','君ならどんなバランスが好みかな？'],['meal_preference','君はどんなイタリアンが好きなんだい？'],['meal_preference','君はどんなハンバーガーが好みなんだい？'],['exercise','君はどんな運動が好きかな？'],['opinion','君ならどんなところに注目するかな？'],['opinion','君ならどんなふうに受け取るかな？'],['opinion','君ならサメをどんな場所に登場させるかな？'],['opinion','君ならどんなサメ映画を考えるかな？'],['opinion','君ならどんな味付けにするんだい？'],['opinion','君はこの後どんなふうに過ごすつもりかな？']
+ ['day','君の今日の一日はどうだったのかな？'],['day','今日はどんな一日だったかな？'],['music','君はどんな曲を聴くのが好きなんだい？'],['music','君は一曲の中で、どんな音に惹かれるんだい？'],['book','君はどんな物語に惹かれるんだい？'],['opinion','君はどう思うんだい？'],['opinion','あなたはどう思う？'],['opinion','君はどう思う？'],['food_opinion','君は牛丼のどの部分を一番楽しんでいるんだい？'],['food_opinion','君は牛丼のどこが好きなんだい？'],['flavor_balance','君ならどんなバランスが好みかな？'],['meal_preference','君はどんなイタリアンが好きなんだい？'],['meal_preference','君はどんなハンバーガーが好みなんだい？'],['exercise','君はどんな運動が好きかな？'],['opinion','君ならどんなところに注目するかな？'],['opinion','君ならどんなふうに受け取るかな？'],['opinion','君ならサメをどんな場所に登場させるかな？'],['opinion','君ならどんなサメ映画を考えるかな？'],['opinion','君ならどんな味付けにするんだい？'],['opinion','君はこの後どんなふうに過ごすつもりかな？']
  ];
  const normalize=s=>String(s??'').normalize('NFKC').trim().replace(/\s+/g,' ');
  const clean=s=>normalize(s).replace(/\?/g,'？');
@@ -63,6 +63,24 @@ window.edelDialogue=(function dialogueFactory(){
   const found=window.edelFood?.match(s)||foods.filter(([,re])=>re.test(s)).map(([id])=>id);
   return {kind:found.length?'food':'unknown',foods:found};
  }
+ const focusReplies={
+  rice:'おや、ご飯か。ふふっ、たれが染み込んだお米の味わいも、牛丼の大切な魅力だね。',
+  meat:'牛肉か。ふふっ、たれの染みた牛肉の味わいもいいものだね。',
+  onion:'玉ねぎか。ふふっ、あの甘みと食感も欠かせないね。',
+  sauce:'たれか。ふふっ、牛肉や玉ねぎ、それからご飯を結びつける味わいだものね。',
+  all:'ふふっ、なるほど。それぞれの味が合わさってこその牛丼だものね。'
+ };
+ function beefFocus(raw){
+  let s=normalize(raw).replace(/[\s。、！!]+$/g,'').replace(/\s/g,'').replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+  if(!s||/ない|嫌|苦手|じゃなく|ではなく|以外|[？?]|かも|迷|だった|より|食べたい|わから|分から|秘密|内緒|特に/.test(s))return null;
+  s=s.replace(/(?:が一番好き(?:です|だよ|かな)?|が好き(?:です|だよ|かな)?|が一番|がいい(?:です|かな)?|です|だよ|だなぁ?|かな|ですね|だね)$/,'');
+  if(/^(?:ごはん|ご飯|お米|米|白米|白飯|新米|らいす|味しみご飯|味しみごはん|味の染みたご飯|味のしみたごはん|たれご飯|たれごはん|(?:たれ|つゆ|味)(?:が|の)?(?:染み|しみ)(?:込んだ|こんだ|た)(?:ご飯|ごはん|お米|米))$/.test(s))return 'rice';
+  if(/^(?:牛肉|お肉|肉|牛|おにく|にく)$/.test(s))return 'meat';
+  if(/^(?:玉ねぎ|玉葱|たまねぎ|ねぎ|長ねぎ)$/.test(s))return 'onion';
+  if(/^(?:たれ|つゆ|汁|味付け|味つけ)$/.test(s))return 'sauce';
+  if(/^(?:全部|全体|全て|すべて|どれも|全部の組み合わせ|一体感|調和|ばらんす|組み合わせ|具材の調和|具材の組み合わせ|具材が合わさる部分|具材の合わさる部分|牛肉と玉ねぎとご飯|牛肉と玉ねぎとごはん)$/.test(s))return 'all';
+  return null;
+ }
  function respond(q,answer,policy=null){
   if(!q)return null;
   let text,rule='reply:'+q.id;
@@ -73,6 +91,10 @@ window.edelDialogue=(function dialogueFactory(){
    const s=normalize(answer).slice(0,160);if(!s)return null;
    const a=analyze(s);
    if(a.kind==='pass')text='ふふっ、無理に答えなくても構わないよ。';
+   else if(q.id==='food_opinion'){
+    const focus=beefFocus(s);if(focus)text=focusReplies[focus];
+    else if(a.kind==='negative')text='そうか。ふふっ、好みというのは人それぞれだものね。';
+   }else if(q.id==='flavor_balance'&&a.kind==='food')text='ふふっ、具材の組み合わせも味わいを考える上で大切だね。';
    else if(q.id==='meal'||q.id==='meal_preference'){
     if(a.kind==='not_eaten'&&q.id==='meal')text='おや、まだ食事をしていないのかな。無理なく食べられる時に楽しもうじゃないか。';
     else if(a.kind==='negative')text='おや、そうなんだね。ふふっ、食事の話は奥が深いね。';
@@ -98,5 +120,5 @@ window.edelDialogue=(function dialogueFactory(){
   const pool=starters.map((text,i)=>({text,rule:'question:starter:'+i,fragments:['question:starter:'+i],mode:'talk',tag:'question',engine:VERSION,topic:'交流',emotion:'curious',thought:false})).filter(x=>!history.some(h=>h.text===x.text)&&!policy?.ban(x));
   return pool.length?pool[Math.floor(r()*pool.length)]:null;
  }
- return {VERSION,question,analyze,respond,starter,normalize};
+ return {VERSION,question,analyze,respond,starter,normalize,beefFocus};
 })();

@@ -12,8 +12,13 @@ window.edelConversation=(function conversationFactory(base){
   beef_focus:['牛丼の味では、君はどの部分に惹かれるかな？',[
    ['meat','牛肉','ふふっ、牛肉の味わいは欠かせないね。'],
    ['onion','玉ねぎ','玉ねぎか。私もあの甘みには惹かれるよ。'],
-   ['rice','ご飯','おや、お米に注目するんだね。たれの染みたご飯も美味しいものだ。'],
+   ['rice','ご飯','おや、お米に注目するんだね。たれの染みたご飯も美味しいものだ。','beef_rice'],
    ['all','全部','ふふっ、それぞれが合わさってこその一杯だものね。']]],
+  beef_rice:['ご飯のどんなところに惹かれるのかな？',[
+   ['sauce','たれの染みた味','ふふっ、牛肉や玉ねぎの味が移ったご飯は、また格別だね。'],
+   ['grain','お米そのもの','おや、お米そのものに注目するんだね。ふふっ、一粒一粒の味わいも大切だ。'],
+   ['balance','具材との調和','ふふっ、ご飯と具材を一緒にいただく瞬間もいいものだね。'],
+   ['other','その他','なるほど。ふふっ、ご飯にもいろいろな楽しみ方があるね。']]],
   ramen_flavor:['ラーメンは何味だったのかな？',[
    ['soy','醤油','醤油か。香りやだしとの組み合わせが興味深いね。','ramen_rich'],
    ['miso','味噌','味噌か。ふふっ、コクのある味わいもいいね。','ramen_rich'],
@@ -115,6 +120,7 @@ window.edelConversation=(function conversationFactory(base){
   }
   const a=detail(answer),s=base.normalize(answer);
   if(['pass','empty','negative','question'].includes(a.kind))return null;
+  if(q.id==='food_opinion')return base.beefFocus(answer)==='rice'?'beef_rice':null;
   if(q.id==='meal'){
    if(a.kind==='not_eaten'||a.kind==='wish')return 'meal_plan';
    if(a.kind==='food')return a.foods.length===1?(foodNext[a.foods[0]]||'meal_detail'):'meal_detail';
