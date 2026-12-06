@@ -1,0 +1,149 @@
+'use strict';
+/* Local bounded conversation graph. No raw text persistence or network. */
+window.edelConversation=(function conversationFactory(base){
+ const VERSION='em13.1',MAX=3;
+ // Option row: value, button label, reply, optional next question.
+ const nodes={
+  beef_topping:['牛丼には何かトッピングを加えたのかな？',[
+   ['plain','そのまま','ふふっ、牛肉と玉ねぎ、それからお米。その調和を楽しむのもいいものだね。','beef_focus'],
+   ['egg','卵','卵か。ふふっ、味わいがまろやかになりそうだね。','beef_focus'],
+   ['onion','ねぎ・玉ねぎ','おや、ねぎを加えたんだね。食感や香りの違いも面白そうだ。','beef_focus'],
+   ['other','その他','ふふっ、牛丼にもいろいろな楽しみ方があるね。','beef_focus']]],
+  beef_focus:['牛丼の味では、君はどちらに惹かれるかな？',[
+   ['meat','牛肉','ふふっ、牛肉の味わいは欠かせないね。'],
+   ['onion','玉ねぎ','玉ねぎか。私もあの甘みには惹かれるよ。'],
+   ['rice','ご飯','おや、お米に注目するんだね。たれの染みたご飯も美味しいものだ。'],
+   ['all','全部','ふふっ、それぞれが合わさってこその一杯だものね。']]],
+  ramen_flavor:['ラーメンは何味だったのかな？',[
+   ['soy','醤油','醤油か。香りやだしとの組み合わせが興味深いね。','ramen_rich'],
+   ['miso','味噌','味噌か。ふふっ、コクのある味わいもいいね。','ramen_rich'],
+   ['salt','塩','塩か。だしの味をじっくり楽しむのも良さそうだ。','ramen_rich'],
+   ['pork','豚骨','豚骨か。スープの風味にも個性がありそうだね。','ramen_rich'],
+   ['other','その他','ふふっ、ラーメンにも様々な種類があるものだね。','ramen_rich']]],
+  ramen_rich:['スープはあっさりしたものと濃厚なもの、どちらが好みかな？',[
+   ['light','あっさり','ふふっ、だしの風味を楽しむのもいいものだね。'],
+   ['rich','濃厚','なるほど。しっかりした味わいに惹かれるんだね。'],
+   ['both','どちらも','ふふっ、その日の気分に合わせて選ぶのも楽しそうだね。']]],
+  curry_heat:['カレーは辛いものが好みかな？',[
+   ['yes','はい','おや、辛さを楽しむ方なんだね。','curry_style'],
+   ['no','いいえ','ふふっ、辛さだけがカレーの魅力ではないものね。','curry_style'],
+   ['depends','ものによる','なるほど。味とのバランスも大切だね。','curry_style']]],
+  curry_style:['カレーには何を合わせるのが好きかな？',[
+   ['rice','ご飯','ふふっ、お米との相性も大事だね。'],
+   ['bread','ナン・パン','おや、そちらも楽しそうな組み合わせだね。'],
+   ['other','その他','ふふっ、人それぞれの楽しみ方があるものだ。']]],
+  burger_style:['ハンバーガーはどんなところが好みなのかな？',[
+   ['meat','お肉','ふふっ、パティの味わいというのは大切だね。'],
+   ['sauce','ソース','なるほど。具材とソースの組み合わせも面白いね。'],
+   ['bread','バンズ','おや、バンズに注目するとは興味深いね。'],
+   ['all','組み合わせ','ふふっ、一口にいろいろな味が重なるのが魅力だね。']]],
+  meal_plan:['今はどんなものをいただきたい気分かな？',null,'料理や食べたいもの'],
+  meal_detail:['その食事はどんなところが印象に残ったのかな？',[
+   ['taste','味','ふふっ、美味しさにもいろいろな形があるものだね。'],
+   ['texture','食感','おや、食感にも注目するんだね。興味深いな。'],
+   ['occasion','食事の時間','ふふっ、食事をする時間そのものも大切だよね。'],
+   ['normal','特にはない','そうか。何気ない食事も日々の楽しみのひとつだね。']]],
+  meal_clarify:['料理の名前をもう少し教えてもらえるかな？',null,'料理の名前'],
+  shark_title:['印象に残っているサメ映画はあるかな？',null,'作品名や印象'],
+  shark_scene:['サメ映画ではどんなところが面白いと思うかな？',[
+   ['idea','奇想天外な設定','ふふっ、海の中だけでは収まらない自由さが面白いよね。'],
+   ['thrill','迫力','ふふっ、思わず目が離せなくなる瞬間があるね。'],
+   ['fun','笑えるところ','おや、そういう楽しみ方もあるじゃないか。'],
+   ['other','その他','ふふっ、同じ作品でもいろいろな見方があるね。']]],
+  prep_detail:['支度をする時、何から手をつける方かな？',[
+   ['bag','持ち物','ふふっ、忘れ物を減らす工夫はいいものだね。'],
+   ['clothes','服装','なるほど。先に決めておくと気持ちにも余裕ができそうだ。'],
+   ['schedule','予定','おや、予定を確認するんだね。用意周到じゃないか。'],
+   ['other','その時による','ふふっ、状況に合わせて変えるのもいいね。']]],
+  cook_detail:['普段はどんな料理を作るのかな？',null,'よく作る料理'],
+  walk_detail:['散歩をするなら、どんな景色を楽しみたいかな？',[
+   ['town','街並み','ふふっ、人や建物を眺めていると発見があるね。'],
+   ['nature','自然','自然の景色か。季節ごとの変化も楽しめそうだね。'],
+   ['water','水辺','おや、水辺か。穏やかな時間を過ごせそうだ。'],
+   ['other','その時の気分','ふふっ、気ままに歩いてみるのもいいね。']]],
+  exercise_detail:['どんな運動を楽しむことが多いのかな？',null,'運動の種類'],
+  music_detail:['曲を聴く時、どんなところに惹かれるかな？',[
+   ['melody','メロディー','ふふっ、旋律には心を惹きつける力があるね。'],
+   ['rhythm','リズム','おや、リズムか。身体を動かしたくなることもあるね。'],
+   ['lyrics','歌詞','なるほど。言葉の響きや意味も大切だね。'],
+   ['all','曲全体','ふふっ、ひとつの曲を様々な面から楽しめるね。']]],
+  day_good:['今日の楽しさは、どんな時間に感じたのかな？',[
+   ['hobby','趣味の時間','ふふっ、好きなことに夢中になる時間はいいものだね。'],
+   ['people','人との交流','おや、誰かと過ごす時間か。いい思い出になるといいね。'],
+   ['food','食事','ふふっ、美味しいものをいただく時間というのは格別だね。'],
+   ['other','その他','ふふっ、君にとって良い時間だったなら何よりだよ.']]],
+  day_rest:['今はどんなふうに過ごしたいかな？',[
+   ['rest','ゆっくり休む','そうだね。自分のペースで休んでおくれ。'],
+   ['talk','少し話したい','ふふっ、私でよければお相手するよ。'],
+   ['hobby','好きなことをする','ふふっ、好きなことに時間を使うのもいいね。'],
+   ['other','まだ決めていない','そうか。急いで決めなくても構わないよ。']]]
+ };
+ // Fix a punctuation typo before any line is emitted.
+ nodes.day_good[1][3][2]='ふふっ、君にとって良い時間だったなら何よりだよ。';
+ function question(id){
+  const n=nodes[id];if(!Object.hasOwn(nodes,id))return null;
+  return {id,type:n[1]?'choice':'text',prompt:n[2],options:n[1]?.map(([v,l,t])=>[v,l,t]),followup:true};
+ }
+ const foodNext={beef:'beef_topping',ramen:'ramen_flavor',curry:'curry_heat',burger:'burger_style'};
+ const affirmative={prepare:'prep_detail',shark:'shark_title',walk:'walk_detail',cook:'cook_detail',exercise:'exercise_detail',hungry:'meal_plan',music:'music_detail'};
+ function detail(raw){
+  const a=base.analyze(raw),s=base.normalize(raw);
+  // A bare food name, a list, or an explicit food statement is useful; don't infer a dish from unrelated long prose.
+  if(a.kind==='food'&&s.length>65)return {kind:'unknown'};
+  return a;
+ }
+ function nextFor(q,answer){
+  if(q.type!=='text'){
+   if(q.followup)return nodes[q.id]?.[1]?.find(x=>x[0]===answer)?.[3]||null;
+   if(q.type==='yesno'&&answer==='yes')return affirmative[q.id]||null;
+   if(q.id==='beef'&&['onion','beef','both'].includes(answer))return 'meal_plan';
+   if(q.id==='menu'&&['bowl','set','either'].includes(answer))return 'meal_plan';
+   return null;
+  }
+  const a=detail(answer),s=base.normalize(answer);
+  if(['pass','empty','negative','question'].includes(a.kind))return null;
+  if(q.id==='meal'){
+   if(a.kind==='not_eaten'||a.kind==='wish')return 'meal_plan';
+   if(a.kind==='food')return a.foods.length===1?(foodNext[a.foods[0]]||'meal_detail'):'meal_detail';
+   if(a.kind==='unknown'&&!/昨日|明日|先週|来週|食べたこと|かもしれない/.test(s))return 'meal_clarify';
+  }
+  if(q.id==='meal_preference'&&a.kind==='food')return a.foods.length===1&&a.foods[0]==='burger'?'burger_style':'meal_plan';
+  if(q.id==='meal_clarify'&&a.kind==='food')return a.foods.length===1?(foodNext[a.foods[0]]||'meal_detail'):'meal_detail';
+  if(q.id==='music'&&a.kind==='unknown'&&s.length<=65)return 'music_detail';
+  if(q.id==='day'&&!/ない|なかった|じゃない|ではない|わけでは|昨日|明日|[？?]/.test(s)){
+   if(/疲れ|つかれ|大変|しんど|辛い|つらい|悲し/.test(s))return 'day_rest';
+   if(/楽しかった|楽しい|嬉しかった|嬉しい|うれしい|良かった|よかった/.test(s))return 'day_good';
+  }
+  return null;
+ }
+ function reply(q,answer,policy){
+  if(!q.followup)return base.respond(q,answer,policy);
+  if(q.type==='choice'){
+   const o=nodes[q.id]?.[1]?.find(x=>x[0]===answer);if(!o)return null;
+   return make(o[2],'reply:follow:'+q.id+':'+o[0]);
+  }
+  const s=base.normalize(answer).slice(0,160),a=detail(s);if(!s)return null;
+  let t='ふふっ、話してくれてありがとう。君の答えをもっと上手に理解できるようになりたいね。';
+  if(a.kind==='pass')t='ふふっ、無理に答えなくても構わないよ。';
+  else if(a.kind==='question')t='おや、私への質問かな？ まだ上手に答えられないこともあるんだ。';
+  else if(q.id==='shark_title'&&a.kind==='unknown')t='ふふっ、作品について話してくれてありがとう。まだ作品名まではうまく理解できないんだ。';
+  else if(['meal_plan','cook_detail','meal_clarify'].includes(q.id)&&a.kind==='food')t=q.id==='meal_clarify'?'なるほど、料理の名前が分かったよ。ふふっ、教えてくれてありがとう。':'ふふっ、料理の話を聞くと、いろいろな組み合わせを考えたくなるね。';
+  else if(q.id==='meal_plan'&&a.kind==='wish')t='ふふっ、食べたいものを考える時間も楽しいね。';
+  else if(q.id==='exercise_detail'&&a.kind==='unknown'&&/^(?:散歩|ウォーキング|ランニング|ジョギング|水泳|筋トレ|ダンス|自転車|サイクリング|野球|サッカー|テニス)(?:です|だよ|かな|をする)?[。！!]*$/.test(s))t='おや、ふふっ、身体を動かす楽しみ方もいろいろあるものだね。';
+  return make(t,'reply:follow:'+q.id+':'+a.kind);
+ }
+ function make(text,rule){return {text,rule,fragments:[rule],mode:'talk',tag:'reply',engine:VERSION,topic:'対話',emotion:'warm',privateLine:true,replyLine:true,thought:false};}
+ function advance(q,value,depth=0,policy=null){
+  if(!q||!Number.isInteger(depth)||depth<0||depth>=MAX)return null;
+  let line=reply(q,value,policy);if(!line)return null;
+  if(policy?.ban(line)){line=make('ふふっ、答えてくれてありがとう。','reply:follow:fallback');if(policy.ban(line))return null;return line;}
+  // If the base engine used its censorship fallback, do not attach a new question.
+  if(line.rule==='reply:fallback'||depth+1>=MAX)return line;
+  const id=nextFor(q,value);if(!id||!question(id))return line;
+  const prompt=nodes[id][0],rule='followup:'+id;
+  if(policy?.ban({text:prompt,rule,fragments:[rule]}))return line;
+  const combined={...line,text:line.text+' '+prompt,engine:VERSION,followupId:id,dialogueDepth:depth+1,fragments:[...line.fragments,rule]};
+  return policy?.ban(combined)?line:combined;
+ }
+ return {VERSION,MAX,question,advance,nodes:Object.keys(nodes)};
+})(window.edelDialogue);

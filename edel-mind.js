@@ -37,18 +37,18 @@
   }
   function offerQuestion(){
     if(!current||watching||blocked())return;
-    const q=window.edelDialogue?.question(current.text,current);if(!q)return;
-    pendingQuestion={q,id:current.id};const root=$('mind-answer'),options=$('mind-answer-options'),form=$('mind-answer-form');
-    $('mind-answer-status').textContent='泉への回答';options.replaceChildren();
+    const q=current.replyLine&&current.followupId?window.edelConversation?.question(current.followupId):window.edelDialogue?.question(current.text,current);if(!q)return;
+    pendingQuestion={q,id:current.id,depth:current.dialogueDepth||0};const root=$('mind-answer'),options=$('mind-answer-options'),form=$('mind-answer-form');
+    $('mind-answer-status').textContent=pendingQuestion.depth?'泉への回答（続き '+(pendingQuestion.depth+1)+'/3）':'泉への回答';options.replaceChildren();
     form.hidden=q.type!=='text';answerInput().placeholder=q.prompt||'答えを入力';answerInput().value='';
-    if(q.type!=='text')for(const [value,label] of q.options){const b=document.createElement('button');b.type='button';b.className='quiet';b.textContent=label;b.onclick=()=>answer(value);options.append(b);}
+    if(q.type!=='text')for(const [value,label] of q.options){const b=document.createElement('button');b.type='button';b.className='quiet';b.textContent=label;const id=current.id;b.onclick=()=>{if(pendingQuestion?.id===id)answer(value);};options.append(b);}
     renderQuestion();
   }
   function answer(value){
     const p=pendingQuestion;if(!p||!home()||watching||blocked()||p.id!==current?.id||window.characterStage.isTyping()||window.edelPolicy?.ban(current))return;
     if(context().night){clearQuestion();generate('greeting');return;}
     if(p.q.type==='text'&&!String(value).trim())return;
-    const line=window.edelDialogue?.respond(p.q,value,window.edelPolicy);
+    const line=window.edelConversation?window.edelConversation.advance(p.q,value,p.depth,window.edelPolicy):window.edelDialogue?.respond(p.q,value,window.edelPolicy);
     if(!line){clearQuestion();if(state.mind)state.mind.arc=null;schedule();return;}
     clearQuestion();if(state.mind){state.mind.arc=null;state.mind.lastArc=null;}
     emit(line.text,line);schedule();
@@ -165,7 +165,7 @@
   }
   function record(text,meta={}){
     clearQuestion();
-    current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',topic:meta.topic||null,rule:meta.rule||null,fragments:Array.isArray(meta.fragments)?meta.fragments:[],engine:meta.engine||null,condition:meta.condition||null,emotion:meta.emotion||null,activity:meta.activity||null,arcId:meta.arcId||null,arcTurn:meta.arcTurn||null,intent:meta.intent||null,worldKey:meta.worldKey||null,replayed:!!meta.replayed,protected:!!meta.protected,newsId:meta.newsId||null,newsRevision:meta.newsRevision||null,privateLine:!!meta.privateLine,replyLine:!!meta.replyLine,portrait:meta.portrait===window.edelPortraits?.POSE2||meta.portrait===window.edelPortraits?.DEFAULT?meta.portrait:null,at:Date.now()};
+    current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',topic:meta.topic||null,rule:meta.rule||null,fragments:Array.isArray(meta.fragments)?meta.fragments:[],engine:meta.engine||null,condition:meta.condition||null,emotion:meta.emotion||null,activity:meta.activity||null,arcId:meta.arcId||null,arcTurn:meta.arcTurn||null,intent:meta.intent||null,worldKey:meta.worldKey||null,replayed:!!meta.replayed,protected:!!meta.protected,newsId:meta.newsId||null,newsRevision:meta.newsRevision||null,privateLine:!!meta.privateLine,replyLine:!!meta.replyLine,followupId:meta.replyLine&&typeof meta.followupId==='string'?meta.followupId:null,dialogueDepth:meta.replyLine&&Number.isInteger(meta.dialogueDepth)?meta.dialogueDepth:0,portrait:meta.portrait===window.edelPortraits?.POSE2||meta.portrait===window.edelPortraits?.DEFAULT?meta.portrait:null,at:Date.now()};
     if(state.mind&&!meta.arcId&&!meta.engine){state.mind.arc=null;state.mind.lastArc=null;}
     state.lastSeenAt=Date.now();
     if(!meta.replyLine)state.history=[current,...state.history].slice(0,30);
