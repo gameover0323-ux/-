@@ -158,7 +158,7 @@
    const u=await writer.storage.from('menu-photos-pending').upload(path,image,{contentType:'image/jpeg',upsert:false,cacheControl:'0'});if(u.error)throw u.error;
    const f=await writer.rpc('finish_menu_photo_guest',{p_id:id});if(f.error||f.data!==true)throw f.error||Error('confirmation');
    void writer.rpc('mochi_reward_self_v055').then(()=>{},()=>{});
-   if(new URLSearchParams(location.search).get('ceras')==='1'){try{await writer.rpc('ceras_self_v056');}catch{} }
+   if(new URLSearchParams(location.search).get('ceras')==='1'){try{const link=await writer.rpc('ceras_self_v056');if(link.error)throw link.error;const node=document.getElementById('ceras-upload-note');if(node)node.textContent=link.data?.state==='waiting'||link.data?.state==='ready'?'セラスのチャレンジに写真を連携しました。':'投稿しました。イベント画面で対象料理と期限を確認してください。';}catch{const node=document.getElementById('ceras-upload-note');if(node)node.textContent='写真投稿は完了しましたが、イベントの連携状況を確認できません。イベント画面から再確認してください。';}}
    submitted=true;resetFile();note('投稿を受け付けました。管理者の審査をお待ちください。まだ一般公開されていません。');
   }catch(e){if(reservation){submitted=true;note('受付を確認できませんでした。予約や写真が残っている場合があるので連続投稿はせず、管理者へお知らせください。');}else{note('認証に失敗しました。やり直してください。');if(widget!==null)window.turnstile.reset(widget);}}
   finally{busy=false;controls();}
