@@ -91,6 +91,17 @@
     const starts=kind==='solo'?[`今日の${label}は${food}だったね。`,`そういえば、${label}には${food}をいただいたね。`,`今日いただいた${food}……。`]:[`今日の${label}は${food}だったんだ。`,`君に少し話をしようか。${label}は${food}だったんだよ。`,`そういえば今日の${label}には${food}をいただいたよ。`];
     return pick(starts)+detail;
   };
+  function allowed(text,meta={}){
+    return window.edelDialogue?.allowed({ ...meta,text },state.history)!==false;
+  }
+  function alternative(kind='talk'){
+    const c=context(),api=window.edelDialogue,policy=window.edelPolicy;
+    if(!api||c.night||c.sleeping)return false;
+    const line=(!watching&&api.freshQuestion(c,kind,state.history,Math.random,policy))||api.aside(kind,state.history,Math.random,policy);
+    if(!line)return false;
+    if(state.mind){state.mind.arc=null;state.mind.lastArc=null;}
+    emit(line.text,line);return true;
+  }
   function generate(kind,skipCeras=false){
     clearQuestion();
     void window.edelPolicy?.refresh();void window.edelNews?.refresh();
@@ -129,7 +140,11 @@
         if(line){state.lastMemory=+now;emit(line.text,line);return;}
       }
       if(!state.mind?.arc&&!watching&&preferences){const line=preferences.choose(c,kind,getLevel(),now,Math.random,window.edelPolicy);if(line&&preferences.mark(line)){emit(line.text,line);return;}}
-      if(!state.mind?.arc&&window.edelDialogue&&!watching){const line=window.edelDialogue.starter(c,kind,state.history,Math.random,window.edelPolicy);if(line){emit(line.text,line);return;}}
+      if(!state.mind?.arc&&window.edelDialogue){
+        const api=window.edelDialogue;
+        const line=kind==='solo'&&Math.random()<.16?api.aside(kind,state.history,Math.random,window.edelPolicy):!watching?api.starter(c,kind,state.history,Math.random,window.edelPolicy):null;
+        if(line){emit(line.text,line);return;}
+      }
       // Existing handwritten conversations remain available, without making a sleeping character chat normally.
       if(life&&state.mind){
         // An active thought is answered first; authored talk retains its prior share for fresh conversations.
@@ -168,7 +183,7 @@
   }
   function record(text,meta={}){
     clearQuestion();
-    current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',topic:meta.topic||null,rule:meta.rule||null,fragments:Array.isArray(meta.fragments)?meta.fragments:[],engine:meta.engine||null,condition:meta.condition||null,emotion:meta.emotion||null,activity:meta.activity||null,arcId:meta.arcId||null,arcTurn:meta.arcTurn||null,intent:meta.intent||null,worldKey:meta.worldKey||null,replayed:!!meta.replayed,protected:!!meta.protected,newsId:meta.newsId||null,newsRevision:meta.newsRevision||null,privateLine:!!meta.privateLine,replyLine:!!meta.replyLine,followupId:meta.replyLine&&typeof meta.followupId==='string'?meta.followupId:null,dialogueDepth:meta.replyLine&&Number.isInteger(meta.dialogueDepth)?meta.dialogueDepth:0,portrait:[window.edelPortraits?.POSE2,window.edelPortraits?.LAUGH,window.edelPortraits?.DEFAULT].includes(meta.portrait)?meta.portrait:null,at:Date.now()};
+    current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',topic:meta.topic||null,questionGroup:window.edelDialogue?.questionGroup(text,meta)||null,rule:meta.rule||null,fragments:Array.isArray(meta.fragments)?meta.fragments:[],engine:meta.engine||null,condition:meta.condition||null,emotion:meta.emotion||null,activity:meta.activity||null,arcId:meta.arcId||null,arcTurn:meta.arcTurn||null,intent:meta.intent||null,worldKey:meta.worldKey||null,replayed:!!meta.replayed,protected:!!meta.protected,newsId:meta.newsId||null,newsRevision:meta.newsRevision||null,privateLine:!!meta.privateLine,replyLine:!!meta.replyLine,followupId:meta.replyLine&&typeof meta.followupId==='string'?meta.followupId:null,dialogueDepth:meta.replyLine&&Number.isInteger(meta.dialogueDepth)?meta.dialogueDepth:0,portrait:[window.edelPortraits?.POSE2,window.edelPortraits?.LAUGH,window.edelPortraits?.DEFAULT].includes(meta.portrait)?meta.portrait:null,at:Date.now()};
     if(state.mind&&!meta.arcId&&!meta.engine){state.mind.arc=null;state.mind.lastArc=null;}
     state.lastSeenAt=Date.now();
     if(!meta.replyLine)state.history=[current,...state.history].slice(0,30);
@@ -248,7 +263,11 @@
     $('mind-preference-clear').disabled=!rows.length;
   }
   function init(opts){
-    if(ready)return;getLevel=opts.level;emit=opts.emit;replay=opts.replay||(()=>{});fallback=opts.fallback;getFacts=opts.facts||(()=>null);ready=true;
+    if(ready)return;getLevel=opts.level;emit=(text,meta={})=>{
+      if(allowed(text,meta)){opts.emit(text,meta);return;}
+      // Every automatic route, including favorite reappearance and thought arcs, passes this gate before rendering.
+      if(!alternative(meta.mode==='greeting'?'greeting':'talk'))schedule();
+    };replay=opts.replay||(()=>{});fallback=opts.fallback;getFacts=opts.facts||(()=>null);ready=true;
     preferences=window.edelPreferences?.create(localStorage);
     $('mind-preference-enabled').onchange=()=>{const v=$('mind-preference-enabled').checked;if(!v&&preferences?.list().length&&!window.confirm('覚えた好みをすべて消して記憶をOFFにしますか？')){renderPreferences();return;}preferences?.enabled(v);renderPreferences();};
     $('mind-preference-clear').onclick=()=>{if(window.confirm('覚えた好みをすべて消しますか？')){preferences?.enabled(false);renderPreferences();}};
@@ -286,7 +305,7 @@
     if(!home()){clearQuestion();if(watching)setWatch(false);stop();return;}
     pruneMemories();render();const c=context();if(state.enabled&&((c.sleeping&&current?.tag!=='sleep')||(!c.sleeping&&current?.tag==='sleep')))generate('greeting');else schedule();
   }
-  window.edelMind={init,record,generate,navigate,stop,clearQuestion,isSleeping:()=>context().sleeping};
+  window.edelMind={init,record,generate,navigate,stop,clearQuestion,allowed,alternative,isSleeping:()=>context().sleeping};
 })(function lifeModel(seed) {
   const hash=s=>{let n=2166136261;for(const c of String(s)){n=Math.imul(n^c.charCodeAt(0),16777619)}return n>>>0};
   const dateKey=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
