@@ -106,6 +106,7 @@
     }else if(c.sleeping){pool=sleep;tag='sleep';}
     else if(c.night){pool=sleepy;tag='night-awake';}
     else{
+      if(!state.mind?.arc&&window.cerasEncounter?.maybeInvite(c,kind,watching)){stop();return;}
       const isTalk=kind!=='solo';
       // Calendar/weather only between thought arcs. Sleep and explicit events retain priority.
       if(!state.mind?.arc&&window.edelWorld){
