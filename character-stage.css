@@ -26,3 +26,6 @@
 .stage-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .dialogue #line{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.character-stage *{animation:none!important;transition:none!important}}
+
+/* Pose 02: measured display-only crop, same portrait frame; source PNG is untouched. */
+#portrait-frame.is-pose-crop #portrait{inset:auto;left:var(--pose-left);top:var(--pose-top);width:var(--pose-width);height:auto;max-width:none;object-fit:fill}

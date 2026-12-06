@@ -89,11 +89,43 @@
   if(!home()||window.matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else if(typing)step();
   if(home()&&!chant&&options.thought!==false&&Math.random()<THOUGHT_RATE)void think();
  }
+ const failedPortraits=new Map(),poseLayouts=new Map();
+ let loadingPortrait=null;
  function setPortrait(path){
-  const requested=path||DEFAULT;if(portraitPath===requested&&!$('portrait-frame').hidden)return;
-  portraitPath=requested;const job=++portraitJob,img=$('portrait'),frame=$('portrait-frame');
-  const load=(src,fallback=false)=>{const probe=new Image();probe.onload=()=>{if(job!==portraitJob)return;img.src=probe.src;frame.classList.toggle('is-source-canvas',src===DEFAULT);img.hidden=false;frame.hidden=false;$('portrait-placeholder').hidden=true;};probe.onerror=()=>{if(job!==portraitJob)return;if(!fallback&&src!==DEFAULT){load(DEFAULT,true);return;}frame.hidden=true;img.hidden=true;$('portrait-placeholder').hidden=false;};probe.src=new URL(src,document.baseURI).href;};
-  load(requested);
+  const requested=path||DEFAULT,failed=failedPortraits.get(requested)||0;
+  const target=failed&&Date.now()-failed<60000?DEFAULT:requested;
+  if(loadingPortrait===target)return;
+  if(portraitPath===target&&!$('portrait-frame').hidden){
+   // Invalidate a stale in-flight image load when the current pose is requested again.
+   if(loadingPortrait){portraitJob++;loadingPortrait=null;}return;
+  }
+  loadingPortrait=target;const job=++portraitJob,img=$('portrait'),frame=$('portrait-frame');
+  const load=(src,fallback=false)=>{
+   const probe=new Image();
+   probe.onload=()=>{
+    if(job!==portraitJob)return;
+    loadingPortrait=null;portraitPath=src;failedPortraits.delete(src);
+    frame.classList.toggle('is-source-canvas',src===DEFAULT);
+    frame.classList.remove('is-pose-crop');
+    if(src===window.edelPortraits?.POSE2){
+     if(!poseLayouts.has(src))poseLayouts.set(src,window.edelPortraits.measure(probe,document));
+     const layout=poseLayouts.get(src);
+     if(layout){frame.style.setProperty('--pose-width',layout.width+'%');frame.style.setProperty('--pose-left',layout.left+'%');frame.style.setProperty('--pose-top',layout.top+'%');frame.classList.add('is-pose-crop');}
+    }
+    img.src=probe.src;img.hidden=false;frame.hidden=false;$('portrait-placeholder').hidden=true;
+   };
+   probe.onerror=()=>{
+    if(job!==portraitJob)return;
+    failedPortraits.set(src,Date.now());
+    if(!fallback&&src!==DEFAULT){
+     if(portraitPath===DEFAULT&&!frame.hidden){loadingPortrait=null;return;}
+     load(DEFAULT,true);return;
+    }
+    loadingPortrait=null;portraitPath=null;frame.hidden=true;img.hidden=true;$('portrait-placeholder').hidden=false;
+   };
+   probe.src=new URL(src,document.baseURI).href;
+  };
+  load(target);
  }
  function leave(){finish();clearThought();}
  $('stage-bubble').addEventListener('click',finish);
