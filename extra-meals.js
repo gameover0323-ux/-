@@ -22,7 +22,7 @@ window.extraMeals=(()=>{
    r.price=Number(v.price);r.storeKey=key(r.store);r.categoryKey=key(r.category);
   }else{
    r.ingredients=str(v.ingredients,2000);r.recipe=str(v.recipe,4000);
-   const p=offer||((old?.proposalId&&old?.proposalName)?{id:old.proposalId,name:old.proposalName}:null);
+   const p=offer===undefined?((old?.proposalId&&old?.proposalName)?{id:old.proposalId,name:old.proposalName}:null):offer;
    if(p&&key(name)===key(p.name)){r.proposalId=p.id;r.proposalName=p.name;}
   }
   return r;
@@ -34,8 +34,8 @@ window.extraMeals=(()=>{
  const get=id=>read('records',id),photo=id=>read('photos',id);
  async function write(r,blob,remove=false){const d=await db();return new Promise((res,rej)=>{const t=d.transaction(['records','photos'],'readwrite'),s=t.objectStore('records'),p=t.objectStore('photos');if(remove){s.delete(r.id);p.delete(r.id);}else{s.put(r);if(blob)p.put(blob,r.id);else if(!r.hasPhoto)p.delete(r.id);}t.oncomplete=()=>res(r);t.onabort=t.onerror=()=>rej(t.error||Error('保存できませんでした。'));});}
  async function compress(file){if(!(file instanceof Blob)||!file.size||file.size>MAX||!['image/jpeg','image/png','image/webp'].includes(file.type))throw Error('JPEG・PNG・WebP（20MB以下）を選んでください。');const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h||w*h>80000000)throw Error('画像寸法が不正です。');const c=document.createElement('canvas'),ratio=Math.min(1,1200/Math.max(w,h));c.width=Math.max(1,Math.round(w*ratio));c.height=Math.max(1,Math.round(h*ratio));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);for(const q of [.85,.7,.55,.4,.25]){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(b&&b.size<=262144)return b;}throw Error('写真を圧縮できません。');}finally{URL.revokeObjectURL(url);}}
- async function save(v,{id=null,offer=null,file=null,removePhoto=false}={}){const old=id?await get(id):null;if(id&&!old)throw Error('編集対象がありません。');const blob=file?await compress(file):null;const r=validate({...v,hasPhoto:!!blob||(!removePhoto&&!!old?.hasPhoto)},old,offer);return write(r,blob);}
+ async function save(v,{id=null,offer=undefined,file=null,removePhoto=false}={}){const old=id?await get(id):null;if(id&&!old)throw Error('編集対象がありません。');const blob=file?await compress(file):null;const r=validate({...v,hasPhoto:!!blob||(!removePhoto&&!!old?.hasPhoto)},old,offer);return write(r,blob);}
  const remove=id=>write({id},null,true);
- function grouped(rows){const m=new Map();for(const r of rows){const k=r.mode==='home'?'home':key(r.store);if(!m.has(k))m.set(k,{key:k,name:r.mode==='home'?'自炊':r.store,rows:[]});m.get(k).rows.push(r);}return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name,'ja'));}
+ function grouped(rows){const m=new Map();for(const r of rows){const k=r.mode==='home'?'home':'store:'+key(r.store);if(!m.has(k))m.set(k,{key:k,name:r.mode==='home'?'自炊':r.store,rows:[]});m.get(k).rows.push(r);}return [...m.values()].sort((a,b)=>a.name.localeCompare(b.name,'ja'));}
  return {key,labels,pool,proposal,points,total,validate,list,get,photo,save,remove,compress,grouped};
 })();
