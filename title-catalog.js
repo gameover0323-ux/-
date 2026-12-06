@@ -1,5 +1,23 @@
 'use strict';
 window.gameTitleCatalog=Object.freeze({
+"ceras_meet1_1":{"id":"ceras_meet1_1","name":"セラス","rank":2,"source":"ceras_meet","need":1},
+"ceras_meet1_2":{"id":"ceras_meet1_2","name":"柳田","rank":2,"source":"ceras_meet","need":1},
+"ceras_meet1_3":{"id":"ceras_meet1_3","name":"リリエンフェルト","rank":2,"source":"ceras_meet","need":1},
+"ceras_clear_1":{"id":"ceras_clear_1","name":"うわー","rank":5,"source":"ceras_clear","need":1},
+"ceras_clear_2":{"id":"ceras_clear_2","name":"わーい","rank":5,"source":"ceras_clear","need":1},
+"ceras_clear_3":{"id":"ceras_clear_3","name":"うおー","rank":5,"source":"ceras_clear","need":1},
+"ceras_clear_4":{"id":"ceras_clear_4","name":"Edel_Note","rank":5,"source":"ceras_clear","need":1},
+"ceras_clear_5":{"id":"ceras_clear_5","name":"鮭べ！","rank":5,"source":"ceras_clear","need":1},
+"ceras_meet2_1":{"id":"ceras_meet2_1","name":"セラス","rank":3,"source":"ceras_meet","need":2},
+"ceras_meet2_2":{"id":"ceras_meet2_2","name":"柳田","rank":3,"source":"ceras_meet","need":2},
+"ceras_meet2_3":{"id":"ceras_meet2_3","name":"リリエンフェルト","rank":3,"source":"ceras_meet","need":2},
+"ceras_meet3_1":{"id":"ceras_meet3_1","name":"セラス","rank":5,"source":"ceras_meet","need":3},
+"ceras_meet3_2":{"id":"ceras_meet3_2","name":"柳田","rank":5,"source":"ceras_meet","need":3},
+"ceras_meet3_3":{"id":"ceras_meet3_3","name":"リリエンフェルト","rank":5,"source":"ceras_meet","need":3},
+"ceras_master_1":{"id":"ceras_master_1","name":"セラス","rank":6,"source":"ceras_master","need":10,"secretGroup":"ceras_master"},
+"ceras_master_2":{"id":"ceras_master_2","name":"柳田","rank":6,"source":"ceras_master","need":10,"secretGroup":"ceras_master"},
+"ceras_master_3":{"id":"ceras_master_3","name":"リリエンフェルト","rank":6,"source":"ceras_master","need":10,"secretGroup":"ceras_master"},
+"ceras_master_4":{"id":"ceras_master_4","name":"Edel_Note","rank":6,"source":"ceras_master","need":10,"secretGroup":"ceras_master"},
   "default_1": {
     "id": "default_1",
     "name": "蓮ノ空",

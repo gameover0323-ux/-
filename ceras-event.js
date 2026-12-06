@@ -28,13 +28,13 @@
   buttons();
  }
  function endBanter(){hideScene();show();status('セラスとの掛け合いが終了しました。');}
- function nextBanter(){clearBanterTimer();if(!banter)return;if(!banter.active()){endBanter();return;}if(document.hidden)return;const line=banter.next();if(!line){endBanter();return;}$('event-speaker').textContent=line.speaker;$('event-line').textContent=line.text;$('event-bubble').className='event-bubble'+(line.speaker==='セラス'?' left':'');$('event-guest').hidden=false;$('event-banter-remaining').textContent='残り約 '+Math.ceil(banter.remaining()/60000)+' 分';banterTimer=setTimeout(nextBanter,Math.min(line.delay,banter.remaining()));}
+ function nextBanter(){clearBanterTimer();if(!banter)return;if(!banter.active()){endBanter();return;}if(document.hidden)return;const line=banter.next();if(!line){endBanter();return;}$('event-speaker').hidden=false;$('event-speaker').textContent=line.speaker;$('event-line').textContent=line.text;$('event-bubble').className='event-bubble'+(line.speaker==='セラス'?' left':'');$('event-guest').hidden=false;$('event-banter-remaining').textContent='残り約 '+Math.ceil(banter.remaining()/60000)+' 分';banterTimer=setTimeout(nextBanter,Math.min(line.delay,banter.remaining()));}
  function startBanter(){if(state?.state!=='cleared'||!window.cerasBanter?.ready)return false;hideScene();banter=window.cerasBanter.create();if(!banter.start()){banter=null;return false;}$('event-gallery').hidden=true;$('event-scene').hidden=false;$('event-next').hidden=true;$('event-banter-controls').hidden=false;status('セラスが遊びに来ています。');buttons();nextBanter();return true;}
  $('event-banter-end').onclick=endBanter;
  document.addEventListener('visibilitychange',()=>{if(!banter)return;if(document.hidden)clearBanterTimer();else nextBanter();});
  window.addEventListener('pagehide',()=>{clearBanterTimer();banter?.stop();});
  function play(lines){if(!data.targets[state?.menu])return;scene=lines;step=0;$('event-scene').hidden=false;$('event-challenge').hidden=true;$('event-gallery').hidden=true;$('event-invite').hidden=true;paint();}
- function paint(){const [who,t]=scene[step];const left=who==='セラス',system=who==='システム'||who==='退場';$('event-speaker').textContent=who==='退場'?'':who;$('event-line').textContent=t.replace('{menu}',data.targets[state.menu]);$('event-bubble').className='event-bubble'+(left?' left':system?' center':'');$('event-guest').hidden=who==='退場'||scene.slice(0,step).some(x=>x[0]==='退場');$('event-next').textContent=step===scene.length-1?'閉じる':'次へ';}
+ function paint(){const [who,t]=scene[step];const left=who==='セラス',system=who==='システム'||who==='退場';$('event-speaker').textContent=system?'':who;$('event-speaker').hidden=system;$('event-line').textContent=t.replace('{menu}',data.targets[state.menu]);$('event-bubble').className='event-bubble'+(left?' left':system?' center':'');$('event-guest').hidden=who==='退場'||scene.slice(0,step).some(x=>x[0]==='退場');$('event-next').textContent=step===scene.length-1?'閉じる':'次へ';}
  $('event-next').onclick=()=>{if(!scene)return;if(++step>=scene.length){hideScene();show();}else paint();};
  $('event-intro').onclick=()=>play(data.intro);
  $('event-replay').onclick=()=>play([...data.intro,...data.ending]);
