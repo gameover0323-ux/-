@@ -1,6 +1,6 @@
 'use strict';
 window.cerasEncounter=(function encounterFactory(){
- const STATE='izumi_ceras_event_v056',INTENT='izumi_ceras_visit_v061',GPS='izumi_ceras_gps_v061',URL='./ceras-event.html?v=064-ceras',BASE='https://rependcvbsqttqfbflxq.supabase.co',KEY='sb_publishable_uMJUgGny2Kc0ahmc7ZEgbQ_TF5vR5K1';
+ const STATE='izumi_ceras_event_v056',INTENT='izumi_ceras_visit_v061',GPS='izumi_ceras_gps_v061',URL='./ceras-event.html?v=066-day',BASE='https://rependcvbsqttqfbflxq.supabase.co',KEY='sb_publishable_uMJUgGny2Kc0ahmc7ZEgbQ_TF5vR5K1';
  const $=id=>document.getElementById(id),read=(store,k)=>{try{return JSON.parse(store.getItem(k)||'null')||{};}catch{return {};}};
  let client=null,account='loading',enabled=false,legacy=false,progress=null,challenge=null,busy=false,pending=null,resume=null,leaving=false,refreshing=false;
  let gpsOn=false,geo=null,cityUntil=0,gpsTimer=null,gpsEpoch=0,gpsMessage='位置情報は未使用です。';
