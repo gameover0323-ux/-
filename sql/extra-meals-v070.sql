@@ -102,5 +102,14 @@ end;$$;
 revoke all on function public.extra_meal_key_v070(text),public.extra_meal_image_ok_v070(text),public.extra_meal_meta_v070(public.extra_meal_posts_v070),public.extra_meal_ready_v070(),public.extra_meal_post_v070(uuid,jsonb,text,boolean),public.extra_meal_groups_v070(text,integer),public.extra_meal_categories_v070(text,text,text,integer),public.extra_meal_list_v070(text,text,text,text,integer),public.extra_meal_public_image_v070(uuid),public.extra_meal_mine_v070(uuid),public.extra_meal_withdraw_v070(uuid),public.extra_meal_report_v070(uuid,text),public.extra_meal_admin_list_v070(text,integer),public.extra_meal_admin_image_v070(uuid),public.extra_meal_admin_decide_v070(uuid,timestamptz,text,text) from public,anon,authenticated;
 grant execute on function public.extra_meal_ready_v070(),public.extra_meal_groups_v070(text,integer),public.extra_meal_categories_v070(text,text,text,integer),public.extra_meal_list_v070(text,text,text,text,integer),public.extra_meal_public_image_v070(uuid) to anon,authenticated;
 grant execute on function public.extra_meal_post_v070(uuid,jsonb,text,boolean),public.extra_meal_mine_v070(uuid),public.extra_meal_withdraw_v070(uuid),public.extra_meal_report_v070(uuid,text),public.extra_meal_admin_list_v070(text,integer),public.extra_meal_admin_image_v070(uuid),public.extra_meal_admin_decide_v070(uuid,timestamptz,text,text) to authenticated;
+create or replace function public.extra_meal_my_posts_v070(p_offset integer default 0) returns jsonb language plpgsql stable security definer set search_path='' as $
+begin
+ if auth.uid() is null or (auth.jwt()->>'is_anonymous') is distinct from 'true' then raise exception 'Guest required';end if;
+ return (select coalesce(jsonb_agg(r.meta order by r.created_at desc,r.id),'[]'::jsonb) from (
+  select public.extra_meal_meta_v070(p)||jsonb_build_object('state',p.state) as meta,p.created_at,p.id from public.extra_meal_posts_v070 p where p.user_id=auth.uid() order by p.created_at desc,p.id offset greatest(0,least(coalesce(p_offset,0),100000)) limit 11
+ ) r);
+end;$;
+revoke all on function public.extra_meal_my_posts_v070(integer) from public,anon,authenticated;
+grant execute on function public.extra_meal_my_posts_v070(integer) to authenticated;
 commit;
 select 'EXTRA MEALS v070 OK' as result;
