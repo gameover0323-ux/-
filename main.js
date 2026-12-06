@@ -42,12 +42,13 @@ function hasVisitPhotos(){return [...visitPhotoDrafts.values()].some(d=>d.files.
 function mayReplaceVisit(){return !visitSaving&&(!hasVisitPhotos()||confirm('添付した未保存の写真を取り消しますか？'));}
 
 const photoVisitIds=()=>new Set(privateMeta.filter(p=>p.kind==='meal').filter(p=>visits.some(v=>v.id===p.visitId&&v.items.some(i=>i.menuId===p.menuId))).map(p=>p.visitId));
+let extraMealPoints=0;
 const friendship = () =>
   visits.reduce((sum, v) =>
     sum + 10 + (
       window.menuCourses.adopted(v)
       ? 5 : 0
-    ), 0)+5*photoVisitIds().size;
+    ), 0)+5*photoVisitIds().size+extraMealPoints;
 
 const level = () =>
   Math.floor(friendship() / 100) + 1;
@@ -738,13 +739,16 @@ async function saveVisit(e) {
 
 // Export
 
-function exportRecords() {
+async function exportRecords() {
+  let extraMeals;
+  try{extraMeals=await window.extraMeals.list();}catch{status('他店外食・自炊記録を読み込めないため、書き出しを中止しました。');return;}
 
   const blob = new Blob(
     [
       JSON.stringify({
-        version: 1,
-        visits
+        version: 2,
+        visits,
+        extraMeals:extraMeals.map(({hasPhoto,...r})=>r)
       }, null, 2)
     ],
     {
@@ -809,6 +813,7 @@ async function init() {
     }
 
     canSave = loadVisits();
+    await window.extraMealsUI.init({onChange:pts=>{extraMealPoints=pts;updateStats();},onProposal:()=>showPage('records')});
 
 window.menuPreferences.init(data, updateBudget);
 
