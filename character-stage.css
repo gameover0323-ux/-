@@ -29,3 +29,10 @@
 
 /* Pose 02: measured display-only crop, same portrait frame; source PNG is untouched. */
 #portrait-frame.is-pose-crop #portrait{inset:auto;left:var(--pose-left);top:var(--pose-top);width:var(--pose-width);height:auto;max-width:none;object-fit:fill}
+
+/* EM-10–12 answer controls occupy the left side of the portrait row. Grid only while visible. */
+.character-stage:has(#mind-answer:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,46%);grid-template-rows:auto 1fr;column-gap:8px;row-gap:32px;align-items:end}
+.character-stage:has(#mind-answer:not([hidden])) .stage-bubble,.character-stage:has(#mind-answer:not([hidden])) .stage-thought{grid-column:1/-1;grid-row:1;align-self:start}
+.character-stage:has(#mind-answer:not([hidden])) #portrait-frame,.character-stage:has(#mind-answer:not([hidden])) #portrait-placeholder{grid-column:2;grid-row:2;width:100%;max-width:232px;align-self:end;justify-self:end;margin:0}
+#mind-answer{grid-column:1;grid-row:2;align-self:end;min-width:0;position:relative;z-index:4;padding:0 0 10px 10px;color:var(--ink);text-align:left;display:flex;flex-direction:column;gap:4px}
+#mind-answer-options{display:grid;gap:4px}#mind-answer-options:empty{display:none}#mind-answer .quiet{font-size:13px;line-height:1.2;margin:0;padding:7px 3px;min-height:42px;background:#fffdfb;overflow-wrap:anywhere}#mind-answer-form{display:grid;gap:4px}#mind-answer-text{font-size:16px;min-width:0;width:100%;padding:6px}#mind-answer-skip{border-color:#bfb8b0}#mind-answer .mind-answer-privacy{font-size:10px;line-height:1.3}body.edel-watch #mind-answer{display:none!important}

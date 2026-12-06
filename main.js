@@ -128,6 +128,7 @@ function showPortrait(path) {
 
 function speak(trigger, vars = {}) {
 
+  window.edelMind?.clearQuestion();
   const special = trigger === 'secret_negidaku';
   $('character-stage').dataset.emotion='neutral';
 
@@ -169,7 +170,7 @@ function speak(trigger, vars = {}) {
   const meta={mode:trigger,rule:'written:'+chosen.l.id,protected:protectedLine};
   const portrait=window.edelPortraits?.choose(text,meta,chosen.g.portrait)||chosen.g.portrait;
   showPortrait(portrait);
-  window.characterStage.speak(text, {chant:special});
+  window.characterStage.speak(text, {chant:special,thought:window.edelDialogue?.question(text,meta)?false:undefined});
   if(!$('home').hidden&&!document.hidden)window.edelMind?.record(text,{...meta,portrait});
 }
 
@@ -839,7 +840,7 @@ window.menuPreferences.init(data, updateBudget);
     window.edelMind.init({
       level,
       facts:now=>window.edelMemories?.facts(visits,id=>menuById(id)?.name||null,v=>window.menuCourses.adopted(v),now),
-      emit:(text,meta)=>{const stage=$('character-stage');stage.dataset.emotion=meta.emotion||'neutral';const portrait=window.edelPortraits?.choose(text,meta,window.edelLife?.resolvePortrait(meta.emotion,level())||null)||null;showPortrait(portrait);window.characterStage.speak(text,{thought:meta.thought});window.edelMind.record(text,{...meta,portrait:portrait||window.edelPortraits?.DEFAULT||null});},
+      emit:(text,meta)=>{const stage=$('character-stage');stage.dataset.emotion=meta.emotion||'neutral';const portrait=window.edelPortraits?.choose(text,meta,window.edelLife?.resolvePortrait(meta.emotion,level())||null)||null;showPortrait(portrait);window.characterStage.speak(text,{thought:window.edelDialogue?.question(text,meta)?false:meta.thought});window.edelMind.record(text,{...meta,portrait:portrait||window.edelPortraits?.DEFAULT||null});},
       replay:(text,meta)=>{const stage=$('character-stage');stage.dataset.emotion=meta.emotion||'neutral';const base=window.edelLife?.resolvePortrait(meta.emotion,level())||null;showPortrait(window.edelPortraits?.choose(text,meta,base)||base);window.characterStage.speak(text,{thought:false});},
       fallback:()=>speak('talk')
     });

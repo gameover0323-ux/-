@@ -19,17 +19,49 @@
     if(storageOK)try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){storageOK=false;console.warn('Edel Mind save unavailable',e);}
     if($('mind-status'))$('mind-status').textContent=storageOK?'セリフはこの端末に保存されます。':'保存領域を利用できません。今の画面内だけで記録します。';
   }
-  let timer=null,ready=false,current=null,mode='history',getLevel=()=>1,emit=()=>{},replay=()=>{},fallback=()=>{},previousTopic='';
+  let timer=null,ready=false,current=null,pendingQuestion=null,mode='history',getLevel=()=>1,emit=()=>{},replay=()=>{},fallback=()=>{},previousTopic='';
   const home=()=>ready&&!document.hidden&&!$('home').hidden;
   const stop=()=>{clearTimeout(timer);timer=null;};
   const context=()=>model.context(new Date(),state.awakeUntil);
+  const answerInput=()=>$('mind-answer-text');
+  function clearQuestion(){
+    pendingQuestion=null;const root=$('mind-answer');if(root){root.hidden=true;$('mind-answer-options').replaceChildren();answerInput().value='';$('mind-answer-form').hidden=true;$('mind-answer-status').textContent='';}
+  }
+  function blocked(){return $('mind-archive').open||$('mind-news-panel').open||$('mind-diary').open||!!document.querySelector('dialog[open]');}
+  function isDraft(){return !!pendingQuestion&&pendingQuestion.q.type==='text'&&(document.activeElement===answerInput()||!!answerInput().value.trim());}
+  function renderQuestion(){
+    const root=$('mind-answer');if(!root)return;
+    if(!pendingQuestion||!home()||watching||window.characterStage.isTyping()||blocked()){root.hidden=true;return;}
+    if(window.edelPolicy?.ban(current)){clearQuestion();return;}
+    root.hidden=false;
+  }
+  function offerQuestion(){
+    if(!current||watching||blocked())return;
+    const q=window.edelDialogue?.question(current.text,current);if(!q)return;
+    pendingQuestion={q,id:current.id};const root=$('mind-answer'),options=$('mind-answer-options'),form=$('mind-answer-form');
+    $('mind-answer-status').textContent='答えてみる？';options.replaceChildren();
+    form.hidden=q.type!=='text';answerInput().placeholder=q.prompt||'答えを入力';answerInput().value='';
+    if(q.type!=='text')for(const [value,label] of q.options){const b=document.createElement('button');b.type='button';b.className='quiet';b.textContent=label;b.onclick=()=>answer(value);options.append(b);}
+    renderQuestion();
+  }
+  function answer(value){
+    const p=pendingQuestion;if(!p||!home()||watching||blocked()||p.id!==current?.id||window.characterStage.isTyping()||window.edelPolicy?.ban(current))return;
+    if(context().night){clearQuestion();generate('greeting');return;}
+    const line=window.edelDialogue?.respond(p.q,value,window.edelPolicy);
+    if(!line)return;
+    clearQuestion();if(state.mind){state.mind.arc=null;state.mind.lastArc=null;}
+    emit(line.text,line);schedule();
+  }
   function schedule(){
-    stop();if(!home()||!state.enabled||($('mind-archive').open||$('mind-news-panel').open||$('mind-diary').open))return;
-    timer=setTimeout(tick,state.interval*1000);
+    stop();renderQuestion();
+    if(!home()||!state.enabled||blocked()||window.characterStage.isTyping())return;
+    if(pendingQuestion&&isDraft())return;
+    timer=setTimeout(tick,pendingQuestion?45000:state.interval*1000);
   }
   function tick(){
     timer=null;if(!home()||!state.enabled||($('mind-archive').open||$('mind-news-panel').open||$('mind-diary').open))return;
     if(window.characterStage.isTyping()||document.querySelector('dialog[open]')){timer=setTimeout(tick,1000);return;}
+    if(pendingQuestion){if(isDraft())return;clearQuestion();}
     void weatherUI?.auto();
     void window.edelPolicy?.refresh();
     void window.edelNews?.refresh();
@@ -58,6 +90,7 @@
     return pick(starts)+detail;
   };
   function generate(kind){
+    clearQuestion();
     void window.edelPolicy?.refresh();void window.edelNews?.refresh();
     const now=new Date(),c=model.context(now,state.awakeUntil),wasSleeping=c.sleeping,nightTalk=c.night&&kind==='talk';
     const life=window.edelLife;
@@ -92,6 +125,7 @@
         const line=state.memoryEnabled&&api.choose(getFacts(now),c,kind,getLevel(),now,state.history,state.lastMemory,Math.random,window.edelPolicy);
         if(line){state.lastMemory=+now;emit(line.text,line);return;}
       }
+      if(!state.mind?.arc&&window.edelDialogue&&!watching){const line=window.edelDialogue.starter(c,kind,state.history,Math.random,window.edelPolicy);if(line){emit(line.text,line);return;}}
       // Existing handwritten conversations remain available, without making a sleeping character chat normally.
       if(life&&state.mind){
         // An active thought is answered first; authored talk retains its prior share for fresh conversations.
@@ -129,14 +163,15 @@
     emit(line,life&&state.mind?life.decorate(meta,state.mind,nightTalk?model.context(now,state.awakeUntil):c):meta);
   }
   function record(text,meta={}){
-    current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',topic:meta.topic||null,rule:meta.rule||null,fragments:Array.isArray(meta.fragments)?meta.fragments:[],engine:meta.engine||null,condition:meta.condition||null,emotion:meta.emotion||null,activity:meta.activity||null,arcId:meta.arcId||null,arcTurn:meta.arcTurn||null,intent:meta.intent||null,worldKey:meta.worldKey||null,replayed:!!meta.replayed,protected:!!meta.protected,newsId:meta.newsId||null,newsRevision:meta.newsRevision||null,privateLine:!!meta.privateLine,portrait:meta.portrait===window.edelPortraits?.POSE2||meta.portrait===window.edelPortraits?.DEFAULT?meta.portrait:null,at:Date.now()};
+    clearQuestion();
+    current={id:Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9),text,mode:meta.mode||'既存会話',tag:meta.tag||'written',topic:meta.topic||null,rule:meta.rule||null,fragments:Array.isArray(meta.fragments)?meta.fragments:[],engine:meta.engine||null,condition:meta.condition||null,emotion:meta.emotion||null,activity:meta.activity||null,arcId:meta.arcId||null,arcTurn:meta.arcTurn||null,intent:meta.intent||null,worldKey:meta.worldKey||null,replayed:!!meta.replayed,protected:!!meta.protected,newsId:meta.newsId||null,newsRevision:meta.newsRevision||null,privateLine:!!meta.privateLine,replyLine:!!meta.replyLine,portrait:meta.portrait===window.edelPortraits?.POSE2||meta.portrait===window.edelPortraits?.DEFAULT?meta.portrait:null,at:Date.now()};
     if(state.mind&&!meta.arcId&&!meta.engine){state.mind.arc=null;state.mind.lastArc=null;}
     state.lastSeenAt=Date.now();
-    state.history=[current,...state.history].slice(0,30);
-    save();render();schedule();
+    if(!meta.replyLine)state.history=[current,...state.history].slice(0,30);
+    save();render();offerQuestion();schedule();
   }
   function favorite(item){
-    if(!item)return;
+    if(!item||item.replyLine)return;
     const exists=state.favorites.some(x=>x.text===item.text);
     state.favorites=exists?state.favorites.filter(x=>x.text!==item.text):[{...item},...state.favorites];
     save();render();
@@ -156,10 +191,10 @@
     if(!$('mind-favorite'))return;
     renderNews();
     const starred=x=>!!x&&state.favorites.some(f=>f.text===x.text);
-    $('mind-favorite').disabled=!current;
+    $('mind-favorite').disabled=!current||!!current.replyLine;
     const policy=window.edelPolicy;
     $('mind-policy-version').textContent='人格監修ルール版 '+(policy?.version()||0);
-    $('mind-report').disabled=!current||!!current.privateLine;$('mind-report').textContent=current?.privateLine?'個人の思い出（報告対象外）':'解釈違いを報告';
+    $('mind-report').disabled=!current||!!current.privateLine;$('mind-report').textContent=current?.replyLine?'個別の返事（報告対象外）':current?.privateLine?'個人の思い出（報告対象外）':'解釈違いを報告';
     $('mind-favorite').textContent=starred(current)?'★ お気に入り済み':'☆ お気に入り';
     $('mind-favorite').setAttribute('aria-pressed',String(starred(current)));
     $('mind-history').textContent='履歴 '+state.history.length+'/30';
@@ -174,7 +209,7 @@
       p.textContent=item.text;b.type='button';b.className='quiet';b.textContent=starred(item)?'★ 保存済み':'☆ 保存';b.onclick=()=>favorite(item);
       const report=document.createElement('button');report.type='button';report.className='quiet';report.textContent=item.privateLine?'個人の思い出（報告対象外）':'解釈違いを報告';report.disabled=!!item.privateLine;report.onclick=()=>feedbackUI?.report(item);
       const censored=window.edelPolicy?.ban(item);
-      const again=document.createElement('button');again.type='button';again.className='quiet';again.textContent=item.newsId?'ニュース発話（再鑑賞対象外）':item.privateLine?'個人記録の発話（再鑑賞対象外）':'再鑑賞（過去のセリフ）';again.disabled=!!censored||!!item.newsId||!!item.privateLine;again.onclick=()=>{if(window.edelPolicy?.ban(item)||item.newsId||item.privateLine)return;current=item;replay(item.text,item);render();schedule();};
+      const again=document.createElement('button');again.type='button';again.className='quiet';again.textContent=item.newsId?'ニュース発話（再鑑賞対象外）':item.privateLine?'個人記録の発話（再鑑賞対象外）':'再鑑賞（過去のセリフ）';again.disabled=!!censored||!!item.newsId||!!item.privateLine;again.onclick=()=>{if(window.edelPolicy?.ban(item)||item.newsId||item.privateLine)return;clearQuestion();current=item;replay(item.text,item);render();schedule();};
       if(censored){const note=document.createElement('p');note.className='muted';note.textContent='検閲済み：'+censored.reason+' ／ ルール版 '+censored.version+(censored.date?' ／ '+new Date(censored.date).toLocaleDateString('ja-JP'):'');box.append(small,note,p,b,report,again);}else box.append(small,p,b,report,again);list.append(box);
     }
     if(!list.children.length)list.textContent='まだセリフはありません。';
@@ -193,7 +228,7 @@
     add('ふふっ、これまでの記録を振り返ると、ひとつひとつの積み重ねが見えてくるね。');
   }
   function setWatch(v){
-    watching=!!v;document.body.classList.toggle('edel-watch',watching);$('mind-watch-controls').hidden=!watching;
+    clearQuestion();watching=!!v;document.body.classList.toggle('edel-watch',watching);$('mind-watch-controls').hidden=!watching;
     if(watching){$('mind-archive').open=false;$('mind-news-panel').open=false;$('mind-diary').open=false;window.scrollTo(0,0);$('mind-watch-exit').focus();}
     schedule();
   }
@@ -201,14 +236,17 @@
   function interval(v){const n=Number(v);if(![15,30,60].includes(n))return;state.interval=n;$('mind-interval').value=String(n);$('mind-watch-interval').value=String(n);save();schedule();}
   function init(opts){
     if(ready)return;getLevel=opts.level;emit=opts.emit;replay=opts.replay||(()=>{});fallback=opts.fallback;getFacts=opts.facts||(()=>null);ready=true;
+    $('mind-answer-form').onsubmit=e=>{e.preventDefault();answer(answerInput().value);};
+    $('mind-answer-skip').onclick=()=>{clearQuestion();if(state.mind)state.mind.arc=null;schedule();};
+    answerInput().addEventListener('focus',schedule);answerInput().addEventListener('input',schedule);answerInput().addEventListener('blur',schedule);
     $('mind-watch-enter').onclick=()=>setWatch(true);$('mind-watch-exit').onclick=()=>setWatch(false);
     $('mind-watch-pause').onclick=()=>enabled(!state.enabled);$('mind-watch-pause').textContent=state.enabled?'自律会話を停止':'自律会話を再開';
     $('mind-interval').value=$('mind-watch-interval').value=String(state.interval);$('mind-interval').onchange=()=>interval($('mind-interval').value);$('mind-watch-interval').onchange=()=>interval($('mind-watch-interval').value);
     $('mind-memory-enabled').checked=state.memoryEnabled;$('mind-memory-enabled').onchange=()=>{state.memoryEnabled=$('mind-memory-enabled').checked;save();};
-    $('mind-diary').addEventListener('toggle',()=>{if($('mind-diary').open)diary();schedule();});
-    window.edelPolicy?.init({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},render);
+    $('mind-diary').addEventListener('toggle',()=>{if($('mind-diary').open){clearQuestion();diary();}schedule();});
+    window.edelPolicy?.init({getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)},()=>{render();schedule();});
     window.edelNews?.init(renderNews);void window.edelNews?.refresh(true);
-    $('mind-news-panel').addEventListener('toggle',()=>{renderNews();if($('mind-news-panel').open)void window.edelNews?.refresh();schedule();});
+    $('mind-news-panel').addEventListener('toggle',()=>{if($('mind-news-panel').open)clearQuestion();renderNews();if($('mind-news-panel').open)void window.edelNews?.refresh();schedule();});
     $('mind-news-refresh').onclick=()=>void window.edelNews?.refresh(true);
     void window.edelPolicy?.refresh(true);
     if(window.edelWorld){weatherUI=window.edelWorld.createWeatherUI(document,navigator,(...args)=>fetch(...args),{getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)});weatherUI.init();}
@@ -220,18 +258,18 @@
     $('mind-favorite').onclick=()=>favorite(current);
     $('mind-history').onclick=()=>{mode='history';render();};
     $('mind-favorites').onclick=()=>{mode='favorites';render();};
-    $('mind-archive').addEventListener('toggle',()=>{render();schedule();});
+    $('mind-archive').addEventListener('toggle',()=>{if($('mind-archive').open)clearQuestion();render();schedule();});
     document.addEventListener('edel:complete',schedule);
-    document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();weatherUI?.pause();state.lastSeenAt=Date.now();save();}else if(home()){void weatherUI?.auto();void window.edelPolicy?.refresh();void window.edelNews?.refresh();renderNews();const c=context();if(state.enabled&&((c.sleeping&&current?.tag!=='sleep')||(!c.sleeping&&current?.tag==='sleep')))generate('greeting');else schedule();}});
-    window.addEventListener('pagehide',()=>{stop();weatherUI?.pause();});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){clearQuestion();stop();weatherUI?.pause();state.lastSeenAt=Date.now();save();}else if(home()){void weatherUI?.auto();void window.edelPolicy?.refresh();void window.edelNews?.refresh();renderNews();const c=context();if(state.enabled&&((c.sleeping&&current?.tag!=='sleep')||(!c.sleeping&&current?.tag==='sleep')))generate('greeting');else schedule();}});
+    window.addEventListener('pagehide',()=>{clearQuestion();stop();weatherUI?.pause();});
     window.addEventListener('pageshow',schedule);
     pruneMemories();save();render();
   }
   function navigate(){
-    if(!home()){if(watching)setWatch(false);stop();return;}
+    if(!home()){clearQuestion();if(watching)setWatch(false);stop();return;}
     pruneMemories();render();const c=context();if(state.enabled&&((c.sleeping&&current?.tag!=='sleep')||(!c.sleeping&&current?.tag==='sleep')))generate('greeting');else schedule();
   }
-  window.edelMind={init,record,generate,navigate,stop,isSleeping:()=>context().sleeping};
+  window.edelMind={init,record,generate,navigate,stop,clearQuestion,isSleeping:()=>context().sleeping};
 })(function lifeModel(seed) {
   const hash=s=>{let n=2166136261;for(const c of String(s)){n=Math.imul(n^c.charCodeAt(0),16777619)}return n>>>0};
   const dateKey=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');
