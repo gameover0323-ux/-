@@ -9,7 +9,7 @@ window.edelConversation=(function conversationFactory(base){
    ['egg','卵','卵か。ふふっ、味わいがまろやかになりそうだね。','beef_focus'],
    ['onion','ねぎ・玉ねぎ','おや、ねぎを加えたんだね。食感や香りの違いも面白そうだ。','beef_focus'],
    ['other','その他','ふふっ、牛丼にもいろいろな楽しみ方があるね。','beef_focus']]],
-  beef_focus:['牛丼の味では、君はどちらに惹かれるかな？',[
+  beef_focus:['牛丼の味では、君はどの部分に惹かれるかな？',[
    ['meat','牛肉','ふふっ、牛肉の味わいは欠かせないね。'],
    ['onion','玉ねぎ','玉ねぎか。私もあの甘みには惹かれるよ。'],
    ['rice','ご飯','おや、お米に注目するんだね。たれの染みたご飯も美味しいものだ。'],
@@ -86,6 +86,7 @@ window.edelConversation=(function conversationFactory(base){
  }
  const foodNext={beef:'beef_topping',ramen:'ramen_flavor',curry:'curry_heat',burger:'burger_style'};
  const affirmative={prepare:'prep_detail',shark:'shark_title',walk:'walk_detail',cook:'cook_detail',exercise:'exercise_detail',hungry:'meal_plan',music:'music_detail'};
+ function knownShark(s){return /^(?:ジョーズ|JAWS|シャークネード|メガロドン|MEG(?: ザ・モンスター)?|ディープ・ブルー)(?:[ 　]*(?:です|だよ|かな|が好き|が印象に残った|を観た|を見た))?[。！!]*$/i.test(s);}
  function detail(raw){
   const a=base.analyze(raw),s=base.normalize(raw);
   // A bare food name, a list, or an explicit food statement is useful; don't infer a dish from unrelated long prose.
@@ -109,6 +110,7 @@ window.edelConversation=(function conversationFactory(base){
   }
   if(q.id==='meal_preference'&&a.kind==='food')return a.foods.length===1&&a.foods[0]==='burger'?'burger_style':'meal_plan';
   if(q.id==='meal_clarify'&&a.kind==='food')return a.foods.length===1?(foodNext[a.foods[0]]||'meal_detail'):'meal_detail';
+  if(q.id==='shark_title'&&a.kind==='unknown'&&knownShark(s))return 'shark_scene';
   if(q.id==='music'&&a.kind==='unknown'&&s.length<=65)return 'music_detail';
   if(q.id==='day'&&!/ない|なかった|じゃない|ではない|わけでは|昨日|明日|[？?]/.test(s)){
    if(/疲れ|つかれ|大変|しんど|辛い|つらい|悲し/.test(s))return 'day_rest';
@@ -126,7 +128,7 @@ window.edelConversation=(function conversationFactory(base){
   let t='ふふっ、話してくれてありがとう。君の答えをもっと上手に理解できるようになりたいね。';
   if(a.kind==='pass')t='ふふっ、無理に答えなくても構わないよ。';
   else if(a.kind==='question')t='おや、私への質問かな？ まだ上手に答えられないこともあるんだ。';
-  else if(q.id==='shark_title'&&a.kind==='unknown')t='ふふっ、作品について話してくれてありがとう。まだ作品名まではうまく理解できないんだ。';
+  else if(q.id==='shark_title'&&a.kind==='unknown')t=knownShark(s)?'おや、その作品か。ふふっ、君がどんなところに惹かれたのか興味があるね。':'ふふっ、作品について話してくれてありがとう。まだ作品名まではうまく理解できないんだ。';
   else if(['meal_plan','cook_detail','meal_clarify'].includes(q.id)&&a.kind==='food')t=q.id==='meal_clarify'?'なるほど、料理の名前が分かったよ。ふふっ、教えてくれてありがとう。':'ふふっ、料理の話を聞くと、いろいろな組み合わせを考えたくなるね。';
   else if(q.id==='meal_plan'&&a.kind==='wish')t='ふふっ、食べたいものを考える時間も楽しいね。';
   else if(q.id==='exercise_detail'&&a.kind==='unknown'&&/^(?:散歩|ウォーキング|ランニング|ジョギング|水泳|筋トレ|ダンス|自転車|サイクリング|野球|サッカー|テニス)(?:です|だよ|かな|をする)?[。！!]*$/.test(s))t='おや、ふふっ、身体を動かす楽しみ方もいろいろあるものだね。';
