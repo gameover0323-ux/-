@@ -1,7 +1,7 @@
 'use strict';
 /* Author supplied portraits only; no asset transformation. */
 window.edelPortraits=(function portraitFactory(){
- const DEFAULT='assets/characters/無題43_20261203095800.png',POSE2='assets/characters/izumi_pose_02.png';
+ const DEFAULT='assets/characters/無題43_20261203095800.png',POSE2='assets/characters/izumi_pose_02.png',LAUGH='assets/characters/izumi_laugh.png';
  // Explicit authored line assignments, without changing dialogue, unlock level or trigger.
  const authored=new Set(['t002','friend_line_2_2','friend_line_4_1','friend_line_4_2','friend_line_4_3','friend_line_6_3','friend_line_8_3','friend_line_8_4','friend_line_10_2','friend_line_12_2','friend_line_14_1','friend_line_14_3','friend_line_16_1','friend_line_16_3','friend_line_18_2']);
  const directRules=new Set(['observation','curiosity','ceras','shark','yoshi_onion','yoshi_menu']);
@@ -11,7 +11,8 @@ window.edelPortraits=(function portraitFactory(){
   // Keep author-assigned non-default artwork and all special triggers intact.
   if(base&&base!==DEFAULT)return base;
   if(meta.protected||!['solo','talk','greeting'].includes(meta.mode)||meta.mode==='greeting'||['sleep','wake','night-talk','night-awake'].includes(meta.tag)||meta.emotion==='sleep'||meta.emotion==='uneasy'||meta.arcId==='ghost'||meta.rule==='ghost')return base;
-  if(meta.portrait===POSE2||meta.portrait===DEFAULT)return meta.portrait;
+  if([POSE2,LAUGH,DEFAULT].includes(meta.portrait))return meta.portrait;
+  if(meta.emotion!=='sleepy'&&meta.activity!=='night-awake'&&(/^(?:ははは|あはは)[…。!！]/.test(text)||meta.replyLine&&/まだ(?:その答えを十分に理解|上手に答え|作品名まではうまく理解)|もっと上手に理解できるよう/.test(text)))return LAUGH;
   if(exact.has(text))return POSE2;
   const rule=meta.rule||'',written=rule.startsWith('written:')?rule.slice(8):null;
   if(written)return authored.has(written)?POSE2:base;
@@ -42,7 +43,9 @@ window.edelPortraits=(function portraitFactory(){
   if(empty/(w*h)<.1||right<=left||bottom<=top)return null;
   return [Math.max(0,left-1),Math.max(0,top-1),Math.min(w,right+1),Math.min(h,bottom+1)];
  }
- function measure(img,doc){
+ function measure(img,doc,path){
+  // Two author-aligned 1012x850 sources share one crop; do not scale by unrelated marks.
+  if([POSE2,LAUGH].includes(path)&&img.naturalWidth===1012&&img.naturalHeight===850)return layout(1012,850,[550,351,1012,850]);
   const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h)return null;
   try{
    const scale=Math.min(1,512/Math.max(w,h)),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale));
@@ -54,5 +57,5 @@ window.edelPortraits=(function portraitFactory(){
   if(Math.abs(w/h/(1012/850)-1)<.025)return layout(w,h,[615*w/1012,406*h/850,972*w/1012,h]);
   return null;
  }
- return {DEFAULT,POSE2,authored:[...authored],choose,layout,alphaBounds,measure};
+ return {DEFAULT,POSE2,LAUGH,authored:[...authored],choose,layout,alphaBounds,measure};
 })();

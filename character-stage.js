@@ -107,8 +107,8 @@
     loadingPortrait=null;portraitPath=src;failedPortraits.delete(src);
     frame.classList.toggle('is-source-canvas',src===DEFAULT);
     frame.classList.remove('is-pose-crop');
-    if(src===window.edelPortraits?.POSE2){
-     if(!poseLayouts.has(src))poseLayouts.set(src,window.edelPortraits.measure(probe,document));
+    if([window.edelPortraits?.POSE2,window.edelPortraits?.LAUGH].includes(src)){
+     if(!poseLayouts.has(src))poseLayouts.set(src,window.edelPortraits.measure(probe,document,src));
      const layout=poseLayouts.get(src);
      if(layout){frame.style.setProperty('--pose-width',layout.width+'%');frame.style.setProperty('--pose-left',layout.left+'%');frame.style.setProperty('--pose-top',layout.top+'%');frame.classList.add('is-pose-crop');}
     }
@@ -123,7 +123,7 @@
     }
     loadingPortrait=null;portraitPath=null;frame.hidden=true;img.hidden=true;$('portrait-placeholder').hidden=false;
    };
-   probe.src=new URL(src,document.baseURI).href;
+   const url=new URL(src,document.baseURI);if([window.edelPortraits?.POSE2,window.edelPortraits?.LAUGH].includes(src))url.searchParams.set('v','058-art');probe.src=url.href;
   };
   load(target);
  }
