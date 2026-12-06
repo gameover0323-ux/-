@@ -3,7 +3,10 @@
  const $=id=>document.getElementById(id), canvas=$('scene'),ctx=canvas.getContext('2d');
  const poses=[['mochi_nomal.png','通常'],['mochi_tap3.png','おしゃべり'],['mochi_up5.png','ジャンプ'],['mochi_idol2.png','目を閉じる'],['sita_nomal.png','正面'],['hidari_nomal.png','左向き'],['migi_nomal.png','右向き'],['ue_nomal.png','後ろ向き'],['msita_nomal.png','右ななめ前'],['hsita_nomal.png','左ななめ前'],['mue_nomal.png','右ななめ後ろ'],['hue_nomal.png','左ななめ後ろ']];
  const configs={...window.mochiCharacters,izumi_smile:{name:'いずみもち',assetType:'still',src:'./assets/profile-mochi/izumi_smile.png'},izumi_sleepy:{name:'おやすみいずみもち',assetType:'still',src:'./assets/profile-mochi/izumi_sleepy.png'}}, assets=new Map(), MAX=20;
- const addIds={'add-chika':'chika','add-you':'you','add-izumi-smile':'izumi_smile','add-izumi-sleepy':'izumi_sleepy'};
+ const rewardApi=window.gameMochiRewards,owned=new Set(rewardApi.defaults);
+ for(const [id,m] of Object.entries(rewardApi.items))configs[id]={...m,assetType:'still'};
+ const addIds={'add-chika':'chika','add-you':'you','add-izumi-smile':'izumi_smile','add-izumi-sleepy':'izumi_sleepy','add-izumi-cry':'izumi_cry','add-izumi-gentle':'izumi_gentle','add-ceras':'ceras'};
+ const availableCharacter=id=>!Object.hasOwn(rewardApi.items,id)||owned.has(id);
  const posesFor=character=>configs[character]?.assetType==='still'?[['still','通常']]:poses;
  let outputBlob=null,albumBusy=false,albumSaved=false;
  let background=null,items=[],selected=null,seq=0,revision=0,loading=false,drag=null,outputUrl=null,photoJob=0,poseJob=0,busy=false;
@@ -13,7 +16,7 @@
  function frame(character,file){
   const key=character+':'+file;if(assets.has(key))return assets.get(key);
   const c=configs[character];
-  const task=(async()=>{if(c.assetType==='still'){if(file!=='still')throw Error('ポーズがありません');return load(c.src);}if(c.assetType==='files')return load(c.base+file);
+  const task=(async()=>{if(c.assetType==='still'){if(file!=='still')throw Error('ポーズがありません');return rewardApi.crop(await load(c.src),c.crop,document);}if(c.assetType==='files')return load(c.base+file);
    const i=c.frames.indexOf(file);if(i<0)throw Error('コマがありません');
    const atlasKey=character+':atlas';
    if(!assets.has(atlasKey))assets.set(atlasKey,load(c.atlas).catch(e=>{assets.delete(atlasKey);throw e;}));
@@ -40,7 +43,7 @@
   if(!items.length)sel.append(new Option('もちを追加してください',''));
   for(const x of items)sel.append(new Option(configs[x.character].name+' #'+x.id,String(x.id)));
   sel.value=m?String(m.id):'';sel.disabled=!items.length||loading;
-  $('edit').disabled=!m||loading;for(const id of Object.keys(addIds))$(id).disabled=loading||items.length>=MAX;
+  $('edit').disabled=!m||loading;for(const [id,character] of Object.entries(addIds))$(id).disabled=loading||items.length>=MAX||!availableCharacter(character);
   $('save-photo').disabled=loading||busy||albumBusy||!background||!items.length;
   $('album-save').disabled=albumBusy||albumSaved||!outputBlob;
   $('count').textContent=items.length+' / '+MAX+' 体';
@@ -64,7 +67,7 @@
   finally{URL.revokeObjectURL(url);if(job===photoJob){loading=false;sync();}}
  });
  async function add(character){
-  if(!background||loading||items.length>=MAX)return;
+  if(!background||loading||items.length>=MAX||!availableCharacter(character))return;
   const job=photoJob;loading=true;sync();
   try{const pose=posesFor(character)[0][0],image=await frame(character,pose);if(job!==photoJob)return;
    const id=++seq;items.push({id,character,image,pose,x:.3+(items.length%4)*.13,y:.65-Math.floor(items.length/4)*.1,size:25,angle:0});selected=id;invalidate();status(configs[character].name+'を追加しました。');
@@ -96,4 +99,6 @@
  });
  $('album-save').onclick=async()=>{if(albumBusy||albumSaved||!outputBlob)return;const blob=outputBlob,rev=revision;albumBusy=true;sync();try{await window.privatePhotos.save(blob,{kind:'mochi'});if(rev===revision)albumSaved=true;status('マイアルバムに保存しました。オンライン送信はしていません。');}catch{status('マイアルバムに保存できません。空き容量をご確認ください。');}finally{albumBusy=false;sync();}};
  sync();
+ async function refreshRewards(){const b=$('mochi-reward-refresh');b.disabled=true;try{const c=await rewardApi.sessionClient(),r=await rewardApi.read(c);if(r.ready){owned.clear();for(const id of r.owned)owned.add(id);$('mochi-reward-info').textContent='報酬もちの解放状況を確認しました。';}else{$('mochi-reward-info').textContent='報酬もちを確認できません。公開プロフィールで認証してから再確認してください。';}}finally{b.disabled=false;sync();}}
+ $('mochi-reward-refresh').onclick=refreshRewards;void refreshRewards();
 })();

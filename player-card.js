@@ -1,6 +1,6 @@
 'use strict';
 (() => {
- const mochi=Object.freeze({izumi_smile:{name:'いずみもち',src:'./assets/profile-mochi/izumi_smile.png'},izumi_sleepy:{name:'おやすみいずみもち',src:'./assets/profile-mochi/izumi_sleepy.png'}});
+ const mochi=Object.freeze({izumi_smile:{name:'いずみもち',src:'./assets/profile-mochi/izumi_smile.png'},izumi_sleepy:{name:'おやすみいずみもち',src:'./assets/profile-mochi/izumi_sleepy.png'},...window.gameMochiRewards?.items});
  const catalog=window.gameTitleCatalog||{hall_challenger:{name:'気まぐれ挑戦者',rank:4},hall_master:{name:'猛者認定',rank:6}};
  const titles=Object.freeze(Object.fromEntries(Object.entries(catalog).map(([k,v])=>[k,v.name])));
  const slots=p=>(Array.isArray(p?.titles)?p.titles:p?.title?[p.title]:[]).filter(id=>Object.prototype.hasOwnProperty.call(catalog,id)).slice(0,4);
@@ -8,7 +8,7 @@
  const known=(obj,k)=>Object.prototype.hasOwnProperty.call(obj,k);
  const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
  const clean=(profile,fallback)=>({name:typeof profile?.name==='string'&&profile.name?profile.name:String(fallback||'名無し'),bio:typeof profile?.bio==='string'?profile.bio:'',mochi:known(mochi,profile?.mochi)?profile.mochi:'izumi_smile',title:known(titles,profile?.title)?profile.title:null,titles:slots(profile)});
- function image(id,cls){const m=mochi[known(mochi,id)?id:'izumi_smile'];const img=node('img',undefined,cls);img.src=m.src;img.alt=m.name;img.decoding='async';return img;}
+ function image(id,cls){const m=mochi[known(mochi,id)?id:'izumi_smile'];const img=node('img',undefined,cls);img.src=m.src;img.alt=m.name;img.decoding='async';if(m.crop){const [x,y,w,h]=m.crop;img.style.objectViewBox=`inset(${y}px ${768-x-w}px ${768-y-h}px ${x}px)`;}return img;}
  let dialog;
  function popup(p,options={}){
   if(!dialog){dialog=node('dialog',undefined,'player-popup');dialog.setAttribute('aria-label','公開プロフィール');document.body.append(dialog);}
