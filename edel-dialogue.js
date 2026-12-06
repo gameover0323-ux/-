@@ -1,9 +1,264 @@
 'use strict';
 /* Explicit question mapping and conservative local answer analysis. No network or input storage. */
 window.edelDialogue=(function dialogueFactory(){
- const VERSION='em10-12.1';
+ const VERSION='em16.1';
  // Only explicitly recognized questions; never turn a rhetorical question into a yes/no prompt.
+ const addedQuestions=[
+  [
+    "photography",
+    "君は何気ない景色を写真に収めることがあるかい？",
+    "ほう、君の目に留まる景色にはどんな魅力があるのかな。いつか見てみたいね。",
+    "なるほど。心の中に留めておくのも風情があるじゃないか。"
+  ],
+  [
+    "drawing",
+    "君は絵を描いていると、つい時間を忘れることがあるかい？",
+    "ふふ、夢中になれるというのは素敵なことだね。",
+    "そうか。絵は眺めて楽しむだけでも十分魅力的だものね。"
+  ],
+  [
+    "puzzles",
+    "謎解きで行き詰まると、かえって燃えてくる方かい？",
+    "ふふっ！ そうこなくては。答えに辿り着いた時は格別だろうね。",
+    "おや、そうか。少し離れてみると案外答えが浮かぶものだよ。"
+  ],
+  [
+    "games",
+    "君はゲームの寄り道まで楽しむ方かな？",
+    "おや、気が合いそうだね。目的地以外にも発見があるものだ。",
+    "なるほど、目的に向かって一直線というわけだね。潔いじゃないか。"
+  ],
+  [
+    "collecting",
+    "君には、つい集めてしまうものがあるかい？",
+    "ふふっ、並べて眺める時間まで楽しみになりそうだね。",
+    "そうか。お気に入りのひとつを大事にするのもいいね。"
+  ],
+  [
+    "stationery",
+    "書き心地のいい筆記具を見つけると嬉しくならないかい？",
+    "ふふ、用事もないのに何か書いてみたくなるね。",
+    "おや、実用性を重んじる方かな。それも立派な選び方だね。"
+  ],
+  [
+    "clothing",
+    "君は服の組み合わせを考えるのが好きかい？",
+    "ふふっ、色や形で雰囲気が変わるのは面白いね。",
+    "そうか。着心地の良さも捨てがたいものだよ。"
+  ],
+  [
+    "color",
+    "君は色を選ぶ時、直感で決めることが多いかい？",
+    "なるほど。最初に心を惹かれた色というのは、案外忘れがたいものだ。",
+    "おや、じっくり比べるんだね。思いがけない組み合わせが見つかるかもしれない。"
+  ],
+  [
+    "architecture",
+    "建物を眺めていると、細かな装飾まで気になることはあるかい？",
+    "ほう！ 誰かの工夫を見つけたようで嬉しくなるね。",
+    "そうか。建物全体の印象を楽しむのもいいじゃないか。"
+  ],
+  [
+    "trains",
+    "君は電車の窓から景色を眺めるのが好きかい？",
+    "ふふ、移り変わる景色に見入ってしまうこともあるね。",
+    "なるほど。移動中には別の楽しみ方もあるものね。"
+  ],
+  [
+    "travel",
+    "旅に出るなら、予定を詰め込まずに余裕を残しておきたい方かい？",
+    "ふふっ、偶然見つけた場所が一番の思い出になることもあるね。",
+    "おや、入念な計画も心強いものだね。"
+  ],
+  [
+    "animals",
+    "動物の仕草を見ていると、何を考えているのか想像することがあるかい？",
+    "ふふっ、思いがけない表情をされると余計に気になるね。",
+    "そうか。ありのままの姿を眺めるのも楽しいものだ。"
+  ],
+  [
+    "flowers",
+    "道端の花に目を留めることはあるかい？",
+    "ふふ、ほんの小さな花でも景色を変えてくれるものだね。",
+    "おや、気が向いた時にでも探してみると面白いかもしれない。"
+  ],
+  [
+    "astronomy",
+    "君は夜空を見上げて、しばらく眺めてしまうことがあるかい？",
+    "ふふっ、見ているうちに時間の感覚まで変わってしまいそうだ。",
+    "そうか。ふと空を見上げるだけでも、気分が変わるものだよ。"
+  ],
+  [
+    "weather",
+    "雨音を聴きながら過ごす時間は嫌いではないかい？",
+    "ふふ、外の賑やかさとはまた違った趣があるね。",
+    "そうか。晴れた日の開放感もいいものだね。"
+  ],
+  [
+    "handcraft",
+    "君は何かを手作りするのが好きかい？",
+    "ほう！ 形になっていく過程も楽しみのひとつだね。",
+    "そうか。誰かの手で作られたものを楽しむのも素敵だよ。"
+  ],
+  [
+    "writing",
+    "思いついた言葉を忘れないように書き留めることはあるかい？",
+    "ふふ、あとで読み返すと意外な発見がありそうだね。",
+    "なるほど。思いついた瞬間を楽しむのも悪くないじゃないか。"
+  ],
+  [
+    "language",
+    "聞き慣れない言葉の意味をつい調べてしまうことはあるかい？",
+    "おや、好奇心旺盛じゃないか。言葉ひとつから世界が広がることもあるね。",
+    "そうか。気になる言葉に出会った時が調べ時なのかもしれない。"
+  ],
+  [
+    "history",
+    "昔の人がどんな暮らしをしていたのか、想像するのは好きかい？",
+    "ふふ、今では当たり前のことにも意外な歴史がありそうだね。",
+    "なるほど。今を楽しむというのもいいじゃないか。"
+  ],
+  [
+    "science",
+    "身近な現象の仕組みを知りたくなることはあるかい？",
+    "ふふっ、理由をひとつ知るたびに、次の疑問が生まれるものだ。",
+    "そうか。不思議なまま楽しむというのもひとつの手だね。"
+  ],
+  [
+    "technology",
+    "新しい道具を手にすると、まず機能を試してみたくなる方かい？",
+    "おや、頼もしいね。思いがけない使い方を見つけられそうだ。",
+    "なるほど。必要な時に使い方を覚えるのも合理的だね。"
+  ],
+  [
+    "organizing",
+    "君は机の上を片付けると気分まで変わるかい？",
+    "ふふっ、広くなった机で何をしようか考えたくなるね。",
+    "おや、物が手の届くところにある方が落ち着くこともあるものね。"
+  ],
+  [
+    "gifts",
+    "贈り物を選ぶ時、相手の反応を想像することはあるかい？",
+    "ふふ、その時間からもう贈り物は始まっているのかもしれないね。",
+    "そうか。気軽に渡せる贈り物にも良さがあるものだよ。"
+  ],
+  [
+    "humor",
+    "君はくだらない冗談で思わず笑ってしまうことがあるかい？",
+    "ふふっ！ そういう笑いも、私はいいと思うよ。",
+    "おや、私の腕の見せどころというわけかな。"
+  ],
+  [
+    "surprise",
+    "思いがけない嬉しい出来事は、君も好きかい？",
+    "ふふっ、予想していなかった分だけ心が弾むものだね。",
+    "そうか。心の準備ができている方が楽しめることもあるね。"
+  ],
+  [
+    "competition",
+    "勝負になると、普段より熱が入る方かい？",
+    "ふふっ、実にいい顔をしていそうだね。勝負のしがいがあるじゃないか。",
+    "なるほど。勝ち負け以外の面白さもあるものだね。"
+  ],
+  [
+    "patience",
+    "難しいことでも少しずつ上達する過程を楽しめる方かな？",
+    "ふふ、昨日の自分と比べてみるのも面白いものだね。",
+    "そうか。時には結果を楽しみに取り組むのもいいものだ。"
+  ],
+  [
+    "decision",
+    "何かを決める時、選択肢が多いほど楽しくなるかい？",
+    "おや、迷う時間まで楽しめるんだね。",
+    "ふふっ、選択肢が少ない方がすんなり決められることもあるものだ。"
+  ],
+  [
+    "memories",
+    "昔の写真や記念品を見返すことはあるかい？",
+    "ふふ、その時の気持ちまで思い出すことがあるね。",
+    "そうか。今の思い出を増やしていくのもいいじゃないか。"
+  ],
+  [
+    "sounds",
+    "君は街の音や風の音に耳を澄ませることがあるかい？",
+    "ほう、普段は意識しない音にも表情があるものだね。",
+    "そうか。静かに過ごしたい時もあるものね。"
+  ],
+  [
+    "museum",
+    "展示を見に行くと、ひとつの作品の前で長く立ち止まる方かい？",
+    "ふふっ、心惹かれる理由を探すのも面白いね。",
+    "なるほど、全体を見渡してから気になる作品へ戻るのも良さそうだ。"
+  ],
+  [
+    "acting",
+    "映画や舞台で、登場人物の表情をつい追ってしまうことはあるかい？",
+    "ふふ、言葉にならない気持ちまで伝わってくることがあるね。",
+    "そうか。物語や音にも魅力が詰まっているものね。"
+  ],
+  [
+    "shadows",
+    "光と影が作る模様に見入ってしまうことはあるかい？",
+    "ふふ、光の向きだけでいつもの景色も違って見えるね。",
+    "おや、たまにそんな見方をしてみるのも面白いかもしれないよ。"
+  ],
+  [
+    "maps",
+    "地図を眺めているだけで、知らない場所へ行きたくなることはあるかい？",
+    "ふふっ、まだ見ぬ景色を想像するのは楽しいものだ。",
+    "なるほど。実際に足を運んでからのお楽しみというわけだね。"
+  ],
+  [
+    "interior",
+    "君は部屋の模様替えをするのが好きかい？",
+    "ほう、同じ部屋なのに気分が変わるのは面白いね。",
+    "そうか。慣れ親しんだ配置にも安心感があるものね。"
+  ],
+  [
+    "scent",
+    "香りから何かを思い出すことはあるかい？",
+    "ふふっ、不意に昔の景色が浮かぶこともあるものだね。",
+    "なるほど。香りの感じ方にも人それぞれの違いがあるようだね。"
+  ],
+  [
+    "heights",
+    "見晴らしのいい場所に登るのは好きかい？",
+    "ふふ、遠くまで見渡せると気持ちも晴れやかになるね。",
+    "そうか。地上からしか見えない景色だってあるものだよ。"
+  ],
+  [
+    "timekeeping",
+    "何かに夢中になると、時計を見るのを忘れることがあるかい？",
+    "ふふっ、時間を忘れるほどの楽しみがあるとはいいね。",
+    "おや、時間の使い方が上手なのかもしれないね。"
+  ],
+  [
+    "unexpected",
+    "予定が変わっても、その場で楽しみを見つける方かい？",
+    "ふふ、思いがけない展開も楽しめるとは素敵じゃないか。",
+    "そうか。心づもりというのも大切だね。"
+  ],
+  [
+    "kindness",
+    "誰かの何気ない気遣いに嬉しくなることはあるかい？",
+    "ふふ、小さなことでも心に残るものだね。",
+    "なるほど。気遣いをどう感じるかも人それぞれだものね。"
+  ],
+  [
+    "reuse",
+    "古いものを別の用途に使う工夫は好きかい？",
+    "ほう、役目を変えてまた活躍するなんて面白いじゃないか。",
+    "そうか。用途に合ったものを選ぶのもいい考えだね。"
+  ],
+  [
+    "performance",
+    "人前で何かを披露する時、楽しみの方が大きいことはあるかい？",
+    "ふふ、観てくれる人へどんなものを届けられるか楽しみだね。",
+    "そうか。緊張するほど真剣に向き合っているということもあるね。"
+  ]
+];
  const yes=[
+ ...addedQuestions,
  ['prepare','君は明日の支度を早めに済ませる方かな？','ふふっ、用意周到だね。朝の時間にも少し余裕ができそうじゃないか。','おや、早めに済ませる方ではないんだね。自分に合ったやり方が一番だよ。'],
  ['onion','君は玉ねぎが好きかい？','ふふっ、玉ねぎの甘みというのはいいものだね。','そうか。ふふっ、人によって味の好みは違うものだね。'],
  ['shark','君はサメ映画を観たことがあるかい？','おや！ あの自由奔放なサメたちの話ができるとは嬉しいね。','そうか。ふふっ、実に自由な世界なんだよ、サメ映画というのは。'],
@@ -164,11 +419,79 @@ window.edelDialogue=(function dialogueFactory(){
   if(policy?.ban(line)){line={...line,text:'ふふっ、答えてくれてありがとう。',rule:'reply:fallback',fragments:['reply:fallback']};if(policy.ban(line))return null;}
   return line;
  }
- const starters=['今日は何を食べたのかな？','今日はどんな一日だったかな？','お腹は空いているかい？'];
- function starter(c,kind,history,r=Math.random,policy){
-  if(kind!=='talk'||c.night||c.sleeping||r()>=.12)return null;
-  const pool=starters.map((text,i)=>({text,rule:'question:starter:'+i,fragments:['question:starter:'+i],mode:'talk',tag:'question',engine:VERSION,topic:'交流',emotion:'curious',thought:false})).filter(x=>!history.some(h=>h.text===x.text)&&!policy?.ban(x));
-  return pool.length?pool[Math.floor(r()*pool.length)]:null;
+ // Semantic question cooldown: the visible archive is the sole clock, newest first.
+ const addedIds=new Set(addedQuestions.map(x=>x[0]));
+ const familyById={
+  meal:'food',meal_desire:'food',meal_preference:'food',food_opinion:'food',flavor_balance:'food',italian:'food',burger_preference:'food',
+  onion:'food',cook:'food',seasoning:'food',hungry:'food',beef:'food',menu:'food',flavor:'food',
+  music:'music',music_sound:'music',movement:'stage',stage:'stage',shark:'shark',scary:'horror',walk:'walk',route:'walk',exercise:'exercise',
+  book:'book',day:'day',prepare:'prepare',rest:'rest',friend:'friend',team:'team'
+ };
+ function questionGroup(text,meta={}){
+  if(meta.replyLine||meta.protected||meta.privateLine||meta.newsId||!['talk','greeting'].includes(meta.mode)||['wake','night-talk','night-awake','sleep'].includes(meta.tag))return null;
+  if(typeof meta.questionGroup==='string'&&meta.questionGroup)return meta.questionGroup;
+  const s=clean(text),q=question(text,{...meta,mode:'talk',replayed:false});
+  if(q&&addedIds.has(q.id))return q.id;
+  if(q&&familyById[q.id])return familyById[q.id];
+  if(!q&&!s.includes('？'))return null;
+  // For legacy/unmapped prompts, include the originating topic as well as the actual words.
+  const hint=[meta.topic,meta.rule,meta.tag,s].filter(Boolean).join(' ');
+  const groups=[
+   ['food',/食事|朝食|昼食|夕食|牛丼|吉野家|食べ|料理|献立|お腹|味付け|弁当|味わ|いただ|イタリアン|ハンバーガー|具材|meal|hunger|beef|cook|bento|food|burger|italian|seasoning/i],
+   ['shark',/サメ|shark/i],['horror',/怖い|お化け|幽霊|怪談|ghost/i],['music',/曲|旋律|音楽|歌詞|リズム|music/i],
+   ['stage',/舞台|ライブ|振り付け|表現|練習|stage|practice|lesson/i],['walk',/散歩|曲がり角|金沢|街歩|walk|kanazawa/i],
+   ['book',/物語|読書|登場人物|本を|reading|book/i],['exercise',/身体|運動|exercise|stretch/i],
+   ['rest',/休息|休む|休め|ひと休み|ひと息|休憩|break|rest/i],['prepare',/支度|準備|prepare/i],
+   ['friend',/仲間|友達|相手の話|セラス|friend|members|ceras/i],['team',/一緒に作|共同|team/i],
+   ['weather',/天気|気温|雨|雪|weather/i],['season',/春|夏|秋|冬|季節|winter|summer|autumn|spring/i],
+   ['day',/一日|今日の出来事|今日.*過ご|この後|予定|day/i],['science',/不思議|可能性|curiosity/i]
+  ];
+  return groups.find(([,re])=>re.test(hint))?.[0]||'general';
  }
- return {VERSION,question,analyze,respond,starter,normalize,beefFocus,italianFood,contextualReply,mealCategory,mealCategoryReply,catalog:()=>[...yes,...choices,...free].map(([id,text])=>({id,text}))};
+ function allowed(line,history=[]){
+  const group=questionGroup(line.text,line);
+  return !group||!history.slice(0,30).some(h=>questionGroup(h.text,h)===group);
+ }
+ const starters=['今日は何を食べたのかな？','今日はどんな一日だったかな？','お腹は空いているかい？',...addedQuestions.map(x=>x[1])];
+ function freshQuestion(c,kind,history,r=Math.random,policy){
+  if(kind!=='talk'||c.night||c.sleeping)return null;
+  const recent=new Set(history.slice(0,30).map(x=>x.text));
+  const pool=starters.map((text,i)=>({text,rule:i<3?'question:starter:'+i:'question:variety:'+addedQuestions[i-3][0],fragments:[i<3?'question:starter:'+i:'question:variety:'+addedQuestions[i-3][0]],mode:'talk',tag:'question',engine:VERSION,topic:'交流',emotion:'curious',thought:false})).filter(x=>!recent.has(x.text)&&allowed(x,history)&&!policy?.ban(x));
+  return pool.length?pool[Math.min(pool.length-1,Math.floor(r()*pool.length))]:null;
+ }
+ function starter(c,kind,history,r=Math.random,policy){
+  return r()<.32?freshQuestion(c,kind,history,r,policy):null;
+ }
+ const asides=[
+  "おや、物事を少し違う角度から眺めると、思いがけない魅力が見つかるものだね。",
+  "ふふっ、完璧に仕上げることばかり考えていては、途中の面白さを見落としてしまうね。",
+  "何気ない仕草にその人らしさが表れるというのは、実に興味深いね。",
+  "さてと、ひとつ思いついたことを大切に育ててみるとしよう。",
+  "静けさの中にも、耳を澄ませば様々な音があるものだね。",
+  "ふふ、同じ景色でも見る場所を少し変えるだけで新鮮に感じられるものだ。",
+  "言葉の選び方ひとつで、伝わる気持ちも随分変わるね。",
+  "難しいことをいとも簡単にやってのける人の工夫には、興味を惹かれるね。",
+  "ふふっ、小さな発見が積み重なって、いつの間にか大きな楽しみになっているものだ。",
+  "考えがまとまる前の、あれこれ思いを巡らせる時間も悪くないね。",
+  "おや、随分と考え込んでしまったな。少し肩の力を抜くとしよう。",
+  "思いがけず笑ってしまうような出来事には、妙な魅力があるね。",
+  "ふふ、何事にも少しばかりの遊び心を持っていたいものだ。",
+  "何度も見たものに新しい魅力を見つけた時は、少し得をした気分になるね。",
+  "物事の始まりと終わり、その間にある時間も大切にしたいものだね。",
+  "ふふっ、思いついたことを形にできるというのは、なかなか愉快なものだ。",
+  "急いで答えを出さずに、しばらく考えを寝かせておくのも一興だね。",
+  "些細な違いを楽しめるようになると、日常が随分と賑やかになるものだ。",
+  "やれやれ、好奇心というものは尽きる気配がないね。",
+  "ふふっ、何かに夢中になっている時の時間の流れは不思議なものだね。",
+  "一つのことにこだわるのも、時には思い切り離れてみるのも面白いね。",
+  "小さな工夫が思いのほか大きな違いを生むことがある。侮れないものだね。",
+  "さて、今日は今日の楽しみを見つけるとしよう。",
+  "ふふ、何もしない時間に思いがけないことを思いつくものだね。"
+];
+ function aside(kind,history,r=Math.random,policy){
+  const recent=new Set(history.slice(0,30).map(x=>x.text));
+  const pool=asides.map((text,i)=>({text,rule:'aside:variety:'+i,fragments:['aside:variety:'+i],mode:kind,tag:'aside',engine:VERSION,topic:'日常の思索',emotion:'calm',thought:false})).filter(x=>!recent.has(x.text)&&!policy?.ban(x));
+  return pool.length?pool[Math.min(pool.length-1,Math.floor(r()*pool.length))]:null;
+ }
+ return {VERSION,question,analyze,respond,starter,freshQuestion,aside,questionGroup,allowed,normalize,beefFocus,italianFood,contextualReply,mealCategory,mealCategoryReply,catalog:()=>[...yes,...choices,...free].map(([id,text])=>({id,text}))};
 })();
