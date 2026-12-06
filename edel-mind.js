@@ -39,7 +39,7 @@
     if(!current||watching||blocked())return;
     const q=window.edelDialogue?.question(current.text,current);if(!q)return;
     pendingQuestion={q,id:current.id};const root=$('mind-answer'),options=$('mind-answer-options'),form=$('mind-answer-form');
-    $('mind-answer-status').textContent='答えてみる？';options.replaceChildren();
+    $('mind-answer-status').textContent='泉への回答';options.replaceChildren();
     form.hidden=q.type!=='text';answerInput().placeholder=q.prompt||'答えを入力';answerInput().value='';
     if(q.type!=='text')for(const [value,label] of q.options){const b=document.createElement('button');b.type='button';b.className='quiet';b.textContent=label;b.onclick=()=>answer(value);options.append(b);}
     renderQuestion();
@@ -47,8 +47,9 @@
   function answer(value){
     const p=pendingQuestion;if(!p||!home()||watching||blocked()||p.id!==current?.id||window.characterStage.isTyping()||window.edelPolicy?.ban(current))return;
     if(context().night){clearQuestion();generate('greeting');return;}
+    if(p.q.type==='text'&&!String(value).trim())return;
     const line=window.edelDialogue?.respond(p.q,value,window.edelPolicy);
-    if(!line)return;
+    if(!line){clearQuestion();if(state.mind)state.mind.arc=null;schedule();return;}
     clearQuestion();if(state.mind){state.mind.arc=null;state.mind.lastArc=null;}
     emit(line.text,line);schedule();
   }
