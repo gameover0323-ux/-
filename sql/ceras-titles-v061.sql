@@ -88,8 +88,7 @@ begin
  if exists(select 1 from public.ceras_encounters_v061 e where e.id=p_ticket and e.user_id=u) then return public.ceras_self_v056();end if;
  select * into r from public.ceras_rolls_v061 where user_id=u for update;
  if not found or p_ticket is null or r.ticket is distinct from p_ticket or r.expires_at<=now() then raise exception 'Encounter expired';end if;
- s:=public.ceras_self_v056();
- if s->>'state' in ('new','expired') then s:=public.ceras_start_v056();end if;
+ s:=public.ceras_start_v056();
  insert into public.ceras_encounters_v061(id,user_id,mode) values(p_ticket,u,r.mode);
  update public.ceras_rolls_v061 set ticket=null where user_id=u;
  return s;
@@ -101,6 +100,7 @@ declare u uuid:=auth.uid(); s jsonb;
 begin
  if u is null or (auth.jwt()->>'is_anonymous') is distinct from 'true' then raise exception 'Guest required';end if;
  perform pg_advisory_xact_lock(hashtextextended(u::text,61061));
+ perform pg_advisory_xact_lock(hashtextextended(u::text,56056));
  s:=public.ceras_self_v056();
  if s->>'state'<>'new' or exists(select 1 from public.ceras_encounters_v061 where user_id=u) then raise exception 'First encounter only';end if;
  s:=public.ceras_start_v056();

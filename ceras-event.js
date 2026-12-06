@@ -1,14 +1,16 @@
 'use strict';
 (function eventApp(){
  const $=id=>document.getElementById(id),data=window.cerasFirstEvent,KEY='izumi_ceras_event_v056';
- let client,session=null,widget=null,token='',busy=false,state=null,scene=null,step=0,invited=false;
+ let client,session=null,widget=null,token='',busy=false,state=null,scene=null,step=0,invited=false,pending=null;
+ const INTENT='izumi_ceras_visit_v061';
+ try{const x=JSON.parse(sessionStorage.getItem(INTENT)||'null');if(x&&x.expires>Date.now()&&['ticket','first','summon'].includes(x.type)&&new URLSearchParams(location.search).get('invite')==='1')pending=x;}catch{}
  let banter=null,banterTimer=null;
  const clearBanterTimer=()=>{clearTimeout(banterTimer);banterTimer=null;};
  try{const m=JSON.parse(localStorage.getItem(KEY)||'null');if(m?.invite&&m.until>Date.now())invited=true;}catch{}
  const status=s=>$('event-status').textContent=s;
  function marker(m){try{localStorage.setItem(KEY,JSON.stringify(m));}catch{}}
  const rpc=async(n,p={})=>{const r=await client.rpc(n,p);if(r.error)throw r.error;return r.data;};
- function buttons(){$('event-connect').disabled=busy||!client||!!session||!token;$('event-refresh').disabled=busy||!session||!!banter;$('event-start').disabled=busy||!session;$('event-clear').disabled=busy||state?.state!=='ready';}
+ function buttons(){$('event-connect').disabled=busy||!client||!!session||!token;$('event-refresh').disabled=busy||!session||!!banter||!!scene;$('event-start').disabled=busy||!session;$('event-clear').disabled=busy||state?.state!=='ready';}
  function hideScene(){clearBanterTimer();banter?.stop();banter=null;$('event-banter-controls').hidden=true;scene=null;$('event-scene').hidden=true;$('event-next').hidden=false;}
  function show(){
   if(!state)return;
@@ -38,7 +40,23 @@
  $('event-next').onclick=()=>{if(!scene)return;if(++step>=scene.length){hideScene();show();}else paint();};
  $('event-intro').onclick=()=>play(data.intro);
  $('event-replay').onclick=()=>play([...data.intro,...data.ending]);
- async function refresh(){state=await rpc('ceras_self_v056');if(!state||!['new','active','waiting','ready','expired','cleared'].includes(state.state))throw Error('status');hideScene();if(invited&&['new','expired'].includes(state.state)){await start();return;}const repeat=invited&&state.state==='cleared';invited=false;show();if(repeat)startBanter();}
+ async function refresh(){
+  state=await rpc('ceras_self_v056');if(!state||!['new','active','waiting','ready','expired','cleared'].includes(state.state))throw Error('status');hideScene();
+  if(pending){
+   const x=pending,before=state.state;
+   if(x.expires<=Date.now()){pending=null;try{sessionStorage.removeItem(INTENT);}catch{}invited=false;show();status('遭遇の有効期限が切れました。');return;}
+   if(x.type==='first'&&before!=='new'){pending=null;try{sessionStorage.removeItem(INTENT);}catch{}invited=false;show();return;}
+   if(x.type==='ticket')state=await rpc('ceras_accept_v061',{p_ticket:x.ticket});
+   else if(x.type==='first')state=await rpc('ceras_first_v061',{p_boost:x.boost===true});
+   else if(x.type==='summon')state=await rpc('ceras_summon_v061',{p_mode:x.mode});
+   pending=null;try{sessionStorage.removeItem(INTENT);}catch{}invited=false;show();
+   if(state.state==='cleared'&&x.type!=='first')startBanter();
+   else if(state.state==='active'&&['new','expired'].includes(before))play(data.intro);
+   else if(['active','waiting','ready'].includes(state.state))status('セラスと再会しました！ 今回のお題はそのまま継続します。');
+   return;
+  }
+  if(invited&&['new','expired'].includes(state.state)){await start();return;}const repeat=invited&&state.state==='cleared';invited=false;show();if(repeat)startBanter();
+ }
  async function action(fn){if(busy)return;busy=true;buttons();try{await fn();}catch(e){status('イベントを確認できません。SQL設定・認証・通信を確認して再試行してください。');}finally{busy=false;buttons();}}
  $('event-refresh').onclick=()=>action(refresh);
  async function start(){if(!invited)return;state=await rpc('ceras_start_v056');invited=false;show();if(state.state==='active')play(data.intro);}

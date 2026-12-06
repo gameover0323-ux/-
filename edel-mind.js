@@ -91,7 +91,7 @@
     const starts=kind==='solo'?[`今日の${label}は${food}だったね。`,`そういえば、${label}には${food}をいただいたね。`,`今日いただいた${food}……。`]:[`今日の${label}は${food}だったんだ。`,`君に少し話をしようか。${label}は${food}だったんだよ。`,`そういえば今日の${label}には${food}をいただいたよ。`];
     return pick(starts)+detail;
   };
-  function generate(kind){
+  function generate(kind,skipCeras=false){
     clearQuestion();
     void window.edelPolicy?.refresh();void window.edelNews?.refresh();
     const now=new Date(),c=model.context(now,state.awakeUntil),wasSleeping=c.sleeping,nightTalk=c.night&&kind==='talk';
@@ -106,7 +106,7 @@
     }else if(c.sleeping){pool=sleep;tag='sleep';}
     else if(c.night){pool=sleepy;tag='night-awake';}
     else{
-      if(!state.mind?.arc&&window.cerasEncounter?.maybeInvite(c,kind,watching)){stop();return;}
+      if(!skipCeras&&!state.mind?.arc&&window.cerasEncounter?.maybeInvite(c,kind,watching,()=>{if(home()&&!blocked()&&!window.characterStage.isTyping())generate(kind,true);else schedule();})){stop();return;}
       const isTalk=kind!=='solo';
       // Calendar/weather only between thought arcs. Sleep and explicit events retain priority.
       if(!state.mind?.arc&&window.edelWorld){
