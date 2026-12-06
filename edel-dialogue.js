@@ -58,8 +58,9 @@ window.edelDialogue=(function dialogueFactory(){
   if(/食べて(?:い)?な[いく]|食べなかった|食べてません|食べません|食べず|食べたくない|食べたくなかった|嫌い|苦手|好き(?:じゃ|では)ない|じゃない|ではない|じゃなく|ではなく|以外/.test(s))return {kind:'negative'};
   if(/食べたい|食べたく|食べよう|食べる予定|食べるつもり|食べに行きたい|食べるかも|食べるかな/.test(s))return {kind:'wish'};
   if(/[？?]/.test(s))return {kind:'question'};
+  if(/食べている人|食べた人|食べてる人|食べているのを|食べてるのを|見かけた|見ただけ|買っただけ|作っただけ|売っていた|売ってた|の動画|の写真|という名前|という言葉|食べた夢|食べる夢/.test(s))return {kind:'unknown'};
   if(/昨日|一昨日|明日|先週|来週|この前|昔|今度|食べたことがある|かもしれない|食べたかどうか/.test(s))return {kind:'unknown'};
-  const found=foods.filter(([,re])=>re.test(s)).map(([id])=>id);
+  const found=window.edelFood?.match(s)||foods.filter(([,re])=>re.test(s)).map(([id])=>id);
   return {kind:found.length?'food':'unknown',foods:found};
  }
  function respond(q,answer,policy=null){
@@ -77,8 +78,8 @@ window.edelDialogue=(function dialogueFactory(){
     else if(a.kind==='negative')text='おや、そうなんだね。ふふっ、食事の話は奥が深いね。';
     else if(a.kind==='wish')text='何をいただくか考えているところなのかな。ふふっ、楽しみだね。';
     else if(a.kind==='food'&&a.foods.length>1)text='ふふっ、いくつか料理の名前が出てきたね。組み合わせを考えるのも面白いものだ。';
-    else if(a.kind==='food'&&q.id==='meal')text=foodReplies[a.foods[0]]||'ふふっ、食事の話を聞いていると献立を考えたくなるね。';
-    else if(a.kind==='food')text='なるほど。ふふっ、料理の好みを聞くのは興味深いね。';
+    else if(a.kind==='food'&&q.id==='meal')text=foodReplies[a.foods[0]]||window.edelFood?.reply(a.foods[0])||'ふふっ、食事の話を聞いていると献立を考えたくなるね。';
+    else if(a.kind==='food')text=window.edelFood?.reply(a.foods[0])||'なるほど。ふふっ、料理の好みを聞くのは興味深いね。';
    }else if(q.id==='day'&&!/[？?]|じゃない|ではない|わけでは|なかった|楽しくない|嬉しくない/.test(s)){
     if(/疲れ|つかれ|辛い|つらい|大変|しんど|悲し/.test(s))text='そうか……大変だったのかな。今は少しひと息つけるといいね。';
     else if(/楽しかった|楽しい|嬉しかった|嬉しい|うれしい|良かった|よかった/.test(s))text='ふふっ、良いことがあったのかな。君の話を聞けて嬉しいよ。';
