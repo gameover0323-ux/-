@@ -2,7 +2,9 @@
 (function studioApp(){
  const $=id=>document.getElementById(id), canvas=$('scene'),ctx=canvas.getContext('2d');
  const poses=[['mochi_nomal.png','通常'],['mochi_tap3.png','おしゃべり'],['mochi_up5.png','ジャンプ'],['mochi_idol2.png','目を閉じる'],['sita_nomal.png','正面'],['hidari_nomal.png','左向き'],['migi_nomal.png','右向き'],['ue_nomal.png','後ろ向き'],['msita_nomal.png','右ななめ前'],['hsita_nomal.png','左ななめ前'],['mue_nomal.png','右ななめ後ろ'],['hue_nomal.png','左ななめ後ろ']];
- const configs=window.mochiCharacters, assets=new Map(), MAX=20;
+ const configs={...window.mochiCharacters,izumi_smile:{name:'いずみもち',assetType:'still',src:'./assets/profile-mochi/izumi_smile.png'},izumi_sleepy:{name:'おやすみいずみもち',assetType:'still',src:'./assets/profile-mochi/izumi_sleepy.png'}}, assets=new Map(), MAX=20;
+ const addIds={'add-chika':'chika','add-you':'you','add-izumi-smile':'izumi_smile','add-izumi-sleepy':'izumi_sleepy'};
+ const posesFor=character=>configs[character]?.assetType==='still'?[['still','通常']]:poses;
  let outputBlob=null,albumBusy=false,albumSaved=false;
  let background=null,items=[],selected=null,seq=0,revision=0,loading=false,drag=null,outputUrl=null,photoJob=0,poseJob=0,busy=false;
  const status=s=>$('studio-status').textContent=s;
@@ -11,7 +13,7 @@
  function frame(character,file){
   const key=character+':'+file;if(assets.has(key))return assets.get(key);
   const c=configs[character];
-  const task=(async()=>{if(c.assetType==='files')return load(c.base+file);
+  const task=(async()=>{if(c.assetType==='still'){if(file!=='still')throw Error('ポーズがありません');return load(c.src);}if(c.assetType==='files')return load(c.base+file);
    const i=c.frames.indexOf(file);if(i<0)throw Error('コマがありません');
    const atlasKey=character+':atlas';
    if(!assets.has(atlasKey))assets.set(atlasKey,load(c.atlas).catch(e=>{assets.delete(atlasKey);throw e;}));
@@ -38,15 +40,15 @@
   if(!items.length)sel.append(new Option('もちを追加してください',''));
   for(const x of items)sel.append(new Option(configs[x.character].name+' #'+x.id,String(x.id)));
   sel.value=m?String(m.id):'';sel.disabled=!items.length||loading;
-  $('edit').disabled=!m||loading;$('add-chika').disabled=$('add-you').disabled=loading||items.length>=MAX;
+  $('edit').disabled=!m||loading;for(const id of Object.keys(addIds))$(id).disabled=loading||items.length>=MAX;
   $('save-photo').disabled=loading||busy||albumBusy||!background||!items.length;
   $('album-save').disabled=albumBusy||albumSaved||!outputBlob;
   $('count').textContent=items.length+' / '+MAX+' 体';
+  const available=posesFor(m?.character);$('pose').replaceChildren(...available.map(([file,label])=>new Option(label,file)));$('pose').disabled=!m||loading||available.length===1;
   if(m){$('pose').value=m.pose;$('size').value=m.size;$('angle').value=m.angle;$('pos-x').value=Math.round(m.x*1000);$('pos-y').value=Math.round(m.y*1000);}
   paint(ctx,true);
  }
  function change(fn){const m=current();if(!m)return;fn(m);invalidate();sync();}
- for(const [file,label] of poses)$('pose').append(new Option(label,file));
  $('photo').addEventListener('change',async()=>{
   const file=$('photo').files?.[0];if(!file)return;
   if(file.size>20*1024*1024){status('20MB以下の写真を選んでください。');return;}
@@ -64,12 +66,12 @@
  async function add(character){
   if(!background||loading||items.length>=MAX)return;
   const job=photoJob;loading=true;sync();
-  try{const image=await frame(character,poses[0][0]);if(job!==photoJob)return;
-   const id=++seq;items.push({id,character,image,pose:poses[0][0],x:.3+(items.length%4)*.13,y:.65-Math.floor(items.length/4)*.1,size:25,angle:0});selected=id;invalidate();status(configs[character].name+'を追加しました。');
+  try{const pose=posesFor(character)[0][0],image=await frame(character,pose);if(job!==photoJob)return;
+   const id=++seq;items.push({id,character,image,pose,x:.3+(items.length%4)*.13,y:.65-Math.floor(items.length/4)*.1,size:25,angle:0});selected=id;invalidate();status(configs[character].name+'を追加しました。');
   }catch(e){if(job===photoJob)status('もち素材を読み込めませんでした。');}
   finally{if(job===photoJob){loading=false;sync();}}
  }
- $('add-chika').addEventListener('click',()=>add('chika'));$('add-you').addEventListener('click',()=>add('you'));
+ for(const [id,character] of Object.entries(addIds))$(id).addEventListener('click',()=>add(character));
  $('selected').addEventListener('change',()=>{selected=Number($('selected').value);sync();});
  $('pose').addEventListener('change',async()=>{
   const m=current();if(!m)return;const file=$('pose').value,job=++poseJob,photo=photoJob;loading=true;sync();
