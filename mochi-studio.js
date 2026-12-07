@@ -4,8 +4,8 @@
  const poses=[['mochi_nomal.png','通常'],['mochi_tap3.png','おしゃべり'],['mochi_up5.png','ジャンプ'],['mochi_idol2.png','目を閉じる'],['sita_nomal.png','正面'],['hidari_nomal.png','左向き'],['migi_nomal.png','右向き'],['ue_nomal.png','後ろ向き'],['msita_nomal.png','右ななめ前'],['hsita_nomal.png','左ななめ前'],['mue_nomal.png','右ななめ後ろ'],['hue_nomal.png','左ななめ後ろ']];
  const configs={...window.mochiCharacters,izumi_smile:{name:'いずみもち',assetType:'still',src:'./assets/profile-mochi/izumi_smile.png'},izumi_sleepy:{name:'おやすみいずみもち',assetType:'still',src:'./assets/profile-mochi/izumi_sleepy.png'}}, assets=new Map(), MAX=20;
  const rewardApi=window.gameMochiRewards,owned=new Set(rewardApi.defaults);
- for(const [id,m] of Object.entries(rewardApi.items))configs[id]={...m,assetType:'still'};
- const addIds={'add-chika':'chika','add-you':'you','add-izumi-smile':'izumi_smile','add-izumi-sleepy':'izumi_sleepy','add-izumi-cry':'izumi_cry','add-izumi-gentle':'izumi_gentle','add-ceras':'ceras'};
+ for(const [id,m] of Object.entries(rewardApi.items))configs[id]={...m,src:m.photoSrc||m.src,crop:m.photoCrop||m.crop,assetType:'still'};
+ const addIds={'add-chika':'chika','add-you':'you','add-izumi-smile':'izumi_smile','add-izumi-sleepy':'izumi_sleepy','add-izumi-cry':'izumi_cry','add-izumi-gentle':'izumi_gentle','add-ceras':'ceras','add-izumi-edelfied':'izumi_edelfied'};
  const availableCharacter=id=>!Object.hasOwn(rewardApi.items,id)||owned.has(id);
  const posesFor=character=>configs[character]?.assetType==='still'?[['still','通常']]:poses;
  let outputBlob=null,albumBusy=false,albumSaved=false;
