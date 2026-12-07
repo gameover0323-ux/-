@@ -57,3 +57,14 @@ console.log('Home cooking recommendation tests:',(function(w){
  m.enabled(false);A(e.proposalWeights().every(x=>x.weight===1),'off restores uniform');
  return {candidateCount:a.size,allReachable:seen.size};
 })(w));
+
+console.log('Day reply regression:',(function(w){
+ const d=w.edelDialogue,c=w.edelConversation,q=d.question('今日はどんな一日だったかな？',{mode:'talk'});
+ const A=(v,m)=>{if(!v)throw Error(m)};
+ const cases=[['仕事','work','day_work'],['仕事だった','work','day_work'],['今日は仕事でした','work','day_work'],['仕事中','work','day_work'],['バイト','work','day_work'],['残業','work','day_work'],['仕事で疲れた','work_tired','day_rest'],['仕事が楽しかった','work_good','day_good'],['疲れた','tired','day_rest'],['学校','school',null],['勉強','study',null],['休み','rest',null],['仕事は休み','rest','day_rest'],['買い物','outing',null],['ゲーム','hobby',null],['掃除','chores',null],['筋トレ','exercise',null],['普通','normal',null]];
+ for(const [s,k,next] of cases){const l=c.advance(q,s);A(d.dayContext(s)?.kind===k,'kind '+s);A(l?.rule==='reply:day:'+k&&l.privateLine,'rule '+s);A((l.followupId||null)===next,'route '+s);}
+ for(const s of ['仕事じゃない','仕事をしてない','昨日は仕事','明日は仕事','仕事？','友達が仕事','仕事の写真','秘密','不明XYZ','仕事で疲れてない'])A(!d.dayContext(s)&&!c.advance(q,s).followupId,'false positive '+s);
+ const follow=c.question('day_work');A(c.advance(follow,'ongoing',1).text.includes('仕事の合間'),'ongoing');A(c.advance(follow,'busy',1).followupId==='day_rest','work followup');A(!c.advance(follow,'busy',2).followupId,'depth cap');
+ A(!c.advance(q,'仕事',0,{ban:l=>l.rule==='followup:day_work'}).followupId,'moderation');
+ return cases.length+14;
+})(w));

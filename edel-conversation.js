@@ -1,7 +1,7 @@
 'use strict';
 /* Local bounded conversation graph. No raw text persistence or network. */
 window.edelConversation=(function conversationFactory(base){
- const VERSION='em13.1',MAX=3;
+ const VERSION='em13.2',MAX=3;
  // Option row: value, button label, reply, optional next question.
  const nodes={
   beef_topping:['牛丼には何かトッピングを加えたのかな？',[
@@ -113,6 +113,13 @@ window.edelConversation=(function conversationFactory(base){
    ['rhythm','リズム','おや、リズムか。身体を動かしたくなることもあるね。'],
    ['lyrics','歌詞','なるほど。言葉の響きや意味も大切だね。'],
    ['all','曲全体','ふふっ、ひとつの曲を様々な面から楽しめるね。']]],
+  day_work:['仕事はどんな具合だったんだい？',[
+   ['busy','忙しかった','そうか……よく頑張ったね。ふふっ、今は少し肩の力を抜いてもいいんじゃないかな。','day_rest'],
+   ['good','順調だった','おや、それは何よりじゃないか。ふふっ、物事がうまく進むと気持ちがいいね。'],
+   ['normal','いつも通り','ふふっ、日々の積み重ねというのも大切なものだね。'],
+   ['ongoing','まだ仕事中','おや、仕事の合間だったんだね。ふふっ、無理のない時にまた話そうじゃないか。'],
+   ['hard','大変だった','そうか……大変な時間だったんだね。今は少しでも気持ちを休められるといいね。','day_rest'],
+   ['other','その他・答えない','ふふっ、話したくなった時に聞かせておくれ。']]],
   day_good:['今日の楽しさは、どんな時間に感じたのかな？',[
    ['hobby','趣味の時間','ふふっ、好きなことに夢中になる時間はいいものだね。'],
    ['people','人との交流','おや、誰かと過ごす時間か。いい思い出になるといいね。'],
@@ -168,10 +175,7 @@ window.edelConversation=(function conversationFactory(base){
   if(q.id==='meal_clarify'&&a.kind==='food')return a.foods.length===1?(foodNext[a.foods[0]]||'meal_detail'):'meal_detail';
   if(q.id==='shark_title'&&a.kind==='unknown'&&knownShark(s))return 'shark_scene';
   if((q.id==='music'||q.id==='music_sound')&&base.contextualReply(q.id,s))return 'music_detail';
-  if(q.id==='day'&&!/ない|なかった|じゃない|ではない|わけでは|昨日|明日|[？?]/.test(s)){
-   if(/疲れ|つかれ|大変|しんど|辛い|つらい|悲し/.test(s))return 'day_rest';
-   if(/楽しかった|楽しい|嬉しかった|嬉しい|うれしい|良かった|よかった/.test(s))return 'day_good';
-  }
+  if(q.id==='day')return base.dayContext(answer)?.next||null;
   return null;
  }
  function reply(q,answer,policy){

@@ -1,7 +1,7 @@
 'use strict';
 /* Explicit question mapping and conservative local answer analysis. No network or input storage. */
 window.edelDialogue=(function dialogueFactory(){
- const VERSION='em16.1';
+ const VERSION='em16.2';
  // Only explicitly recognized questions; never turn a rhetorical question into a yes/no prompt.
  const addedQuestions=[
   [
@@ -381,6 +381,29 @@ window.edelDialogue=(function dialogueFactory(){
  opinion:[[/^(?:いいと思う|良いと思う|面白い|面白いと思う|そう思う|同感|賛成|好き|楽しそう)(?:よ|です|だよ)?[。！!]*$/,'ふふっ、そう思ってくれるんだね。君の考えも聞けて嬉しいよ。'],[/^(?:そうは思わない|違うと思う|反対|苦手|嫌い)(?:よ|です|だよ)?[。！!]*$/,'そうか。ふふっ、違う見方があるのも興味深いね。']]
  };
  function contextualReply(id,s){return contextual[id]?.find(([re])=>re.test(s))?.[1]||null;}
+ // Day reports are local, context-specific, and never interpolate the answer.
+ function dayContext(raw){
+  const s=normalize(raw).replace(/[。！!…]+$/,'').trim();
+  if(!s||s.length>100||/[？?]|昨日|一昨日|明日|先週|来週|かもしれ|だったら|ならば|という夢|の動画|の写真|友達が|友人が|家族が|母が|父が/.test(s))return null;
+  if(/^(?:今日は|今日も)?\s*(?:仕事|勤務)(?:は|が)?休み(?:だった|でした|です|だよ)?$/.test(s))return {kind:'rest',text:'おや、今日はお休みなんだね。ふふっ、自分の時間を楽しめるといいね。',next:'day_rest'};
+  if(/じゃない|ではない|わけでは|しなかった|してない|していない|行かなかった|行ってない|行っていない|疲れて(?:い)?ない|疲れなかった|辛くない|楽しくない|楽しくなかった|嬉しくない|嬉しくなかった|良くなかった|よくなかった|(?:仕事|勤務|出勤)(?:は|が)?(?:ない|なかった)/.test(s))return null;
+  const work=/^(?:今日は|今日も|一日中|ずっと|今は|まだ|朝から)?\s*(?:(?:仕事|お仕事|勤務|出勤|労働|バイト|アルバイト|残業|夜勤|日勤|職場)(?:だった|でした|です|だよ|中|をした|して(?:いた|た|いる|る|きた)|に行った|に行ってきた|があった|がある|で|が|は|だけ|終わった|終わり|帰り|$)|働いた|働いて(?:いた|た|いる|る|きた))/.test(s);
+  if(/疲れ|つかれ|大変|しんど|辛かった|つらかった|悲し|忙し|最悪|嫌な一日/.test(s))return {kind:work?'work_tired':'tired',text:work?'そうか……仕事で大変な時間を過ごしたんだね。少しひと息つけるといいね。':'そうか……大変だったのかな。今は少しひと息つけるといいね。',next:'day_rest'};
+  if(/楽しかった|楽しい|嬉しかった|嬉しい|うれしい|良かった|よかった|充実して|最高だった/.test(s))return {kind:work?'work_good':'good',text:work?'おや、仕事で充実した時間を過ごせたのかな。ふふっ、君にとって良い一日なら何よりだよ。':'ふふっ、良いことがあったのかな。君の話を聞けて嬉しいよ。',next:'day_good'};
+  if(work)return {kind:'work',text:'おや、今日は仕事だったんだね。ふふっ、お疲れさま。',next:'day_work'};
+  const phrase=s.replace(/^(?:今日は|今日も)\s*/,'').replace(/(?:だった|でした|です|だよ)$/,'');
+  const rows=[
+   ['school',/^(?:学校|授業|登校|大学|講義|通学)(?:に行った|に行ってきた|があった)?$/,'学校で過ごしたんだね。ふふっ、どんな時間だったのか少し気になるな。',null],
+   ['study',/^(?:勉強|資格勉強|試験勉強|自習|読書)(?:した|をした|してた|していた|している|してる|だけ)?$/,'おや、勉強や読書に時間を使ったんだね。ふふっ、新しい発見があるといいね。',null],
+   ['rest',/^(?:休み|休日|休息|休養|休んだ|寝てた|寝ていた|のんびり|ゆっくり|ゴロゴロ|ごろごろ|家にいた|家で過ごした)(?:した|してた|していた)?$/,'おや、ゆっくり過ごす時間も大切だね。ふふっ、気の向くままに過ごすのもいいじゃないか。',null],
+   ['outing',/^(?:買い物|ショッピング|外出|散歩|旅行|お出かけ|出かけた|遊びに行った)(?:した|をした|してた|していた|に行った|に行ってきた)?$/,'おや、出かけていたんだね。ふふっ、いつもと違う景色も楽しめたかな。',null],
+   ['hobby',/^(?:ゲーム|趣味|カラオケ|映画|映画鑑賞|イラスト|絵を描いた|ライブ|推し活|アニメ|音楽)(?:した|をした|してた|していた|してる|を見た|を観た|に行った|に行ってきた)?$/,'ふふっ、好きなことに時間を使ったんだね。夢中になれるものがあるというのはいいものだ。',null],
+   ['chores',/^(?:家事|掃除|洗濯|料理|自炊|片付け|片づけ)(?:した|をした|してた|していた|している|してる)?$/,'おや、身の回りのことをしていたんだね。ふふっ、日々の暮らしを整えるのも大切だ。',null],
+   ['exercise',/^(?:運動|筋トレ|ランニング|ウォーキング|ジム|スポーツ|トレーニング)(?:した|をした|してた|していた|に行った|に行ってきた)?$/,'身体を動かしたんだね。ふふっ、運動のあとの休息も大切にしておくれ。',null],
+   ['normal',/^(?:普通|いつも通り|いつもどおり|平凡|特に何も|何もなかった|何もしてない|何もしていない|特に何もなかった|ぼちぼち|まあまあ|まぁまぁ)$/,'ふふっ、何気ない一日も悪くないじゃないか。君とこうして話せる時間もあるものね。',null]
+  ];
+  const hit=rows.find(([,re])=>re.test(phrase));return hit?{kind:hit[0],text:hit[2],next:hit[3]}:null;
+ }
  function respond(q,answer,policy=null){
   if(!q)return null;
   let text,rule='reply:'+q.id;
@@ -390,7 +413,7 @@ window.edelDialogue=(function dialogueFactory(){
   }else{
    const s=normalize(answer).slice(0,160);if(!s)return null;
    const a=analyze(s);
-   const broad=mealCategoryReply(q,s);
+   const broad=mealCategoryReply(q,s),day=q.id==='day'?dayContext(s):null;
    if(broad)text=broad;
    else if(a.kind==='pass')text='ふふっ、無理に答えなくても構わないよ。';
    else if(q.id==='food_opinion'){
@@ -407,12 +430,9 @@ window.edelDialogue=(function dialogueFactory(){
     else if(a.kind==='food'&&a.foods.length>1)text='ふふっ、いくつか料理の名前が出てきたね。組み合わせを考えるのも面白いものだ。';
     else if(a.kind==='food'&&q.id==='meal')text=foodReplies[a.foods[0]]||window.edelFood?.reply(a.foods[0])||'ふふっ、食事の話を聞いていると献立を考えたくなるね。';
     else if(a.kind==='food')text=window.edelFood?.reply(a.foods[0])||'なるほど。ふふっ、料理の好みを聞くのは興味深いね。';
-   }else if(q.id==='day'&&!/[？?]|じゃない|ではない|わけでは|なかった|楽しくない|嬉しくない/.test(s)){
-    if(/疲れ|つかれ|辛い|つらい|大変|しんど|悲し/.test(s))text='そうか……大変だったのかな。今は少しひと息つけるといいね。';
-    else if(/楽しかった|楽しい|嬉しかった|嬉しい|うれしい|良かった|よかった/.test(s))text='ふふっ、良いことがあったのかな。君の話を聞けて嬉しいよ。';
-   }
+   }else if(day)text=day.text;
    if(!text)text=a.kind==='question'?'おや、私への質問かな？ ふふっ、まだ上手に答えられないこともあるんだ。':'ふふっ、話してくれてありがとう。まだその答えを十分に理解できていないかもしれないね。';
-   rule+=':'+(broad?'category:'+mealCategory(s):a.kind);
+   rule+=':'+(broad?'category:'+mealCategory(s):day?day.kind:a.kind);
   }
   // All answers are local: never interpolate raw user text, even into the fallback.
   let line={text,rule,fragments:[rule],mode:'talk',tag:'reply',engine:VERSION,topic:'対話',emotion:'warm',privateLine:true,replyLine:true,thought:false};
@@ -493,5 +513,5 @@ window.edelDialogue=(function dialogueFactory(){
   const pool=asides.map((text,i)=>({text,rule:'aside:variety:'+i,fragments:['aside:variety:'+i],mode:kind,tag:'aside',engine:VERSION,topic:'日常の思索',emotion:'calm',thought:false})).filter(x=>!recent.has(x.text)&&!policy?.ban(x));
   return pool.length?pool[Math.min(pool.length-1,Math.floor(r()*pool.length))]:null;
  }
- return {VERSION,question,analyze,respond,starter,freshQuestion,aside,questionGroup,allowed,normalize,beefFocus,italianFood,contextualReply,mealCategory,mealCategoryReply,catalog:()=>[...yes,...choices,...free].map(([id,text])=>({id,text}))};
+ return {VERSION,question,analyze,respond,starter,freshQuestion,aside,questionGroup,allowed,normalize,beefFocus,italianFood,contextualReply,mealCategory,mealCategoryReply,dayContext,catalog:()=>[...yes,...choices,...free].map(([id,text])=>({id,text}))};
 })();
