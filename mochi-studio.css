@@ -5,3 +5,5 @@
 #output-img{display:block;width:100%;height:auto;margin-top:12px;border-radius:8px}
 #download{text-align:center;text-decoration:none}
 #studio-status{white-space:pre-wrap;color:var(--accent)}
+
+.studio-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.studio-tabs button{margin:0;font-size:14px;min-width:0}.studio-tabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}.studio-picker{display:grid;grid-template-columns:minmax(76px,112px) minmax(0,1fr);gap:10px;align-items:center;margin:10px 0}.studio-picker canvas{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:8px;background:#f4f1ec}.studio-picker label{margin-top:0}.studio-picker select{min-width:0}.studio-picker button{font-size:13px}.studio-picker:has(canvas[hidden]){grid-template-columns:1fr}#add-locked{overflow-wrap:anywhere;font-size:12px}
