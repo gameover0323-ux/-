@@ -2829,6 +2829,20 @@ window.gameTitleCatalog=Object.freeze({
     "need": 20,
     "secret": true
   },
+  "friend_20_5": {
+    "id": "friend_20_5",
+    "name": "桂城",
+    "rank": 4,
+    "source": "friendship",
+    "need": 20
+  },
+  "friend_20_6": {
+    "id": "friend_20_6",
+    "name": "泉",
+    "rank": 4,
+    "source": "friendship",
+    "need": 20
+  },
   "friend_50_1": {
     "id": "friend_50_1",
     "name": "桂城",
