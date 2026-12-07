@@ -61,7 +61,7 @@ declare t jsonb:=public.social_target_v073(p_kind,p_id);
 begin
  if t is null then return null;end if;
  return jsonb_build_object('target',t-'owner','summary',public.social_summary_data_v073(p_kind,p_id),'rows',
- (select coalesce(jsonb_agg(jsonb_build_object('id',q.id,'parent',q.parent_id,'body',q.body,'name',public.social_name_v073(q.user_id),'author',q.user_id::text=t->>'owner','mine',coalesce(q.user_id=auth.uid(),false),'state',q.state,'created_at',q.created_at) order by q.created_at,q.id),'[]'::jsonb)
+ (select coalesce(jsonb_agg(jsonb_build_object('id',q.id,'parent',q.parent_id,'body',q.body,'name',public.social_name_v073(q.user_id),'author',q.user_id::text=(t->>'owner'),'mine',coalesce(q.user_id=auth.uid(),false),'state',q.state,'created_at',q.created_at) order by q.created_at,q.id),'[]'::jsonb)
  from (select c.* from public.social_comments_v073 c where c.kind=p_kind and c.post_id=p_id and (public.social_visible_v073(c.id) or (c.user_id=auth.uid() and c.state in ('pending','rejected'))) order by c.created_at,c.id limit 51 offset greatest(0,least(coalesce(p_offset,0),500))) q));
 end;$thread$;
 create or replace function public.social_react_v073(p_kind text,p_id uuid,p_reaction text)
@@ -144,7 +144,7 @@ language sql stable security definer set search_path='' as $shuffle$
  md5(p_seed::text||v.photo_id::text)||v.photo_id::text
  from public.published_menu_photos v join public.photo_submissions s on s.id=v.photo_id
  where p_seed is not null and p_cutoff is not null and v.menu_id is null and v.published_at is not null and v.published_at<=least(p_cutoff,now()) and s.status='approved' and s.photo_type='mochi'
- and md5(p_seed::text||v.photo_id::text)||v.photo_id::text>coalesce(p_after,'')
+ and (md5(p_seed::text||v.photo_id::text)||v.photo_id::text)>coalesce(p_after,'')
  order by md5(p_seed::text||v.photo_id::text)||v.photo_id::text limit 9;
 $shuffle$;
 revoke all on function public.social_target_v073(text,uuid),public.social_name_v073(uuid),public.social_visible_v073(uuid),public.social_summary_data_v073(text,uuid),public.social_summary_v073(text,uuid),public.social_thread_v073(text,uuid,integer),public.social_react_v073(text,uuid,text),public.social_comment_v073(uuid,text,uuid,uuid,text),public.social_withdraw_v073(uuid),public.social_report_v073(uuid),public.social_admin_v073(text,integer),public.social_admin_decide_v073(uuid,timestamptz,text),public.mochi_shuffle_v073(uuid,timestamptz,text) from public,anon,authenticated;
