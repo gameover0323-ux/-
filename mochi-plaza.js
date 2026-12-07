@@ -48,7 +48,7 @@
      const profile=profiles.get(row.photo_id)||null;
      const author=document.createElement('div');window.gamePhotoAuthors.mount(author,row,profile,{report:()=>openReport(row)});article.append(author);
      picture.addEventListener('click',()=>{detailRow=row;$('detail-img').src=u;window.gamePhotoAuthors.mount($('detail-author'),row,profile,{report:()=>{$('photo-detail').close();openReport(row);}});$('detail-caption').textContent=row.caption||'説明文なし';$('detail-date').textContent='公開日：'+new Date(row.published_at).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'});$('photo-detail').showModal();});
-     window.gameSocial073?.mount(article,'photo',row.photo_id,reader);$('gallery').append(article);
+     window.gameSocial073?.mount(article,'photo',row.photo_id,reader,()=>session?writer:null);$('gallery').append(article);
     }catch{/* Do not display unavailable images or their captions. */}
    }
    offset+=batch.length;if(shuffled&&batch.length)shuffleAfter=batch.at(-1).shuffle_key;$('more').hidden=rows.length<=pageSize;
