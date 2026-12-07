@@ -3,7 +3,7 @@
  const $=id=>document.getElementById(id);
  const base='https://rependcvbsqttqfbflxq.supabase.co',key='sb_publishable_uMJUgGny2Kc0ahmc7ZEgbQ_TF5vR5K1';
  let reader=null,writer=null,enabled=false,widget=null,token='',session=null,busy=false,submitted=false,blob=null,preview=null,fileJob=0,epoch=0,offset=0,loading=false,urls=[];
- const pageSize=8;
+ const pageSize=8;let shuffleSeed=null,shuffleCutoff=null,shuffleAfter='';
  let reportId=null,reportReady=false,authStarting=false;
  const rulesVersion='2026-12-02-mochi-v1';
  let detailRow=null;
@@ -19,12 +19,12 @@
  }
  function clearGallery(){if($('photo-detail').open)$('photo-detail').close();detailRow=null;$('detail-img').removeAttribute('src');reportId=null;$('report-panel').hidden=true;epoch++;offset=0;loading=false;for(const u of urls)URL.revokeObjectURL(u);urls=[];$('gallery').replaceChildren();$('more').hidden=true;}
  async function gallery(reset=true){
-  if(reset)clearGallery();
+  if(reset){clearGallery();shuffleSeed=crypto.randomUUID();shuffleCutoff=new Date().toISOString();shuffleAfter='';}
   if(loading||!reader)return;
-  const job=epoch;
+  const job=epoch,shuffled=$('gallery-order').value==='shuffle';$('title').textContent='みんなの作品・'+(shuffled?'シャッフル順':'新着順');
   loading=true;controls();$('gallery-status').textContent='公開写真を読み込み中…';
   try{
-   const result=await reader.from('published_menu_photos').select('photo_id,menu_id,storage_path,display_name,caption,published_at').is('menu_id',null).not('published_at','is',null).order('published_at',{ascending:false}).order('photo_id',{ascending:true}).range(offset,offset+pageSize);
+   const result=shuffled?await reader.rpc('mochi_shuffle_v073',{p_seed:shuffleSeed,p_cutoff:shuffleCutoff,p_after:shuffleAfter}):await reader.from('published_menu_photos').select('photo_id,menu_id,storage_path,display_name,caption,published_at').is('menu_id',null).not('published_at','is',null).order('published_at',{ascending:false}).order('photo_id',{ascending:true}).range(offset,offset+pageSize);
    if(job!==epoch)return;
    if(result.error)throw result.error;
    const rows=result.data||[],batch=rows.slice(0,pageSize);
@@ -48,10 +48,10 @@
      const profile=profiles.get(row.photo_id)||null;
      const author=document.createElement('div');window.gamePhotoAuthors.mount(author,row,profile,{report:()=>openReport(row)});article.append(author);
      picture.addEventListener('click',()=>{detailRow=row;$('detail-img').src=u;window.gamePhotoAuthors.mount($('detail-author'),row,profile,{report:()=>{$('photo-detail').close();openReport(row);}});$('detail-caption').textContent=row.caption||'説明文なし';$('detail-date').textContent='公開日：'+new Date(row.published_at).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'});$('photo-detail').showModal();});
-     $('gallery').append(article);
+     window.gameSocial073?.mount(article,'photo',row.photo_id,reader);$('gallery').append(article);
     }catch{/* Do not display unavailable images or their captions. */}
    }
-   offset+=batch.length;$('more').hidden=rows.length<=pageSize;
+   offset+=batch.length;if(shuffled&&batch.length)shuffleAfter=batch.at(-1).shuffle_key;$('more').hidden=rows.length<=pageSize;
    $('gallery-status').textContent=$('gallery').children.length?'公開写真 '+$('gallery').children.length+' 件':'表示できる公開写真はまだありません。';
   }catch(e){if(job===epoch)$('gallery-status').textContent='写真の読み込みに失敗しました。時間をおいて開き直してください。';}
   finally{if(job===epoch){loading=false;controls();}}
@@ -83,7 +83,7 @@
  $('consent').addEventListener('change',controls);
  $('close-detail').addEventListener('click',()=>$('photo-detail').close());
  $('detail-report').addEventListener('click',()=>{if(detailRow){$('photo-detail').close();openReport(detailRow);}});
- $('more').addEventListener('click',()=>gallery(false));
+ $('more').addEventListener('click',()=>gallery(false));$('gallery-order').addEventListener('change',()=>gallery(true));$('reshuffle').addEventListener('click',()=>{$('gallery-order').value='shuffle';gallery(true);});
  $('retry').addEventListener('click',()=>{token='';if(widget!==null)window.turnstile.reset(widget);controls();});
  function setupCaptcha(){
   if(!window.turnstile)throw Error('captcha unavailable');

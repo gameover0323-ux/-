@@ -50,7 +50,7 @@
      if(job!==epoch)return;
      article.prepend(img);
      const report=document.createElement('button');report.type='button';report.className='quiet';report.textContent='この写真を通報する';report.addEventListener('click',()=>openReport(row));article.append(report);
-     $('gallery').append(article);
+     window.gameSocial073?.mount(article,'photo',row.photo_id,reader);$('gallery').append(article);
     }catch{/* Do not display unavailable images or their captions. */}
    }
    offset+=batch.length;$('more').hidden=rows.length<=pageSize;

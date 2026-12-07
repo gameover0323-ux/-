@@ -55,7 +55,7 @@
      img.alt='公開された作品';img.className='hall-photo';picture.append(img);
      const badge=document.createElement('p');badge.className='hall-recognition';badge.textContent='◆ 猛者認定';const author=document.createElement('div');author.className='hall-author';window.gamePlayerCard.mount(author,row.profile,row.display_name,{report:()=>openReport(row)});const summary=document.createElement('p');summary.className='hall-summary';summary.textContent=(Array.isArray(row.course)?row.course.map(m=>m.name).join(' ＋ '):'泉おまかせフルコース');article.append(badge,author,summary);
      picture.addEventListener('click',()=>{detailRow=row;$('detail-img').src=u;window.gamePlayerCard.mount($('detail-author'),row.profile,row.display_name,{report:()=>{$('photo-detail').close();openReport(row);}});$('detail-caption').textContent=row.caption||'説明文なし';$('detail-date').textContent='公開日：'+new Date(row.published_at).toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo'});courseText($('detail-course'),row);$('detail-comment').textContent='管理者の認定コメント：'+(row.admin_comment||'なし');$('photo-detail').showModal();});
-     $('gallery').append(article);
+     window.gameSocial073?.mount(article,'hall',row.photo_id,reader);$('gallery').append(article);
     }catch{/* Do not display unavailable images or their captions. */}
    }
    offset+=batch.length;$('more').hidden=rows.length<=pageSize;
