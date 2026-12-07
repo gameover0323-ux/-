@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>お問い合わせ・ご要望</title><link rel="stylesheet" href="./style.css?v=024"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script><script defer src="./contact.js?v=071"></script></head><body>
-<header class="top"><h1>お問い合わせ・ご要望</h1><span>開発版 0.0.71</span></header>
-<main><p><a href="./index.html?v=071#other">ゲームに戻る</a></p>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>お問い合わせ・ご要望</title><link rel="stylesheet" href="./style.css?v=024"><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script defer src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script><link rel="stylesheet" href="./contact.css?v=072"><script defer src="./contact-thread.js?v=072"></script><script defer src="./contact.js?v=072"></script></head><body>
+<header class="top"><h1>お問い合わせ・ご要望</h1><span>開発版 0.0.72</span></header>
+<main><p><a href="./index.html?v=072#other">ゲームに戻る</a></p>
 <form id="contact-form" class="panel"><p>非公式ファン制作アプリの開発者への窓口です。吉野家やラブライブ！公式へのお問い合わせは受け付けていません。</p>
 <label for="contact-category">お問い合わせの種類（必須）</label><select id="contact-category" required><option value="">選択してください</option><option value="bug">不具合報告</option><option value="request">機能追加の要望</option><option value="improve">既存機能の改善</option><option value="menu">メニュー情報の訂正</option><option value="praise">感想・応援</option><option value="other">その他</option></select>
 <label for="contact-subject">件名（必須・80文字以内）</label><input id="contact-subject" required maxlength="80" autocomplete="off">
 <label for="contact-body">内容（必須・2000文字以内）</label><textarea id="contact-body" required maxlength="2000" rows="8" placeholder="不具合の場合は発生した画面、操作手順、端末やブラウザなどを記載してください。"></textarea>
-<label for="contact-email">返信先メールアドレス（任意）</label><input id="contact-email" type="email" maxlength="254" autocomplete="email"><p class="muted">個別の返信が必要な場合のみ入力してください。返信を保証するものではありません。</p>
+<p class="muted">開発者からの返信は下の「送信履歴・返信」で確認できます。メールアドレスは不要です。個別返信を保証するものではありません。</p>
 <p class="muted">送信先は開発者のみです。入力内容、匿名認証ID、アプリの版、受付時刻を保存します。来店履歴・写真・位置情報・公開プロフィールは自動送信しません。本文には住所・電話番号・パスワード等を書かないでください。BOT対策にCloudflare Turnstileを使用します。</p>
 <label style="display:flex;align-items:center;gap:10px"><input id="contact-consent" type="checkbox" style="width:20px;height:20px;min-height:20px;flex-shrink:0" required>送信内容と保存について確認した</label>
 <div id="contact-captcha"></div><button type="button" class="quiet" id="contact-retry">認証をやり直す</button>
 <button type="submit" id="contact-send" class="primary" disabled>確認して送信する</button>
-<p id="contact-status" role="status" aria-live="polite">準備中…</p></form></main></body></html>
+<p id="contact-status" role="status" aria-live="polite">準備中…</p></form><section id="contact-history" class="panel"><h2>送信履歴・返信</h2><p class="muted">同じブラウザの匿名アカウントでのみ確認できます。ブラウザデータを削除したり機種を変更したりすると、履歴にアクセスできなくなる場合があります。</p><button id="contact-history-refresh" type="button" class="quiet">返信・履歴を確認する</button><p id="contact-history-status" role="status" aria-live="polite"></p><div id="contact-history-list"></div><button id="contact-history-prev" type="button" class="quiet" hidden>前の20件</button><button id="contact-history-next" type="button" class="quiet" hidden>次の20件</button></section></main></body></html>
