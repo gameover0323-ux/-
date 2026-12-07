@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs';
 import vm from 'node:vm';
 const w={};const context=vm.createContext({window:w});
-for(const path of ['edel-food.js','edel-dialogue.js','edel-conversation.js','edel-preferences.js'])vm.runInContext(readFileSync(new URL('../'+path,import.meta.url),'utf8'),context,{filename:path});
+for(const path of ['edel-food.js','edel-dialogue.js','edel-conversation.js','edel-preferences.js','extra-meals.js'])vm.runInContext(readFileSync(new URL('../'+path,import.meta.url),'utf8'),context,{filename:path});
 const result=(function verify(w){
  const A=(v,m)=>{if(!v)throw Error(m)},f=w.edelFood,d=w.edelDialogue,c=w.edelConversation,p=w.edelPreferences,root=t=>d.question(t,{mode:'talk'});
  let aliasTests=0,rootTests=0,nodeTests=0,semanticTests=0;
@@ -18,7 +18,7 @@ const result=(function verify(w){
  A(!c.advance(beef,'紅しょうが',0,{ban:l=>l.rule==='followup:beef_ginger'}).followupId,'moderated prompt');
  A(c.advance(beef,'紅しょうが',0,{ban:()=>true})===null,'all blocked');
  let now=Date.UTC(2026,11,6),map=new Map();const store={getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)},mem=p.create(store,()=>now);
- A(!mem.isEnabled()&&!mem.observe(beef,'紅しょうが'),'default off');A(mem.enabled(true)&&mem.observe(beef,'紅ショウガを大量に乗せる'),'learn');A(mem.list()[0].value==='紅しょうが','canonical');A(!map.get(p.KEY).includes('大量'),'no raw');A(!mem.observe(beef,'七味かも'),'uncertain');A(mem.observe(c.question('italian_pasta'),'oil'),'pasta memory');A(!mem.observe(meal,'納豆'),'meal not preference');now+=86400001;const recalled=mem.choose({night:false,sleeping:false},'talk',1,now,()=>0);A(recalled?.privateLine&&recalled.replyLine,'recall');A(mem.mark(recalled)&&!mem.choose({night:false,sleeping:false},'talk',1,now,()=>0),'cooldown');A(p.create(store,()=>now).list().length===2,'reload');A(mem.observe(beef,'ごはん')&&mem.list().some(x=>x.value==='ご飯'),'update');A(mem.enabled(false)&&!p.create(store,()=>now).list().length,'off');
+ A(!mem.isEnabled()&&!mem.observe(beef,'紅しょうが'),'default off');A(mem.enabled(true)&&mem.observe(beef,'紅ショウガを大量に乗せる'),'learn');A(mem.list()[0].value==='紅しょうが','canonical');A(!map.get(p.KEY).includes('大量'),'no raw');A(!mem.observe(beef,'七味かも'),'uncertain');A(mem.observe(c.question('italian_pasta'),'oil'),'pasta memory');A(mem.observe(meal,'納豆'),'canonical recommendation only');A(mem.list().some(x=>x.key.startsWith('recipe_dish_')&&x.value==='納豆'),'recipe reference');now+=86400001;const recalled=mem.choose({night:false,sleeping:false},'talk',1,now,()=>0);A(recalled?.privateLine&&recalled.replyLine,'recall');A(mem.mark(recalled)&&!mem.choose({night:false,sleeping:false},'talk',1,now,()=>0),'cooldown');A(p.create(store,()=>now).list().length===3,'reload');A(mem.observe(beef,'ごはん')&&mem.list().some(x=>x.value==='ご飯'),'update');A(mem.enabled(false)&&!p.create(store,()=>now).list().length,'off');
  return {aliasTests,rootTests,nodeTests,semanticTests,roots:d.catalog().length,nodes:c.nodes.length,food:f.count,aliases:f.aliasCount,fields:p.fieldCount};
 })(w);
 console.log(JSON.stringify(result,null,2));
@@ -35,4 +35,25 @@ console.log('Broad meal category tests:',(function categoryRegression(w){
  for(const s of ['野菜','肉','魚','カップ麺']){const l=c.advance(past,s);A(l.followupId==='meal_clarify'&&l.text.includes('どんな料理だった'),'past context '+s);count++;}
  A(c.advance(q,'肉',1).followupId==='meal_category_meat','second response route');A(!c.advance(q,'肉',2).followupId,'depth cap');A(c.advance(c.question('meal_category_meat'),'beef',2).text.includes('牛肉'),'third response');A(!c.advance(q,'野菜',0,{ban:l=>l.rule==='followup:meal_category_vegetables'}).followupId,'moderation');A(!c.advance(q,'肉は嫌い',0).followupId,'negation');
  return count+5;
+})(w));
+
+console.log('Home cooking recommendation tests:',(function(w){
+ const A=(v,m)=>{if(!v)throw Error(m)},p=w.edelPreferences,d=w.edelDialogue,c=w.edelConversation,e=w.extraMeals;
+ const map=new Map();w.localStorage={getItem:k=>map.get(k)||null,setItem:(k,v)=>map.set(k,v)};
+ const m=p.create(w.localStorage),q=d.question('どんなものが食べたいのかな？',{mode:'talk'});
+ A(e.proposalWeights().every(x=>x.weight===1),'uniform initially');
+ A(!m.observe(q,'カレー'),'opt-in only');m.enabled(true);
+ A(m.observe(q,'カレーが食べたい'),'wish recognized');
+ const weights=()=>new Map(e.proposalWeights().map(r=>[r.item.id,r.weight]));
+ let a=weights();A(a.get('curry')===4.5&&a.get('katsu_curry')===3&&a.get('cake')===1,'related curry');
+ A(!m.observe(q,'牛丼は嫌い')&&!m.observe(q,'牛丼の写真'),'no false positives');
+ A(m.observe(q,'ミラノ風ドリア'),'dictionary alias');a=weights();A(a.get('doria')===3,'specific related dish');
+ A(m.observe(c.question('italian_pasta'),'cream'),'choice');a=weights();A(a.get('carbonara')===3,'cream choice');
+ A([...a.values()].every(n=>n>=1),'no exclusion');A(!e.proposalWeights('curry').some(x=>x.item.id==='curry'),'no immediate repeat');
+ const seen=new Set();for(let i=0;i<20000;i++)seen.add(e.proposal(()=>((i+.5)/20000)).id);
+ A(seen.size===a.size,'all dishes selectable');
+ const foodEntry=m.list().find(x=>x.value==='カレー');A(m.remove(foodEntry.key),'individual forget');
+ A(weights().get('curry')===1.5,'remaining weak rice overlap only');
+ m.enabled(false);A(e.proposalWeights().every(x=>x.weight===1),'off restores uniform');
+ return {candidateCount:a.size,allReachable:seen.size};
 })(w));

@@ -10,23 +10,24 @@ window.extraMeals=(()=>{
  const pool=()=>{const ids=new Set('beef ramen curry burger pasta riceball pork sushi noodle soba fish chicken tempura salad soup miso_soup steak yakiniku cold_tofu hot_tofu mapo agedashi edamame pork_bowl chicken_bowl katsu_bowl tendon seafood_bowl maguro_bowl unadon soboro omelet_rice fried_rice takikomi porridge ochazuke zousui tkg gyoza shumai spring_roll xiaolongbao nikuman pizza sandwich croissant curry_bread melon_bread anpan yakisoba somen hiyashi curry_udon tantan tsukemen napolitan carbonara bolognese gratin doria hamburg tonkatsu fried_chicken yakitori ginger_pork sukiyaki shabu hotpot oden stew potaufeu clam_soup corn_soup nikujaga chikuzen chawanmushi omelet fried_egg boiled_egg on_sen_egg shrimp_fry fish_fry croquette takoyaki okonomiyaki monja shogun subuta happosai ebichili namul cake pancake pudding icecream cookie donut dango daifuku dorayaki taiyaki manju fries onigiri_tuna gyusara gyu_curry negi_beef cheese_beef sauce_katsu taco_rice bibimbap taco quiche risotto paella lasagna chicken_rice katsu_sand egg_sand mabo_nasu pork_kimchi miso_nikomi kake_soba zaru_udon kitsune_udon champon sarau pho banhmi gapao tom_yum keema katsu_curry soup_curry hayashi chili_con motsu motsunabe yakiniku_bowl salmon_bowl miso_saba asazuke ramen_shoyu ramen_miso ramen_salt ramen_pork caprese bruschetta focaccia garlic_toast minestrone acquapazza ajillo gnocchi peperoncino arrabbiata vongole pescatore genovese amatriciana puttanesca pomodoro cacio_pepe tarako_pasta mushroom_pasta tomato_pasta cream_pasta margherita quattro marinara calzone spinach_saute carrot_salad onion_soup tiramisu pannacotta gelato italian_pudding'.split(' '));return (window.edelFood?.entries||[]).filter(x=>ids.has(x.id));};
  // Curated dish families. Broad group overlap is deliberately weaker than a named dish.
  const families={
-  ramen:'ramen ramen_shoyu ramen_miso ramen_salt ramen_pork tantan tsukemen champon',
+  ramen:'ramen cup_noodle ramen_shoyu ramen_miso ramen_salt ramen_pork tantan tsukemen champon',
   udon:'noodle curry_udon miso_nikomi zaru_udon kitsune_udon soba kake_soba somen',
-  pasta:'pasta napolitan carbonara bolognese peperoncino arrabbiata vongole pescatore genovese amatriciana puttanesca pomodoro cacio_pepe tarako_pasta mushroom_pasta tomato_pasta cream_pasta gnocchi lasagna',
+  pasta:'pasta napolitan carbonara bolognese peperoncino arrabbiata vongole pescatore genovese amatriciana puttanesca pomodoro cacio_pepe tarako_pasta mushroom_pasta tomato_pasta cream_pasta gnocchi lasagna penne fusilli ravioli fettuccine tagliatelle linguine',
   pizza:'pizza margherita quattro marinara calzone focaccia',
-  italian_rice:'risotto doria gratin paella',
-  beef:'beef gyusara negi_beef cheese_beef yakiniku_bowl yakiniku sukiyaki steak gyu_curry',
-  curry:'curry gyu_curry katsu_curry soup_curry keema curry_udon curry_bread',
+  italian_rice:'risotto doria gratin paella milan_doria egg_doria',
+  beef:'beef gyusara negi_beef cheese_beef stamina yakiniku_bowl yakiniku sukiyaki steak gyu_curry',
+  curry:'curry gyu_curry katsu_curry soup_curry keema curry_udon curry_bread curry_nann',
   pork:'pork pork_bowl katsu_bowl tonkatsu ginger_pork pork_kimchi subuta sauce_katsu shabu katsu_sand',
   chicken:'chicken chicken_bowl soboro fried_chicken yakitori chicken_rice omelet_rice',
   fish:'fish salmon mackerel salmon_bowl miso_saba sushi seafood_bowl maguro_bowl unadon fish_fry acquapazza',
-  tofu:'tofu cold_tofu hot_tofu mapo agedashi mabo_nasu',
-  riceball:'riceball onigiri_tuna ochazuke tkg takikomi',
-  bowl:'beef pork_bowl chicken_bowl katsu_bowl tendon seafood_bowl maguro_bowl unadon soboro negi_beef cheese_beef sauce_katsu yakiniku_bowl salmon_bowl bibimbap taco_rice',
-  bread:'burger hamburg sandwich croissant katsu_sand egg_sand garlic_toast focaccia banhmi curry_bread',
+  tofu:'tofu cold_tofu hot_tofu mapo agedashi mabo_nasu fried_tofu aburaage okara egg_tofu yuba soybeans',
+  riceball:'riceball onigiri_tuna ochazuke tkg takikomi rice natto',
+  bowl:'donburi beef pork_bowl chicken_bowl katsu_bowl tendon seafood_bowl maguro_bowl unadon soboro negi_beef cheese_beef sauce_katsu yakiniku_bowl salmon_bowl bibimbap taco_rice',
+  bread:'bread burger hamburg sandwich croissant katsu_sand egg_sand garlic_toast focaccia banhmi curry_bread',
   sweet:'cake pancake pudding icecream cookie donut dango daifuku dorayaki taiyaki manju tiramisu pannacotta gelato italian_pudding',
   vegetable:'salad spinach_saute carrot_salad namul asazuke edamame caprese chikuzen happosai',
   soup:'pork soup miso_soup potaufeu clam_soup corn_soup onion_soup minestrone oden stew hotpot motsunabe zousui',
+  egg:'egg omelet fried_egg boiled_egg on_sen_egg tkg egg_sand omelet_rice chawanmushi',
   spicy:'tantan mapo mabo_nasu pork_kimchi ebichili arrabbiata keema soup_curry tom_yum',
   set:'fish miso_saba tonkatsu ginger_pork hamburg chicken steak tempura fried_chicken croquette'
  };
