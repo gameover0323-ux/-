@@ -15,13 +15,32 @@
   if(!res.ok)throw Error('HTTP '+res.status);return res;
  }
  function current(scope,job){return active.get(scope)===job;}
- async function render(scope,entries){
+ async function render(scope,entries,options={}){
   clear(scope);
   if(!entries.length)return;
   const job={controller:new AbortController(),elements:new Set(entries.map(e=>e.el)),urls:new Set(),observer:null,downloads:new Map()};
   active.set(scope,job);
   for(const el of job.elements){el.hidden=true;el.replaceChildren();}
-  for(const e of entries)window.gameNoImage?.show(e,()=>current(scope,job));
+  const mode=scope==='proposal'&&['personal','mochi'].includes(options.mode)?options.mode:'public';
+  const fallback=e=>window.gameNoImage?.show({...e,caption:mode==='mochi'?e.name+' ／ もち代用画像':mode==='personal'?e.name+' ／ 個人写真未登録':undefined},()=>current(scope,job));
+  if(mode==='mochi'){await Promise.all(entries.map(fallback));return;}
+  if(mode==='personal'){
+   // Offline mode intentionally never calls the public representative endpoint.
+   const get=typeof options.source==='function'?options.source:async()=>null;
+   await Promise.all(entries.map(async e=>{
+    let u;
+    try{
+     const row=await get(e.id);if(!current(scope,job)||!e.el.isConnected)return;
+     if(!row?.blob||row.blob.size>1048576)throw Error('missing image');
+     u=URL.createObjectURL(row.blob);job.urls.add(u);
+     const img=document.createElement('img');img.alt=e.name+'の個人写真';img.decoding='async';img.src=u;await img.decode();
+     if(!current(scope,job)||!e.el.isConnected)return;
+     const caption=document.createElement('figcaption');caption.textContent=e.name+' ／ '+row.label;
+     e.el.replaceChildren(img,caption);e.el.hidden=false;
+    }catch{if(u&&job.urls.delete(u))URL.revokeObjectURL(u);if(current(scope,job))await fallback(e);}
+   }));return;
+  }
+  for(const e of entries)fallback(e);
   const timer=setTimeout(()=>job.controller.abort(),12000);
   try{
    const res=await request('/rest/v1/rpc/get_menu_photo_representatives',job);

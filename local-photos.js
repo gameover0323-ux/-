@@ -55,5 +55,5 @@
  }
  const remove=id=>write('remove',{id});
  const image=id=>read('images',id);
- window.privatePhotos={list,save,representative,remove,image};
+ window.privatePhotos={list,save,representative,remove,image,compress};
 })();

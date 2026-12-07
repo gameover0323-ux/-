@@ -321,7 +321,8 @@ function renderProposalPhotos(){
  const root=$('proposal-photos');window.gameMenuPhotos?.clear('proposal');root.replaceChildren();root.hidden=true;
  if(!currentProposal||$('home').hidden||$('proposal').hidden||!window.gameMenuPhotos)return;
  const entries=currentProposal.items.map(m=>{const el=node('figure',undefined,'game-menu-photo');el.hidden=true;root.append(el);return{el,id:m.id,name:m.name};});
- root.hidden=false;window.gameMenuPhotos.render('proposal',entries);
+ const settings=window.gameProposalImages,mode=settings?.mode()||'public';
+ root.hidden=false;window.gameMenuPhotos.render('proposal',entries,{mode,source:mode==='personal'?settings?.source():null});
 }
 function clearProposalPhotos(){window.gameMenuPhotos?.clear('proposal');$('proposal-photos').replaceChildren();$('proposal-photos').hidden=true;}
 
@@ -813,6 +814,8 @@ async function init() {
     }
 
     canSave = loadVisits();
+    window.gameProposalImages?.init(data.menus,()=>{if(!$('home').hidden)renderProposalPhotos();});
+    $('proposal-image-shortcut').onclick=()=>{const id=currentProposal?.items?.[0]?.id;showPage('other');if(id)window.gameProposalImages?.selectMenu(id);$('proposal-image-settings').scrollIntoView({block:'start'});};
     await window.extraMealsUI.init({onChange:pts=>{extraMealPoints=pts;updateStats();},onProposal:()=>showPage('records')});
 
 window.menuPreferences.init(data, updateBudget);
