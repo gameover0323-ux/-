@@ -1,6 +1,6 @@
 'use strict';
 window.extraMealAdmin={
- mount(document,rpc){
+ mount(document,rpc,onCounts){
   const $=id=>document.getElementById(id),el=(t,s)=>{const e=document.createElement(t);if(s!==undefined)e.textContent=s;return e;};
   let epoch=0,offset=0,busy=false,active=false,urls=new Set();
   const root=$('extra-admin-list'),note=s=>$('extra-admin-status').textContent=s;
@@ -17,7 +17,7 @@ window.extraMealAdmin={
    if(r.reports>0)content.append(button('通報を対応済みにする',()=>decide('resolve')));return a;
   }
   async function page(){if(busy||!active)return;busy=true;const token=epoch;try{const rows=await rpc('extra_meal_admin_list_v070',{p_state:$('extra-admin-filter').value,p_offset:offset});if(token!==epoch||!active)return;for(const r of rows.slice(0,20))root.append(card(r,token));offset+=Math.min(20,rows.length);$('extra-admin-more').hidden=rows.length<=20;note(offset?'表示 '+offset+' 件':'対象なし');}catch{if(token===epoch)note('外食・自炊投稿のSQL設定、または接続を確認してください。');}finally{busy=false;}}
-  async function refresh(){clear();$('extra-admin-more').hidden=true;await page();}
+  async function refresh(){clear();$('extra-admin-more').hidden=true;await Promise.all([page(),onCounts?.()]);}
   $('extra-admin-refresh').onclick=()=>refresh();$('extra-admin-filter').onchange=()=>refresh();$('extra-admin-more').onclick=()=>page();
   return {show(){if(!active){active=true;void refresh();}},hide(){active=false;clear();},refresh};
  }
