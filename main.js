@@ -178,6 +178,31 @@ function speak(trigger, vars = {}) {
 
 
 // Navigation
+function setRecordMode(mode){
+  if(!['yoshi','eatout','home'].includes(mode))return;
+  $('yoshi-records').hidden=mode!=='yoshi';
+  $('extra-records').hidden=mode==='yoshi';
+  if(mode!=='yoshi'){
+    $('extra-records').open=true;
+    $('extra-record-title').textContent=mode==='home'?'自炊の記録':'他店外食の記録';
+  }
+  document.querySelectorAll('[data-meal-record]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mealRecord===mode)));
+}
+function switchRecordMode(mode){
+  if(visitSaving)return;
+  if(mode!=='yoshi'&&!window.extraMealsUI.selectMode(mode))return;
+  setRecordMode(mode);
+}
+function setDictionaryMode(mode){
+  $('yoshi-dictionary').hidden=mode!=='yoshi';
+  $('extra-dictionary').hidden=mode!=='extra';
+  if(mode==='extra')$('extra-dictionary').open=true;
+  document.querySelectorAll('[data-meal-dictionary]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mealDictionary===mode)));
+  if(mode==='yoshi')renderDictionaryPhotos();
+  else {clearPrivatePhotos();window.gameMenuPhotos?.clear('dictionary');}
+}
+document.querySelectorAll('[data-meal-record]').forEach(b=>b.onclick=()=>switchRecordMode(b.dataset.mealRecord));
+document.querySelectorAll('[data-meal-dictionary]').forEach(b=>b.onclick=()=>setDictionaryMode(b.dataset.mealDictionary));
 
 function showPage(id) {
   if(visitSaving)return;
@@ -306,13 +331,13 @@ function renderDictionary() {
 
 function renderDictionaryPhotos(){
  clearTimeout(dictionaryPhotoTimer);
- if(!data||$('dictionary').hidden)return;
+ if(!data||$('dictionary').hidden||$('yoshi-dictionary').hidden)return;
  const entries=[...$('menu-list').querySelectorAll('figure[data-menu-id]')].filter(el=>!el.closest('details:not([open])')).map(el=>({el,id:el.dataset.menuId,name:menuById(el.dataset.menuId)?.name||el.dataset.menuId}));
  if($('dictionary-mode').value==='public'){clearPrivatePhotos();window.gameMenuPhotos?.render('dictionary',entries);return;}
  window.gameMenuPhotos?.clear('dictionary');clearPrivatePhotos();const token=privatePhotoJob;
  for(const e of entries){e.el.replaceChildren();e.el.hidden=true;
   const row=privateMeta.filter(p=>p.kind==='meal'&&p.menuId===e.id).sort((a,b)=>(b.chosen||0)-(a.chosen||0)||b.created-a.created)[0];
-  const valid=()=>token===privatePhotoJob&&!$('dictionary').hidden&&e.el.isConnected;
+  const valid=()=>token===privatePhotoJob&&!$('dictionary').hidden&&!$('yoshi-dictionary').hidden&&e.el.isConnected;
   if(!row){window.gameNoImage?.show(e,valid);continue;}
   window.privatePhotos.image(row.id).then(async b=>{if(!valid())return;if(!b)throw Error('missing');const u=URL.createObjectURL(b);privatePhotoUrls.add(u);const img=new Image();img.alt=e.name+'のマイ写真';img.src=u;await img.decode();if(!valid())return;const c=node('figcaption',e.name+' ／ マイ写真');e.el.replaceChildren(img,c);e.el.hidden=false;}).catch(()=>window.gameNoImage?.show(e,valid));
  }
@@ -393,6 +418,7 @@ function renderHistory() {
     edit.onclick = () => {
       if(!mayReplaceVisit())return;
       loadForm(v);
+      setRecordMode('yoshi');
       showPage('records');
     };
 
@@ -816,7 +842,7 @@ async function init() {
     canSave = loadVisits();
     window.gameProposalImages?.init(data.menus,()=>{if(!$('home').hidden)renderProposalPhotos();});
     $('proposal-image-shortcut').onclick=()=>{const id=currentProposal?.items?.[0]?.id;showPage('other');if(id)window.gameProposalImages?.selectMenu(id);$('proposal-image-settings').scrollIntoView({block:'start'});};
-    await window.extraMealsUI.init({onChange:pts=>{extraMealPoints=pts;updateStats();},onProposal:()=>showPage('records')});
+    await window.extraMealsUI.init({onChange:pts=>{extraMealPoints=pts;updateStats();},onProposal:()=>showPage('records'),onMode:setRecordMode});
 
 window.menuPreferences.init(data, updateBudget);
 
@@ -845,7 +871,10 @@ window.menuPreferences.init(data, updateBudget);
     $('dictionary-mode').addEventListener('change',renderDictionary);
     refresh();
     refreshPrivate();
-    const page=location.hash.slice(1);if(['dictionary','records','mochi','other'].includes(page))showPage(page);
+    const page=location.hash.slice(1);
+    if(['records-eatout','records-home'].includes(page)){switchRecordMode(page==='records-home'?'home':'eatout');showPage('records');}
+    else if(page==='dictionary-extra'){setDictionaryMode('extra');showPage('dictionary');}
+    else if(['dictionary','records','mochi','other'].includes(page))showPage(page);
     window.edelMind.init({
       level,
       facts:now=>window.edelMemories?.facts(visits,id=>menuById(id)?.name||null,v=>window.menuCourses.adopted(v),now),
@@ -876,6 +905,7 @@ window.menuPreferences.init(data, updateBudget);
       }
 
       loadForm(null, currentProposal);
+      setRecordMode('yoshi');
       showPage('records');
     };
 
