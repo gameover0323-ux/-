@@ -570,6 +570,7 @@ function addItem(id = '', qty = 1) {
 function loadForm(v = null, proposal = null) {
 
   discardVisitPhotos();
+  window.inlineReview.reset('visit-inline-review');
   photoNote('');
   editingId = v?.id || null;
 
@@ -729,7 +730,8 @@ async function saveVisit(e) {
   // Save the visit before attaching photos, keeping its ID stable for retries.
   const pending=[...visitPhotoDrafts.entries()].filter(([row,d])=>row.isConnected&&combined.has(d.menuId)&&row.querySelector('select').value===d.menuId);
   if (!persist(next)) {photoNote('来店記録を保存できませんでした。添付写真はそのままです。');return;}
-  let saved=0,failed=0;
+  const submission=window.inlineReview.read('visit-inline-review');
+  let saved=0,failed=0,submitted=0,sendFailed=0,sendError='';
   if(pending.length){
     visitSaving=true;
     const controls=[...$('visit-form').querySelectorAll('button,input,select,textarea')].map(el=>[el,el.disabled]);
@@ -739,7 +741,14 @@ async function saveVisit(e) {
       for(const [row,d] of pending){
         for(const p of [...d.files]){
           photoNote('写真を保存中…（'+(saved+failed+1)+' 枚目）');
-          try{await window.privatePhotos.save(p.file,{kind:'meal',menuId:d.menuId,visitId:record.id});d.files=d.files.filter(x=>x!==p);URL.revokeObjectURL(p.url);saved++;}catch(e){failed++;console.warn('Visit photo save failed',e);}
+          let meta;
+          try{meta=await window.privatePhotos.save(p.file,{kind:'meal',menuId:d.menuId,visitId:record.id});d.files=d.files.filter(x=>x!==p);URL.revokeObjectURL(p.url);saved++;}catch(e){failed++;console.warn('Visit photo save failed',e);}
+          if(meta&&submission){
+            if(sendError){sendFailed++;continue;}
+            photoNote('公開審査へ送信中…');
+            try{await window.inlineReview.photo('meal',d.menuId,await window.privatePhotos.image(meta.id),submission);submitted++;}
+            catch(e){sendFailed++;sendError=String(e.message||e);}
+          }
         }
         if(!d.files.length)visitPhotoDrafts.delete(row);
       }
@@ -751,7 +760,7 @@ async function saveVisit(e) {
     }
     if(failed){
       editingId=record.id;$('save-visit').textContent='変更を保存・写真を再試行';$('cancel-edit').hidden=false;
-      photoNote('来店記録は保存済み。写真 '+saved+' 枚保存、'+failed+' 枚失敗。空き容量・画像形式を確認して再試行してください。失敗した写真だけ残しています。');
+      photoNote('来店記録は保存済み。写真 '+saved+' 枚保存、'+failed+' 枚失敗。空き容量・画像形式を確認して再試行してください。失敗した写真だけ残しています。'+(submission?' 公開審査申請 '+submitted+' 枚、未確認・未送信 '+sendFailed+' 枚。'+sendError:''));
       refresh();return;
     }
   }
@@ -760,7 +769,7 @@ async function saveVisit(e) {
   refresh();
   showPage('home');
   speak('record');
-  status('来店記録を保存しました。'+(saved?' マイ図鑑に写真 '+saved+' 枚を登録しました（非公開）。':''));
+  status('来店記録を保存しました。'+(saved?' マイ図鑑に写真 '+saved+' 枚を登録しました。':'')+(submission?(pending.length?' 公開審査申請 '+submitted+' 枚（まだ非公開）、未確認・未送信 '+sendFailed+' 枚。'+sendError:' 公開申請には新しく添付した写真が必要です。'):' 端末内保存のみ。'));
 }
 
 
@@ -915,6 +924,7 @@ window.menuPreferences.init(data, updateBudget);
     $('cancel-edit').onclick =
       () => {if(mayReplaceVisit())loadForm();};
 
+    window.inlineReview.bind('visit-inline-review');
     $('visit-form').onsubmit = saveVisit;
 
     $('export').onclick = exportRecords;
