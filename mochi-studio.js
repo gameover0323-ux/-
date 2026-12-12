@@ -131,9 +131,22 @@
   if(!background||!items.length||busy||loading)return;busy=true;sync();const rev=revision;
   const out=document.createElement('canvas');out.width=canvas.width;out.height=canvas.height;paint(out.getContext('2d'),false);
   out.toBlob(blob=>{busy=false;if(rev!==revision){sync();return;}if(!blob){status('画像の作成に失敗しました。');sync();return;}
-   outputBlob=blob;albumSaved=false;if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=URL.createObjectURL(blob);$('output-img').src=outputUrl;$('download').href=outputUrl;$('output').hidden=false;status('完成！ 画像を保存してください。');sync();},'image/jpeg',.9);
+   outputBlob=blob;albumSaved=false;window.inlineReview.reset('mochi-inline-review');$('mochi-inline-status').textContent='';if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=URL.createObjectURL(blob);$('output-img').src=outputUrl;$('download').href=outputUrl;$('output').hidden=false;status('完成！ 画像を保存してください。');sync();},'image/jpeg',.9);
  });
- $('album-save').onclick=async()=>{if(albumBusy||albumSaved||!outputBlob)return;const blob=outputBlob,rev=revision;albumBusy=true;sync();try{await window.privatePhotos.save(blob,{kind:'mochi'});if(rev===revision)albumSaved=true;status('マイアルバムに保存しました。オンライン送信はしていません。');}catch{status('マイアルバムに保存できません。空き容量をご確認ください。');}finally{albumBusy=false;sync();}};
+ window.inlineReview.bind('mochi-inline-review');
+ $('album-save').onclick=async()=>{
+  if(albumBusy||albumSaved||!outputBlob)return;
+  const blob=outputBlob,rev=revision,submission=window.inlineReview.read('mochi-inline-review');
+  const note=s=>{status(s);if(rev===revision)$('mochi-inline-status').textContent=s;};
+  albumBusy=true;sync();
+  try{
+   const meta=await window.privatePhotos.save(blob,{kind:'mochi'});
+   if(rev===revision)albumSaved=true;
+   if(!submission)note('マイアルバムに保存しました。端末内保存のみ。');
+   else{note('マイアルバム保存済み。公開審査へ送信中…');try{await window.inlineReview.photo('mochi',null,await window.privatePhotos.image(meta.id),submission);note('保存・公開審査申請が完了しました（まだ非公開）。');}catch(e){note('保存済み。公開申請は未確認：'+String(e.message||e));}}
+  }catch{note('マイアルバムに保存できません。空き容量をご確認ください。');}
+  finally{albumBusy=false;sync();}
+ };
  renderPicker();sync();
  async function refreshRewards(){const b=$('mochi-reward-refresh');b.disabled=true;try{const c=await rewardApi.sessionClient(),r=await rewardApi.read(c);if(r.ready){owned.clear();for(const id of r.owned)owned.add(id);$('mochi-reward-info').textContent='報酬もちの解放状況を確認しました。';}else{$('mochi-reward-info').textContent='報酬もちを確認できません。公開プロフィールで認証してから再確認してください。';}}finally{b.disabled=false;renderPicker();sync();}}
  $('mochi-reward-refresh').onclick=refreshRewards;void refreshRewards();
