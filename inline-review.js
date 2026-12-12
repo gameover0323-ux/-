@@ -34,6 +34,19 @@ window.inlineReview=(()=>{
   }catch{throw Error('審査受付を確認できません。履歴から投稿状況を確認してください。');}
   return {existing:false};
  }
+ async function publicImage(blob){
+  if(blob.type!=='image/jpeg'||!blob.size||blob.size>1048576)throw Error('公開用写真の形式・サイズを確認してください。');
+  const u=URL.createObjectURL(blob);
+  try{
+   const img=new Image();img.src=u;await img.decode();
+   const w=img.naturalWidth,h=img.naturalHeight;if(!w||!h||w*h>80000000)throw Error('画像寸法を確認してください。');
+   const canvas=document.createElement('canvas'),ratio=Math.min(1,1200/Math.max(w,h));
+   canvas.width=Math.max(1,Math.round(w*ratio));canvas.height=Math.max(1,Math.round(h*ratio));
+   const ctx=canvas.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+   let b;for(const q of [.85,.7,.55,.4]){b=await new Promise(r=>canvas.toBlob(r,'image/jpeg',q));if(b&&b.size<=200*1024)break;}
+   if(!b||b.size>1048576||b.type!=='image/jpeg')throw Error('公開用画像を圧縮できません。');return b;
+  }finally{URL.revokeObjectURL(u);}
+ }
  async function photo(kind,menuId,blob,options){
   if(!options||!blob)throw Error('公開申請には写真が必要です。');
   const {c,uid}=await auth(),meal=kind==='meal';
@@ -42,6 +55,7 @@ window.inlineReview=(()=>{
   const gate=meal?'menu_photo_guest_enabled':'mochi_photo_guest_enabled',ready=meal?'community_photo_beta_ready':'mochi_photo_beta_ready';
   if(await rpc(c,gate)!==true||await rpc(c,ready)!==true)throw Error('現在、公開投稿は受付停止中です。');
   if(blob.type!=='image/jpeg'||!blob.size||blob.size>1048576)throw Error('公開用写真の形式・サイズを確認してください。');
+  const image=await publicImage(blob);
   const name=options.name||'名無し',caption=options.caption;
   if(Array.from(name).length>30||Array.from(caption).length>300)throw Error('ペンネーム・説明文が長すぎます。');
   const params={p_display_name:name,p_caption:caption,p_rules_version:meal?'2026-12-02-v1':'2026-12-02-mochi-v1'};
@@ -50,7 +64,7 @@ window.inlineReview=(()=>{
    const r=await rpc(c,meal?'reserve_menu_photo_guest_v029':'reserve_mochi_photo_guest',params);
    const id=r?.photo_id,path=r?.storage_path;
    if(typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||path!==uid+'/'+id+'.jpg')throw Error('reservation');
-   const u=await c.storage.from('menu-photos-pending').upload(path,blob,{contentType:'image/jpeg',upsert:false,cacheControl:'0'});if(u.error)throw u.error;
+   const u=await c.storage.from('menu-photos-pending').upload(path,image,{contentType:'image/jpeg',upsert:false,cacheControl:'0'});if(u.error)throw u.error;
    if(await rpc(c,meal?'finish_menu_photo_guest':'finish_mochi_photo_guest',{p_id:id})!==true)throw Error('confirmation');
    void c.rpc('mochi_reward_self_v055').then(()=>{},()=>{});
   }catch{throw Error('審査受付を確認できません。二重投稿を避けるため再送前に管理者へご確認ください。');}
