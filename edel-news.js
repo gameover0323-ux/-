@@ -1,13 +1,14 @@
 'use strict';
 /* EM-07: verified announcements only; no persistent news cache. */
 window.edelNews=(function newsFactory(){
- const VERSION='em07.1',BASE='https://rependcvbsqttqfbflxq.supabase.co',KEY='sb_publishable_uMJUgGny2Kc0ahmc7ZEgbQ_TF5vR5K1',TTL=5*60000;
+ const VERSION='em07.2',BASE='https://rependcvbsqttqfbflxq.supabase.co',KEY='sb_publishable_uMJUgGny2Kc0ahmc7ZEgbQ_TF5vR5K1',TTL=5*60000;
  const categories={goods:'グッズ',live:'ライブ・イベント',music:'音楽',media:'配信・番組',menu:'メニュー',campaign:'キャンペーン',other:'その他'};
  const official=/^https:\/\/(?:www\.lovelive-anime\.jp|lovelive-anime\.jp|www\.yoshinoya\.com|yoshinoya\.com|e-shop\.yoshinoya\.com)\/[^\s#]+$/u;
  const source=url=>official.test(url)?/^https:\/\/(?:www\.|e-shop\.)?yoshinoya\.com\//.test(url)?'吉野家公式':'ラブライブ！公式':null;
  const dates=['event_start','event_end','reservation_start','reservation_end'];
  const stamp=x=>typeof x==='string'&&Number.isFinite(Date.parse(x));
- const validItem=x=>!!x&&typeof x.id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x.id)&&typeof x.source_url==='string'&&x.source_url.length<=1000&&!!source(x.source_url)&&typeof x.title==='string'&&x.title.trim().length>0&&x.title.length<=120&&typeof x.summary==='string'&&x.summary.trim().length>0&&x.summary.length<=400&&Object.hasOwn(categories,x.category)&&/^\d{4}-\d{2}-\d{2}$/.test(x.published_on)&&stamp(x.published_on)&&stamp(x.expires_at)&&stamp(x.verified_at)&&stamp(x.updated_at)&&dates.every(k=>x[k]===null||stamp(x[k]))&&(!x.event_start||!x.event_end||Date.parse(x.event_start)<Date.parse(x.event_end))&&(!x.reservation_start||!x.reservation_end||Date.parse(x.reservation_start)<Date.parse(x.reservation_end))&&Number.isSafeInteger(x.revision)&&x.revision>0&&Number.isInteger(x.priority)&&x.priority>=0&&x.priority<=2;
+ const validLine=v=>v==null||typeof v==='string'&&Array.from(v).length<=300;
+ const validItem=x=>!!x&&typeof x.id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x.id)&&typeof x.source_url==='string'&&x.source_url.length<=1000&&!!source(x.source_url)&&typeof x.title==='string'&&x.title.trim().length>0&&x.title.length<=120&&typeof x.summary==='string'&&x.summary.trim().length>0&&x.summary.length<=400&&Object.hasOwn(categories,x.category)&&/^\d{4}-\d{2}-\d{2}$/.test(x.published_on)&&stamp(x.published_on)&&stamp(x.expires_at)&&stamp(x.verified_at)&&stamp(x.updated_at)&&dates.every(k=>x[k]===null||stamp(x[k]))&&(!x.event_start||!x.event_end||Date.parse(x.event_start)<Date.parse(x.event_end))&&(!x.reservation_start||!x.reservation_end||Date.parse(x.reservation_start)<Date.parse(x.reservation_end))&&Number.isSafeInteger(x.revision)&&x.revision>0&&Number.isInteger(x.priority)&&x.priority>=0&&x.priority<=2&&validLine(x.solo_line)&&validLine(x.talk_line);
  const key=x=>x.id+':'+x.revision;
  const fresh=(x,now)=>validItem(x)&&Date.parse(x.expires_at)>now&&(!x.event_end||Date.parse(x.event_end)>now)&&(!x.reservation_end||Date.parse(x.reservation_end)>now);
  let rows=[],received=0,server=0,last=0,busy=false,onChange=()=>{},timer=null,connection='waiting';
@@ -51,7 +52,10 @@ window.edelNews=(function newsFactory(){
   const eligible=list(now).filter(x=>!seen.voiced?.[key(x)]);
   eligible.sort((a,b)=>b.priority-a.priority||Number(!!seen.read?.[key(a)])-Number(!!seen.read?.[key(b)])||b.published_on.localeCompare(a.published_on)||b.updated_at.localeCompare(a.updated_at));
   for(const x of eligible){
-   const candidates=comments[x.category].map((p,i)=>({text:p[kind==='solo'?0:1],rule:'news:'+x.category+':'+i,fragments:['news:'+x.category+':'+i+':'+kind],topic:'ニュース',tag:'news',engine:VERSION,mode:kind,emotion:'curious',thought:false,newsId:x.id,newsRevision:x.revision}));
+   const custom=(kind==='solo'?x.solo_line:x.talk_line)?.trim();
+   const mode=kind==='solo'?'solo':'talk';
+   const rule='news:custom:'+x.id+':'+mode;
+   const candidates=custom?[{text:custom,rule,fragments:[rule],topic:'ニュース',tag:'news',engine:VERSION,mode:kind,emotion:'curious',thought:false,newsId:x.id,newsRevision:x.revision}]:comments[x.category].map((p,i)=>({text:p[kind==='solo'?0:1],rule:'news:'+x.category+':'+i,fragments:['news:'+x.category+':'+i+':'+kind],topic:'ニュース',tag:'news',engine:VERSION,mode:kind,emotion:'curious',thought:false,newsId:x.id,newsRevision:x.revision}));
    const fresh=candidates.filter(t=>!history.slice(0,30).some(h=>h.text===t.text)&&!policy?.ban(t));
    if(fresh.length)return fresh[Math.floor(rng()*fresh.length)];
   }
