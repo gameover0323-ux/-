@@ -51,3 +51,26 @@ em{position:absolute;right:5%;top:30%;font-size:28px;animation:cut .24s ease-out
 #stats div:first-child{grid-column:1/-1}
 #stats div:last-child{color:#ffe653}
 @media(max-width:360px){#stats div{font-size:12px;padding:6px 4px}h2{letter-spacing:0}}
+
+.modes,.setting{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0}
+.modes button{font-size:clamp(12px,3.5vw,15px);padding:3px}
+#custom[aria-pressed=true]{background:#ffe453}
+#config,#history{border-radius:12px;padding:5px 9px 12px;margin:12px 0;background:#191932;border:1px solid #494673}
+.setting{flex-wrap:wrap;font-size:14px}
+select,input[type=number]{border:1px solid #7573a8;border-radius:6px;background:#101027;color:white;font:bold 16px system-ui;min-height:44px;text-align:center;padding:3px}
+select{padding:5px 12px}
+input[type=number]{width:16%;min-width:42px;appearance:textfield}
+input::-webkit-inner-spin-button{appearance:none}
+progress{width:100%;accent-color:#ffe453;height:8px}
+#skip{background:#483288}
+#history table{width:100%;margin:10px auto;font:600 clamp(11px,3vw,15px)/2 system-ui;font-variant-numeric:tabular-nums;border-collapse:collapse}
+tr:nth-child(odd){background:#ffffff08}
+tr>:nth-child(2){color:#ffad79}
+tr>:nth-child(3){color:#83ebff}
+#page{width:22%}
+#ring .score{font-size:clamp(24px,7vw,42px);letter-spacing:0}
+#arena.long #clock{font-size:36px;letter-spacing:1px}
+#arena.long article canvas{width:min(100%,160px)}
+#ring article.away canvas{opacity:.15;transform:translateY(-8px) rotate(12deg);transition:.4s}
+#ring article.away small{color:#ffe453}
+#result,#summary{white-space:pre-line}
