@@ -4,31 +4,39 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101127">
 <title>もちバトル | Edel Order</title>
-<link rel="stylesheet" href="mochi-battle.css?v=2">
+<link rel="stylesheet" href="mochi-battle.css?v=3">
 <script defer src="mochi-characters.js?v=008"></script>
-<script defer src="mochi-commentary.js?v=2"></script>
-<script defer src="mochi-match.js?v=2"></script>
-<script defer src="mochi-battle.js?v=2"></script>
+<script defer src="mochi-commentary.js?v=3"></script>
+<script defer src="mochi-match.js?v=3"></script>
+<script defer src="mochi-battle.js?v=3"></script>
 <main>
 <header><a href="./index.html#mochi">‹ もちへ</a><b>EDEL ORDER　/　ARCADE</b></header>
 <h1>もち<span>バトル</span></h1>
 <nav><button id="select">対戦</button><button id="practice">トレーニング</button></nav>
 <p id="status" role="status">もち入場中…</p>
 <section id="lobby" hidden>
+<div class="modes" id="rules"><button id="timed" aria-pressed="true">タイムマッチ</button><button id="point" aria-pressed="false">ポイントマッチ</button></div>
 <div class="modes"><button id="standard" aria-pressed="true">通常戦・30秒</button><button id="custom" aria-pressed="false">カスタムマッチ</button></div>
 <h2>CHARACTER SELECT</h2>
 <div class="pair" id="cards"></div>
+<p id="ruleNote" hidden></p>
 <form id="config" hidden>
+<div id="pointOptions" hidden>
+<div class="setting">勝利に必要な差<input type="number" id="goal" value="10" min="1" max="100" required inputmode="numeric" aria-label="勝利に必要な差">回</div>
+<label><input type="checkbox" id="timelimit">制限時間を設ける</label>
+</div>
 <div class="setting">抽選頻度<select id="rate" aria-label="抽選頻度"><option value="1">1倍</option><option value="2">2倍</option><option value="3">3倍</option><option value="4">4倍</option><option value="5">5倍</option><option value="10">10倍</option><option value="20">20倍</option><option value="50">50倍</option><option value="100">100倍</option></select><span id="period"></span></div>
-<div class="setting">制限時間<input aria-label="時間の設定" id="unit0" type="number" inputmode="numeric" required min="0" max="24" value="0">時<input aria-label="分の設定" id="unit1" type="number" inputmode="numeric" required min="0" max="59" value="0">分<input aria-label="秒の設定" id="unit2" type="number" inputmode="numeric" required min="0" max="59" value="30">秒</div>
+<div id="timerOptions"><div class="setting">制限時間<input aria-label="時間の設定" id="unit0" type="number" inputmode="numeric" required min="0" max="24" value="0">時<input aria-label="分の設定" id="unit1" type="number" inputmode="numeric" required min="0" max="59" value="0">分<input aria-label="秒の設定" id="unit2" type="number" inputmode="numeric" required min="0" max="59" value="30">秒</div>
 <div class="modes"><button type="button" data-sec="30">30秒</button><button type="button" data-sec="600">10分</button><button type="button" data-sec="3600">1時間</button><button type="button" data-sec="10800">3時間</button><button type="button" data-sec="86400">24時間</button></div>
-<small>1秒〜24時間。1時間を過ぎると各もちが毎分1％の確率で飽きて沼津へ。点差にかかわらず残った方が勝利！</small>
+<small>1秒〜24時間。時間切れは回数の多い方が勝ち。</small></div>
+<small>1時間を過ぎると各もちが毎分1％の確率で飽きて沼津へ。点差にかかわらず残った方が勝利！</small>
 </form>
 <p id="standardNote">30秒間、より多く跳んだもちの勝ち。<br>君はただ、見守っておくれ。</p>
 <button class="go" id="fight">対戦開始　▶</button>
 </section>
 <section id="arena" hidden>
 <h2 id="phase">ROUND 01</h2>
+<div id="push" hidden><div id="advantage"></div><div id="track"><div id="paint"></div></div><div class="ends"><b>自分 ▶</b><b id="target"></b><b>◀ 相手</b></div></div>
 <strong id="clock"></strong>
 <div class="pair" id="ring"></div>
 <div id="controls" hidden>
@@ -49,6 +57,8 @@
 </section>
 <section id="gym" hidden>
 <div id="trainees"></div>
+<div id="multipliers" class="modes"><button aria-pressed="true">1倍</button><button aria-pressed="false">10倍</button><button aria-pressed="false">100倍</button></div>
+<small id="dose">1タップで1回分</small>
 <p id="line"></p>
 <button id="tap" aria-label="もちをタップしてトレーニング"><canvas width="192" height="192"></canvas><em id="bonus" hidden>BONUS !!</em></button>
 <div id="change">もちをタップ！　時間無制限</div>

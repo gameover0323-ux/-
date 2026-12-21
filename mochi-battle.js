@@ -115,17 +115,31 @@
     }
     tick();
   }
+  let multiplier=1;
+  const buttons=[...$('multipliers').children];
+  buttons.forEach((button,i)=>button.onclick=()=>{
+    multiplier=[1,10,100][i];
+    buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
+    $('dose').textContent=['1タップで1回分','1タップで10回抽選','10回抽選して、各回の増減を10倍に'][i];
+    train(trainee);
+  });
   function tap(){
-    const up=rand(10), down=(up+1+rand(9))%10;
-    const plus=1+rand(100), minus=1+rand(100);
-    stats[trainee][up]+=plus;
-    stats[trainee][down]-=minus;
+    const bonus=rand(10)===0;
+    const factor=multiplier===100?10:1;
+    const rolls=multiplier===1?1:10;
+    const rows=[];
+    for(let i=0;i<rolls;i++){
+      const up=rand(10), down=(up+1+rand(9))%10;
+      const plus=(1+rand(100))*factor, minus=(1+rand(100))*factor;
+      stats[trainee][up]+=plus;
+      stats[trainee][down]-=minus;
+      rows.push('<div class="roll" style="--delay:'+i*22+'ms"><b class="'+(bonus?'rainbow':'')+'">'+labels[up]+' ＋'+plus+'</b><i>'+labels[down]+' −'+minus+'</i></div>');
+    }
     list();
     save();
     $('line').textContent=lines[trainee][rand(13)];
     react([8,9,10,10,10,9,8,0],72);
-    const bonus=rand(10)===0;
-    $('change').innerHTML='<b class="'+(bonus?'rainbow':'')+'">'+labels[up]+' ＋'+plus+'</b>　<i>'+labels[down]+' −'+minus+'</i>';
+    $('change').innerHTML=rows.join('');
     if(bonus){
       $('bonus').hidden=false;
       bonusTimer=setTimeout(()=>$('bonus').hidden=true,900);
@@ -145,12 +159,33 @@
   const units=[0,1,2].map(i=>$('unit'+i));
   const duration=()=>units.reduce((n,input)=>n*60+Number(input.value),0);
   let custom=false,match,page,wallCall,announced;
+  let points=false, tuned=false;
   function mode(value){
-    custom=value;
-    $('standard').setAttribute('aria-pressed',!value);
-    $('custom').setAttribute('aria-pressed',value);
-    $('config').hidden=!value;
-    $('standardNote').hidden=value;
+    tuned=value;
+    custom=points||tuned;
+    $('standard').setAttribute('aria-pressed',!tuned);
+    $('custom').setAttribute('aria-pressed',tuned);
+    $('standard').textContent=points?'通常戦・10回差':'通常戦・30秒';
+    $('point').setAttribute('aria-pressed',points);
+    $('timed').setAttribute('aria-pressed',!points);
+    $('config').hidden=!tuned;
+    $('pointOptions').hidden=!points;
+    $('goal').disabled=!points||!tuned;
+    const timed=tuned&&(!points||$('timelimit').checked);
+    $('timerOptions').hidden=!timed;
+    units.forEach(u=>u.disabled=!timed);
+    $('standardNote').hidden=custom;
+    $('ruleNote').hidden=!points;
+    $('ruleNote').textContent='1跳びで1マス。相手が跳ぶと押し戻されるよ。'+(tuned?'指定の差をつければ即勝利！':'先に10回差をつけた方の勝ち！　時間・離脱なし。');
+  }
+  $('point').onclick=()=>{points=true;mode(tuned);};
+  $('timed').onclick=()=>{points=false;mode(tuned);};
+  $('timelimit').onchange=()=>mode(tuned);
+  mode(false);
+  function paint(diff){
+    const goal=match.goal;
+    $('paint').style.width=(50+50*diff/goal)+'%';
+    $('advantage').textContent=diff===0?'互角！':(diff>0?'自分':'相手')+'が'+Math.abs(diff)+'回リード　'+(match.captured?'完全制圧！':'あと'+(goal-Math.abs(diff))+'回で制圧');
   }
   $('standard').onclick=()=>mode(false);
   $('custom').onclick=()=>mode(true);
@@ -185,7 +220,7 @@
     $('left').textContent='自分・'+names[pair[0]];
     $('right').textContent='相手・'+names[pair[1]];
     const at=stamp(Math.floor(match.end/1000));
-    let reason='時間切れ・離脱なし';
+    let reason=match.captured?match.goal+'回差で完全制圧！':'時間切れ・離脱なし';
     if(exit){
       const i=exit.side, card=players[i].canvas.parentElement;
       card.classList.add('away');
@@ -194,13 +229,14 @@
       $('result').textContent=reason+'\n'+(i?'自分':'相手')+'の残留勝ち！'+(i?'　もちレベル '+(stats[pair[0]][10]-1)+' → '+stats[pair[0]][10]:'');
       comment('leave',i);
     }
-    $('summary').textContent='経過 '+at+' ／ 制限 '+stamp(match.limit/1000)+'\n'+reason;
+    $('summary').textContent='経過 '+at+(Number.isFinite(match.limit)?' ／ 制限 '+stamp(match.limit/1000):' ／ 時間無制限')+'\n'+reason;
     logPage(1);
   }
   function customFrame(target,now){
     const done=match.advance(target);
     elapsed=match.time;
-    $('clock').textContent=stamp(Math.ceil((match.limit-elapsed)/1000));
+    $('clock').textContent=Number.isFinite(match.limit)?stamp(Math.ceil((match.limit-elapsed)/1000)):'経過 '+stamp(Math.floor(elapsed/1000));
+    if(points)paint(match.sides[0].score-match.sides[1].score);
     $('bar').value=elapsed;
     players.forEach((p,i)=>{
       const s=match.sides[i];
@@ -222,7 +258,9 @@
     if(now>=wallCall){
       const last=match.last;
       const leader=Number(players[1].score>players[0].score);
-      if(match.limit-elapsed<4000)comment('last');
+      if(points&&match.goal-Math.abs(players[0].score-players[1].score)===1)comment('chance',leader);
+      else if(points&&last&&last!==announced&&players[0].score===players[1].score){comment('cancel');announced=last;}
+      else if(match.limit-elapsed<4000)comment('last');
       else if(elapsed>=3600000&&rand(2)===0)comment('hour',leader);
       else if(+$('speed').value>=10&&rand(2)===0)comment('fast',leader);
       else if(last&&last!==announced){
@@ -313,28 +351,37 @@
   function start(){
     if(running)return;
     if(custom){
-      const sec=duration();
-      units[2].setCustomValidity(sec<1||sec>86400?'1秒〜24時間で設定してね。':'');
+      const sec=$('timerOptions').hidden?Infinity:duration();
+      units[2].setCustomValidity(sec<1||(sec!==Infinity&&sec>86400)?'1秒〜24時間で設定してね。':'');
       if(!$('config').reportValidity())return;
-      match=new window.MochiMatch(sec*1000,+$('rate').value);
-      $('bar').max=match.limit;
+      const goal=points?(tuned?+$('goal').value:10):0;
+      match=new window.MochiMatch(sec*1000,tuned?+$('rate').value:1,Math.random,goal,tuned);
+      if(points){
+        $('track').style.setProperty('--slot',(50/goal)+'%');
+        $('target').textContent=goal+'回差で勝利';
+        paint(0);
+      }
+      $('bar').hidden=!Number.isFinite(sec);
+      if(Number.isFinite(sec))$('bar').max=match.limit;
       $('bar').value=0;
       wallCall=performance.now()+3000;
       announced=null;
     }else match=null;
     $('arena').classList.toggle('long',custom);
+    $('push').hidden=!points;
     $('controls').hidden=!custom;
     running=true;
     screen('arena');
+    if(custom)$('arena').scrollIntoView({block:'start'});
     $('actions').hidden=true;
     $('result').textContent='';
     $('phase').textContent='ROUND '+String(++round).padStart(2,'0');
-    $('clock').textContent=custom?stamp(match.limit/1000):'30';
+    $('clock').textContent=custom?(Number.isFinite(match.limit)?stamp(match.limit/1000):'経過 00:00:00'):'30';
     players=renderPair($('ring'),false).map(p=>({...p,score:0,next:5000}));
     elapsed=0;
     previous=null;
     nextCall=3300;
-    comment(custom?'custom':pair[0]===pair[1]?'mirror':'intro');
+    comment(points?'push':custom?'custom':pair[0]===pair[1]?'mirror':'intro');
     raf=requestAnimationFrame(frame);
   }
   document.addEventListener('visibilitychange',()=>{

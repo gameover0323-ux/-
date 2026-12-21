@@ -74,3 +74,22 @@ tr>:nth-child(3){color:#83ebff}
 #ring article.away canvas{opacity:.15;transform:translateY(-8px) rotate(12deg);transition:.4s}
 #ring article.away small{color:#ffe453}
 #result,#summary{white-space:pre-line}
+
+#rules [aria-pressed=true],#multipliers [aria-pressed=true]{background:#ffe453;color:#161633}
+#push{margin:10px 0 6px}
+#track{position:relative;overflow:hidden;border-radius:6px;border:2px solid #efefff;height:26px;background:#48ceff;box-shadow:0 0 15px #66b8ff33}
+#paint{background:linear-gradient(#ffb044,#ff682d);height:100%;width:50%;transition:width .16s ease-out;box-shadow:2px 0 7px white}
+#track:after,#track:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#13182c99 1px,transparent 1px) 0 0/var(--slot) 100%}
+#track:before{left:calc(50% - 1px);width:2px;background:white;z-index:1}
+.ends,#change .roll{display:flex;align-items:center;justify-content:space-between}
+.ends{font-size:13px;color:#bebad9;margin:5px 0}
+.ends b:first-child{color:#ff985c}
+.ends b:last-child{color:#65e6ff}
+#advantage{margin-bottom:6px;color:#ffe453}
+#push:not([hidden])+#clock{font-size:22px;letter-spacing:1px}
+#change .roll{max-width:390px;margin:auto;padding:2px 8px;border-bottom:1px solid #ffffff10;font-size:14px;font-variant-numeric:tabular-nums;animation:pop .16s ease-out both;animation-delay:var(--delay)}
+#change .roll:nth-child(odd){background:#ffffff07}
+#change .rainbow{background-size:170% 100%;animation:glow .7s linear alternate infinite}
+@keyframes pop{from{transform:translateY(7px);opacity:0}}
+@keyframes glow{to{background-position:100% 50%}}
+@media(prefers-reduced-motion:reduce){#change .roll,#change .rainbow{animation:none}#paint{transition:none}}
