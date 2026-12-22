@@ -14,7 +14,7 @@
   ];
   const inSeason=ms=>ms>=Date.parse('2026-12-24T00:00:00+09:00') &&
     ms<Date.parse('2026-12-26T00:00:00+09:00');
-  const portraits=['izumi_pose_02.png','izumi_laugh.png'];
+  const portraits=['izumi_pose_02.png','無題43_20261203095800.png'];
   const lines=day=>[
     [0,day==='24'?'やぁ、メリークリスマス！\n……おや、一日早いって？\nふふっ。君に渡したいものがあってね。明日まで待てなかったんだ。':'やぁ、メリークリスマス！\nふふっ、来てくれたね。\n今日は私に、サンタクロースの役を務めさせてくれるかい？'],
     [0,'実はね、サンタ帽をかぶったもちが、君の画面をぴょこぴょこ跳ね回る……そんな光景をお届けしたくて、あれこれ試していたんだ。'],
@@ -64,7 +64,7 @@
     function render(){
       const [pose,text]=pages[page];
       $('snow-portrait').src='./assets/characters/'+portraits[pose];
-      $('snow-portrait').className=pose?'laugh':'think';
+      $('snow-portrait').className=pose?'standard':'think';
       $('snow-line').textContent=text;
       $('snow-page').textContent=(page+1)+' / '+pages.length;
       prev.disabled=page===0;

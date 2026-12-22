@@ -8,7 +8,7 @@
 #snow-popup h2{font-family:serif;letter-spacing:.08em;text-align:center;font-size:clamp(18px,5.7vw,24px);margin:0 0 6px;color:#fff8e2;text-shadow:0 2px 4px #1d2c42}
 #snow-popup .cast{position:relative;height:clamp(120px,29dvh,244px);overflow:hidden}
 #snow-popup .cast img{position:absolute;bottom:0;max-width:none;width:auto;height:164%;left:50%;transform:translateX(-78%)}
-#snow-popup .cast img.laugh{height:171%;transform:translateX(-69%)}
+#snow-popup .cast img.standard{height:460%;bottom:-155%;transform:translateX(-69%)}
 #snow-popup .snow-talk{padding:15px 18px 18px}
 #snow-popup .between b{color:#963743;letter-spacing:.12em}
 #snow-popup small{font-size:13px}
@@ -30,6 +30,5 @@
 @media(max-height:620px){#snow-popup .cast{height:100px}#snow-line{min-height:0}}
 #snow-popup .snow-titles small{color:#f2efe6}
 #snow-popup #snow-go{width:100%}
-#snow-popup .cast img.laugh{transform:translateX(-80%)}
 #snow-popup .snow-head{min-height:49px}
 #snow-popup .snow-nav button{font-size:15px}
