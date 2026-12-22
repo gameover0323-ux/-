@@ -6,15 +6,27 @@
  const rewardApi=window.gameMochiRewards,owned=new Set(rewardApi.defaults);
  for(const [id,m] of Object.entries(rewardApi.items))configs[id]={...m,src:m.photoSrc||m.src,crop:m.photoCrop||m.crop,assetType:'still'};
  const groups={chika:['chika'],you:['you'],izumi:['izumi_smile','izumi_sleepy',...Object.keys(rewardApi.items).filter(id=>id.startsWith('izumi_'))],ceras:['ceras']};
+ // The admin-only rehearsal passes temporary layers to an isolated srcdoc frame.
+ const rehearsal=location.href==='about:srcdoc' && window.studioRehearsal;
+ if(rehearsal){
+  groups.gifts=rehearsal.map(({id,name,src})=>{
+   configs[id]={name,src,assetType:'still'};
+   return id;
+  });
+  const tab=document.createElement('button');
+  tab.type='button';tab.className='quiet';tab.dataset.studioGroup='gifts';
+  tab.textContent='クリスマス素材';tab.style.gridColumn='1 / -1';
+  document.querySelector('.studio-tabs').prepend(tab);
+ }
  const groupOf=id=>Object.keys(groups).find(g=>groups[g].includes(id));
  const variantNames={izumi_smile:'通常',izumi_sleepy:'おやすみ',izumi_cry:'ふやけ泣き',izumi_gentle:'微笑み',izumi_edelfied:'Edelied'};
  const tabs=[...document.querySelectorAll('[data-studio-group]')];
- const selections=new Map();let activeGroup='izumi',previewJob=0;
+ const selections=new Map();let activeGroup=rehearsal?'gifts':'izumi',previewJob=0;
  const optionKey=(character,pose)=>character+':'+pose;
  const availableCharacter=id=>!Object.hasOwn(rewardApi.items,id)||owned.has(id);
  const posesFor=character=>configs[character]?.assetType==='still'?[['still','通常']]:poses;
  function groupOptions(group){
-  return (groups[group]||[]).flatMap(character=>posesFor(character).map(([pose,label])=>({character,pose,key:optionKey(character,pose),label:group==='izumi'?variantNames[character]||configs[character].name:label,unlocked:availableCharacter(character),unlock:configs[character].unlock||''})));
+  return (groups[group]||[]).flatMap(character=>posesFor(character).map(([pose,label])=>({character,pose,key:optionKey(character,pose),label:group==='gifts'?configs[character].name:group==='izumi'?variantNames[character]||configs[character].name:label,unlocked:availableCharacter(character),unlock:configs[character].unlock||''})));
  }
  function setOptions(select,rows,value){
   select.replaceChildren(...rows.map(row=>{const o=new Option(row.label+(row.unlocked?'':'（未解放）'),row.key);o.disabled=!row.unlocked;return o;}));
@@ -34,6 +46,11 @@
   catch{if(job===previewJob){p.hidden=true;}}
  }
  function renderPicker(){
+  if(rehearsal){
+   const gifts=activeGroup==='gifts';
+   $('add-mochi').textContent=gifts?'＋ 素材を追加':'＋ もちを追加';
+   document.querySelector('label[for=add-pose]').textContent=gifts?'プレゼント素材':'ポーズ・向き';
+  }
   for(const tab of tabs){const active=tab.dataset.studioGroup===activeGroup;tab.setAttribute('aria-pressed',String(active));}
   const rows=groupOptions(activeGroup),picked=setOptions($('add-pose'),rows,selections.get(activeGroup));
   if(picked)selections.set(activeGroup,picked.key);
@@ -80,6 +97,11 @@
   $('save-photo').disabled=loading||busy||albumBusy||!background||!items.length;
   $('album-save').disabled=albumBusy||albumSaved||!outputBlob;
   $('count').textContent=items.length+' / '+MAX+' 体';
+  if(rehearsal){
+   $('count').textContent=items.length+' / '+MAX+' 点';
+   $('remove').textContent='選んだものを外す';
+   document.querySelector('label[for=pose]').textContent=m&&groupOf(m.character)==='gifts'?'素材を変更':'ポーズ・向き';
+  }
   const available=m?groupOptions(groupOf(m.character)):[];setOptions($('pose'),available,m?optionKey(m.character,m.pose):'');$('pose').disabled=!m||loading||available.filter(row=>row.unlocked).length<=1;
   if(m){$('size').value=m.size;$('angle').value=m.angle;$('pos-x').value=Math.round(m.x*1000);$('pos-y').value=Math.round(m.y*1000);}
   paint(ctx,true);
@@ -99,11 +121,15 @@
   }catch(e){if(job===photoJob)status('写真を読み込めませんでした。JPEG・PNGなどをお試しください。');}
   finally{URL.revokeObjectURL(url);if(job===photoJob){loading=false;sync();}}
  });
- async function add(character,pose){
+ async function add(character,pose,placement={}){
   if(!background||loading||items.length>=MAX||!availableCharacter(character)||!posesFor(character).some(([file])=>file===pose))return;
   const job=photoJob;loading=true;sync();
   try{const image=await frame(character,pose);if(job!==photoJob||!availableCharacter(character))return;
-   const id=++seq;items.push({id,character,image,pose,x:.3+(items.length%4)*.13,y:.65-Math.floor(items.length/4)*.1,size:25,angle:0});selected=id;invalidate();status(configs[character].name+'を追加しました。');
+   if(rehearsal&&groupOf(character)==='gifts'){
+    const i=groups.gifts.indexOf(character);
+    placement={x:[.5,.68,.32][i],y:.27,size:i===0?36:20};
+   }
+   const id=++seq;items.push({id,character,image,pose,x:.3+(items.length%4)*.13,y:.65-Math.floor(items.length/4)*.1,size:25,angle:0,...placement});selected=id;invalidate();status(configs[character].name+'を追加しました。');
   }catch(e){if(job===photoJob)status('もち素材を読み込めませんでした。');}
   finally{if(job===photoJob){loading=false;sync();}}
  }
@@ -148,6 +174,19 @@
   finally{albumBusy=false;sync();}
  };
  renderPicker();sync();
+ if(rehearsal){
+  // No account reads, album writes or review submissions during rehearsal.
+  $('album-save').onclick=null;
+  const sample=document.createElement('canvas');sample.width=1080;sample.height=720;
+  const sky=sample.getContext('2d'),gradient=sky.createLinearGradient(0,0,0,720);
+  gradient.addColorStop(0,'#233553');gradient.addColorStop(1,'#a3cadf');
+  sky.fillStyle=gradient;sky.fillRect(0,0,1080,720);sky.fillStyle='#f9fbff';
+  for(let i=0;i<135;i++){sky.beginPath();sky.arc((137*i)%1080,(83*i*i+53*i)%560,1+i%4,0,7);sky.fill();}
+  sky.beginPath();sky.ellipse(540,790,1050,249,0,0,7);sky.fill();
+  background=sample;canvas.width=1080;canvas.height=720;$('workspace').hidden=false;
+  void add('izumi_smile','still',{x:.5,y:.59,size:59});
+  return;
+ }
  async function refreshRewards(){const b=$('mochi-reward-refresh');b.disabled=true;try{const c=await rewardApi.sessionClient(),r=await rewardApi.read(c);if(r.ready){owned.clear();for(const id of r.owned)owned.add(id);$('mochi-reward-info').textContent='報酬もちの解放状況を確認しました。';}else{$('mochi-reward-info').textContent='報酬もちを確認できません。公開プロフィールで認証してから再確認してください。';}}finally{b.disabled=false;renderPicker();sync();}}
  $('mochi-reward-refresh').onclick=refreshRewards;void refreshRewards();
 })();
