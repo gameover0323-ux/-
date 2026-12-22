@@ -4,6 +4,7 @@ window.christmasEditor=function(root,{owned,value,save,selectIcon}){
  root.innerHTML=`<h3>🎄 2026クリスマスもち</h3>
  <p>12月25日 23:59まで（日本時間）。もち1体に好きな飾りをつけよう。最後に保存した1体は、26日以降も選べます。</p>
  <label>もとにするもち<select data-key="base"></select></label>
+ <label data-key="poseLabel" hidden>ポーズ・向き<select data-key="pose"></select></label>
  <div class="x26-stage"><canvas data-key="stage" width="480" height="480" aria-label="飾りをドラッグして移動"></canvas>
  <div><canvas data-key="small" width="144" height="144"></canvas><small>仕上がり</small></div></div>
  <div class="x26-tools" data-key="tools"></div>
@@ -19,7 +20,21 @@ window.christmasEditor=function(root,{owned,value,save,selectIcon}){
  const m=X.parse(value)||{base:'izumi_smile',layers:[initial(1)]};
  let part=m.layers.at(-1).part,busy=false,drag=null;
  for(const [id,item] of Object.entries(window.gamePlayerCard.mochi))if(owned.has(id))$('base').add(new Option(item.name,id));
- $('base').value=m.base;
+ for(const [id,name] of Object.entries(X.studioBases))$('base').add(new Option(name,id));
+ const choices=new Map();
+ $('base').value=X.frames.get(m.base)?.character||m.base;
+ function updatePoses(){
+  const character=$('base').value;
+  const rows=[...X.frames].filter(([,f])=>f.character===character);
+  $('poseLabel').hidden=!rows.length;
+  $('pose').replaceChildren(...rows.map(([id,f])=>new Option(f.label,id)));
+  if(rows.length){
+   if(X.frames.get(m.base)?.character===character)$('pose').value=m.base;
+   else if(choices.has(character))$('pose').value=choices.get(character);
+   m.base=$('pose').value;
+  }else m.base=character;
+ }
+ updatePoses();
  const current=()=>m.layers.find(l=>l.part===part);
  function render(){
   const l=current();
@@ -35,7 +50,8 @@ window.christmasEditor=function(root,{owned,value,save,selectIcon}){
   b.onclick=()=>{part=i+1;if(!current()){m.layers.push(initial(part));changed();}else render();};
   $('tools').append(b);
  });
- $('base').onchange=()=>{m.base=$('base').value;changed();};
+ $('base').onchange=()=>{updatePoses();changed();};
+ $('pose').onchange=()=>{m.base=$('pose').value;choices.set($('base').value,m.base);changed();};
  for(const k of ['a','w'])$(k).oninput=()=>{current()[k]=Number($(k).value);changed();};
  $('reset').onclick=()=>{Object.assign(current(),initial(part));changed();};
  $('remove').onclick=()=>{m.layers=m.layers.filter(l=>l.part!==part);part=m.layers.at(-1)?.part||0;changed();};

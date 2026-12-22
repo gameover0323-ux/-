@@ -6,10 +6,41 @@ window.Christmas26=(()=>{
  }));
  const name='2026クリスマスもち';
  const baseIds=['izumi_smile','izumi_sleepy','izumi_cry','izumi_gentle','ceras','izumi_edelfied'];
+ const poses=[['mochi_nomal.png','通常'],['mochi_tap3.png','おしゃべり'],['mochi_up5.png','ジャンプ'],['mochi_idol2.png','目を閉じる'],['sita_nomal.png','正面'],['hidari_nomal.png','左向き'],['migi_nomal.png','右向き'],['ue_nomal.png','後ろ向き'],['msita_nomal.png','右ななめ前'],['hsita_nomal.png','左ななめ前'],['mue_nomal.png','右ななめ後ろ'],['hue_nomal.png','左ななめ後ろ']];
+ // Fixed IDs persist in saved profiles. Never use a profile field as a URL.
+ const studioBases={chika:'ちかもち',you:'ようもち'};
+ const frames=new Map();
+ for(const character of Object.keys(studioBases))for(const [file,label] of poses){
+  const id=character+'_'+file.slice(0,-4);
+  frames.set(id,{character,file,label});
+ }
+ const tiles=new Map();
+ async function baseImage(id){
+  if(!frames.has(id))return asset(window.gamePlayerCard.mochi[id]);
+  if(tiles.has(id))return tiles.get(id);
+  const {character,file}=frames.get(id),cfg=window.mochiCharacters[character];
+  const pic=await asset({src:cfg.atlas||cfg.base+file});
+  const size=cfg.frameSize||pic.naturalWidth;
+  const index=cfg.atlas?cfg.frames.indexOf(file):0,cols=cfg.columns||1;
+  if(index<0 || (cfg.atlas && (pic.naturalWidth!==cfg.width||pic.naturalHeight!==cfg.height)))throw Error('もち画像を確認できません。');
+  const tile=document.createElement('canvas');tile.width=tile.height=size;
+  const ctx=tile.getContext('2d');
+  ctx.drawImage(pic,index%cols*size,Math.floor(index/cols)*size,size,size,0,0,size,size);
+  // Ignore the transparent walk/jump margins when fitting a static profile icon.
+  const pixels=ctx.getImageData(0,0,size,size).data;
+  let l=size,t=size,r=-1,b=-1;
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(pixels[(y*size+x)*4+3]>24){
+   l=Math.min(l,x);t=Math.min(t,y);r=Math.max(r,x);b=Math.max(b,y);
+  }
+  if(r<l)throw Error('空のもち画像です。');
+  const out=document.createElement('canvas');out.width=r-l+1;out.height=b-t+1;
+  out.getContext('2d').drawImage(tile,-l,-t);
+  tiles.set(id,out);return out;
+ }
  function parse(value){
   if(typeof value!=='string'||value.length>100)return null;
   const [prefix,base,...rows]=value.split(':');
-  if(prefix!=='x26'||!baseIds.includes(base)||!rows.length||rows.length>3)return null;
+  if(prefix!=='x26'||(!baseIds.includes(base)&&!frames.has(base))||!rows.length||rows.length>3)return null;
   const layers=[];
   for(const row of rows){
    if(!/^[123],\d{1,3},\d{1,3},\d{1,2},-?\d{1,3}$/.test(row))return null;
@@ -34,7 +65,7 @@ window.Christmas26=(()=>{
  async function draw(canvas,model,active=0){
   const job={};jobs.set(canvas,job);
   const parts=[{part:0,x:50,y:60,w:75,a:0},...model.layers];
-  const images=await Promise.all(parts.map(l=>asset(l.part?gifts[l.part-1]:window.gamePlayerCard.mochi[model.base])));
+  const images=await Promise.all(parts.map(l=>l.part?asset(gifts[l.part-1]):baseImage(model.base)));
   if(jobs.get(canvas)!==job)return;
   const c=canvas.getContext('2d');
   c.clearRect(0,0,canvas.width,canvas.height);
@@ -63,5 +94,5 @@ window.Christmas26=(()=>{
   if(!uid||!state?.received)return;
   try{localStorage.setItem('edel_xmas26_'+uid,JSON.stringify({received:true,icon:state.icon||null}));}catch{}
  }
- return {gifts,name,parse,encode,image,draw,rpc,remember};
+ return {studioBases,frames,gifts,name,parse,encode,image,draw,rpc,remember};
 })();

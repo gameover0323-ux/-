@@ -43,9 +43,11 @@ begin
  if public.xmas26_day()=0 then raise exception 'Event closed'; end if;
  if p_icon is null or length(p_icon)>100 then raise exception 'Invalid icon';end if;
  a:=string_to_array(p_icon,':');
- if cardinality(a) not between 3 and 5 or a[1]<>'x26'
- or a[2] not in ('izumi_smile','izumi_sleepy','izumi_cry','izumi_gentle','ceras','izumi_edelfied')
- or not coalesce(a[2]=any(public.mochi_reward_sync_v055(u)),false) then raise exception 'Invalid base'; end if;
+ if cardinality(a) not between 3 and 5 or a[1]<>'x26' then raise exception 'Invalid base';end if;
+ -- The studio's two standard mochi are always available. Reward mochi still require ownership.
+ if a[2] !~ '^(chika|you)_(mochi_nomal|mochi_tap3|mochi_up5|mochi_idol2|(sita|hidari|migi|ue|msita|hsita|mue|hue)_nomal)$'
+ and (a[2] not in ('izumi_smile','izumi_sleepy','izumi_cry','izumi_gentle','ceras','izumi_edelfied')
+ or not coalesce(a[2]=any(public.mochi_reward_sync_v055(u)),false)) then raise exception 'Invalid base'; end if;
  for i in 3..cardinality(a) loop
   if a[i] !~ '^[123],[0-9]{1,3},[0-9]{1,3},[0-9]{1,2},-?[0-9]{1,3}$' then raise exception 'Invalid layer'; end if;
   fields:=string_to_array(a[i],',')::int[];
