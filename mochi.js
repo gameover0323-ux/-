@@ -258,7 +258,10 @@ function createMochiInstance(cfg,doc,win,id,state,offset,onSave,onError){
     return {x:clamp(scrollX()+x-size/2+offset,b.minX,b.maxX)+size/2,y:clamp(scrollY()+y-size/2,b.minY,b.maxY)+size/2};
   }
   function setFrame(file){
-    if(img)img.src=frameUrl(file);
+    if(img){
+      if(cfg.preview)img.dataset.pose=file;
+      img.src=frameUrl(file);
+    }
   }
   function stopAnimation(){
     frameToken++;cancelTimeout(frameTimer);frameTimer=null;
@@ -526,6 +529,11 @@ function createMochiInstance(cfg,doc,win,id,state,offset,onSave,onError){
     },
     blur(){if(world)endWorld();if(press){press=null;cancelTimeout(holdTimer);holdTimer=null;startIdle();}},
     recall(){if(!root)return;endWorld();cancelTimeout(holdTimer);holdTimer=null;press=null;centerPosition();startIdle();},
+    previewPose(dir){
+      if(!cfg.preview || !root)return;
+      this.recall();
+      if(cfg.dir[dir]){stopIdle();setFrame(cfg.dir[dir].normal);}
+    },
     visible(){return !!root;}
   };
 }
@@ -539,6 +547,7 @@ function runMochiGroup(cfg,doc,win){
   const entries={},instances={},buttons={};
   const keys=Object.keys(defs);
   const preview=doc.body.hasAttribute('data-mochi-preview');
+  cfg.preview=preview;
   function read(){
     if(preview){
       enabled=true;
@@ -603,6 +612,7 @@ function runMochiGroup(cfg,doc,win){
   for(const id of keys){const d=defs[id];if(d.assetType==='files')register(id,{...cfg,name:d.name,base:d.base});else if(d.assetType==='atlas')loadAtlas(id,d);}
   toggle.addEventListener('click',()=>{enabled=!enabled;sync();save();});
   recall.addEventListener('click',()=>{for(const m of Object.values(instances))m.recall();save();});
+  if(preview)win.previewDirection=dir=>Object.values(instances).forEach(m=>m.previewPose(dir));
   const each=f=>Object.values(instances).forEach(f);
   doc.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'&&e.button===0)each(m=>m.worldStart('pointer',e.pointerId,e.clientX,e.clientY,e.target));},true);
   doc.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')each(m=>m.worldMove('pointer',e.pointerId,e.clientX,e.clientY,e));},{capture:true,passive:false});

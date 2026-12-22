@@ -26,7 +26,7 @@
       <div hidden><button id="mochi-toggle"></button><button id="mochi-recall"></button>
       <span id="mochi-status"></span><span id="mochi-asset-status"></span>
       <div id="mochi-character-list"></div></div>
-      <script src="./mochi-characters.js?v=008"></script><script src="./mochi.js?v=snow1"></script></body></html>`;
+      <script src="./mochi-characters.js?v=008"></script><script src="./mochi.js?v=snow2"></script></body></html>`;
     stage.onload = () => {
       if (!stage.isConnected || room.hidden) return;
       const doc = stage.contentDocument;
@@ -37,29 +37,37 @@
       const error = document.createElement('div');
       error.setAttribute('role','status');
       host.append(error);
-      const ctx = doc.createElement('canvas').getContext('2d',{willReadFrequently:true});
-      ctx.canvas.width = ctx.canvas.height = 192;
-      // Locate the first broad row of hair, skipping thin curls and punctuation.
-      const cache = new Map();
-      function anchors(img) {
-        if (cache.has(img.src)) return cache.get(img.src);
-        ctx.clearRect(0,0,192,192);
-        ctx.drawImage(img,0,0,192,192);
-        const data = ctx.getImageData(0,0,192,192).data;
-        let head, foot = 170, gap = 0;
-        for (let y=0; y<192; y++) {
-          let l=192,r=0,n=0;
-          for (let x=0; x<192; x++) {
-            if (data[(192*y+x)*4+3]<235) continue;
-            l=Math.min(l,x); r=x; n++;
-          }
-          if (!head && n>=45) head={x:(l+r)/2,y};
-          if (n>=22) {foot=y; gap=0;}
-          else if (head && ++gap>=4) break;
+      // Crown centres in 116-unit thumbnails. Each row follows nominal, then walk frames.
+      // Lift, tap and idle poses use their own numbered sequences.
+      const crowns = {
+        chika: {
+          mochi:[[56,58]], idol:[[56,55],[56,59]], up:[[58,57],[58,54],[58,49],[58,46],[58,46]],
+          tap:[[59,55],[58,53],[56,53]],
+          sita:[[58,58],[59,61],[59,46],[58,44]],
+          hidari:[[51,61],[52,65],[51,68],[53,55]], migi:[[65,63],[64,66],[64,70],[66,55]],
+          hsita:[[56,62],[54,65],[55,64],[52,54]], msita:[[60,62],[62,65],[61,64],[64,54]],
+          hue:[[53,61],[54,63],[54,69],[56,52]], mue:[[63,61],[62,63],[62,69],[60,52]],
+          ue:[[58,62],[58,66],[58,70],[58,54]]
+        },
+        you: {
+          mochi:[[57,57]], idol:[[58,57],[58,60]], up:[[58,58],[59,51],[57,41],[58,41],[58,42]],
+          tap:[[57,57],[58,57],[59,57],[59,57]],
+          sita:[[58,57],[58,58],[58,62],[58,57]],
+          hidari:[[61,59],[59,64],[58,66],[58,55]], migi:[[55,59],[57,64],[58,66],[58,55]],
+          hsita:[[61,60],[59,65],[58,62],[55,54],[57,66]], msita:[[55,60],[57,65],[58,62],[61,54],[59,66]],
+          hue:[[56,59],[55,62],[54,65],[56,53]], mue:[[60,59],[61,62],[62,65],[60,53]],
+          ue:[[58,59],[58,62],[58,66],[58,53]]
         }
-        const point={...(head || {x:96,y:90}),foot};
-        cache.set(img.src,point);
-        return point;
+      };
+      function pose(id,file) {
+        const [dir] = file.split('.');
+        const [view,action] = dir.split('_');
+        const kind = view==='mochi' ? action.replace(/\d+$/,'') : view;
+        const key = kind==='nomal' ? 'mochi' : kind;
+        const i = Number(dir.match(/\d+$/)?.[0] || 0);
+        const offset = view==='mochi' && i && !(key==='tap' && id==='you') ? 1 : 0;
+        const [x,y] = crowns[id][key][i-offset];
+        return {x,y,view};
       }
       for (const id of ['chika','you']) {
         const row = document.createElement('div');
@@ -82,32 +90,53 @@
         hat.setAttribute('aria-label',stage.contentWindow.mochiCharacters[id].name+'の衣装');
         for(const name of ['なし','サンタ帽','トナカイ']) hat.add(new Option(name));
         hat.selectedIndex=id==='chika'?1:2;
-        const label=document.createElement('label'), sled=document.createElement('input');
-        label.style.cssText='display:flex;align-items:center;margin:0';
-        sled.type='checkbox'; sled.checked=id==='chika'; sled.style.width='20px';
-        label.append(sled,'ソリ');
-        row.append(visible,hat,label); host.append(row);
+        visible.style.width="auto";
+        row.append(visible,hat); host.append(row);
         function dress(img) {
           const root=img.parentElement;
           if (!root || !img.naturalWidth) return;
-          const {x,y,foot}=anchors(img);
+          const {x,y,view}=pose(id,img.dataset.pose || 'mochi_nomal.png');
+          const side=view==='hidari'||view==='migi';
+          const back=['hue','mue','ue'].includes(view);
+          const sign=({hidari:-1,migi:1,hsita:-1,msita:1,hue:-1,mue:1})[view] || 0;
           const spare=new Set(root.querySelectorAll('.gear'));
-          function put(part,left,top,width) {
+          // Rotate around the antler root or centre of the fur band.
+          function put(part,cx,cy,w,angle,mirror=false) {
             const item=root.querySelector('.gear.'+part) || doc.createElement('img');
             spare.delete(item);
             item.alt=''; item.className='gear '+part;
-            item.style.cssText='left:'+left/1.92+'%;top:'+top/1.92+'%;width:'+width/1.92+'%';
+            const hatPart=part==='santa';
+            const ax=hatPart ? .38 : part==="left" ? .7 : .3;
+            const ay=hatPart ? .81 : .98;
+            const height=w*(hatPart?152/260:part==='left'?210/162:210/166);
+            const pct=v=>v/116*100+'%';
+            Object.assign(item.style,{
+              left:pct(cx-w*ax),top:pct(cy-height*ay),width:pct(w),
+              transformOrigin:ax*100+'% '+ay*100+'%',
+              transform:'rotate('+angle+'deg) scaleX('+(mirror?-1:1)+')'
+            });
             item.onerror=()=>{error.textContent='衣装の読み込みに失敗しました。'};
             if (item.parentNode) return;
             item.src='./assets/mochi-xmas/'+part+'.png';
             root.append(item);
           }
-          if (hat.selectedIndex===1) put('santa',x-49,y-48,122);
-          if (hat.selectedIndex===2) {
-            put('left',x-58,y-39,40);
-            put('right',x+18,y-39,40);
+          if (hat.selectedIndex===1) {
+            const w=id==='chika'?(back?83:76):72;
+            put('santa',x+(side?sign*2:back&&id==='chika'?4:0),y+(back?11:side?11:10),
+              w,-sign*(side?15:9),sign>0 || view==='ue');
           }
-          if (sled.checked) put('sleigh',19,foot-19,162);
+          if (hat.selectedIndex===2) {
+            if (side) {
+              put(sign>0?'left':'right',x-sign*6,y+16,24,-sign*29);
+            } else {
+              const spread=sign?15:23;
+              for (const s of [-1,1]) {
+                const far=sign && s===sign;
+                put(s<0?'left':'right',x+sign*(back?-4:2)+s*spread,
+                  y+(far?12:sign?16:14),far?18:23,s*(far?8:21));
+              }
+            }
+          }
           spare.forEach(node=>node.remove());
         }
         const update=()=>{
@@ -117,13 +146,24 @@
         doc.addEventListener('load',e=>{
           if (e.target.matches?.('#mochiRoot-'+id+' .mochi-img')) dress(e.target);
         },true);
-        hat.onchange=sled.onchange=update;
+        hat.onchange=update;
         update();
       }
       const recall=document.createElement('button');
       recall.type='button'; recall.textContent='中央に呼び戻す'; recall.className='quiet';
       recall.onclick=()=>doc.getElementById('mochi-recall').click();
-      host.append(recall);
+      const directions=document.createElement('div');
+      directions.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0';
+      for (const [dir,title] of Object.entries({
+        upLeft:'↖ 左奥',up:'↑ 背面',upRight:'↗ 右奥',left:'← 左',idle:'通常',right:'右 →',
+        downLeft:'↙ 左前',down:'↓ 正面',downRight:'↘ 右前'
+      })) {
+        const button=document.createElement('button');
+        button.type='button';button.className='quiet';button.textContent=title;
+        button.onclick=()=>stage.contentWindow.previewDirection(dir);
+        directions.append(button);
+      }
+      host.append('向きを選んで試着',directions,recall);
     };
     host.replaceChildren(stage);
   });
