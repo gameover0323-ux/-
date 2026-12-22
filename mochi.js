@@ -538,7 +538,13 @@ function runMochiGroup(cfg,doc,win){
   let storageError=false,enabled=false;
   const entries={},instances={},buttons={};
   const keys=Object.keys(defs);
+  const preview=doc.body.hasAttribute('data-mochi-preview');
   function read(){
+    if(preview){
+      enabled=true;
+      for(const id of keys)entries[id]={selected:true,x:null,y:null,enabled:false};
+      return;
+    }
     try{
       const raw=win.localStorage.getItem(key);
       if(raw){
@@ -559,6 +565,7 @@ function runMochiGroup(cfg,doc,win){
     for(const id of keys){const b=buttons[id];if(!b)continue;b.disabled=!instances[id];b.textContent=defs[id].name+'：'+(entries[id].selected?'ON':'OFF')+(instances[id]?'':'（画像準備中）');b.setAttribute('aria-pressed',String(entries[id].selected));}
   }
   function save(){
+    if(preview){render();return;}
     try{const saved={enabled,entries:{}};for(const id of keys){const {selected,x,y}=entries[id];saved.entries[id]={selected,x,y};}win.localStorage.setItem(key,JSON.stringify(saved));storageError=false;}catch{storageError=true;}
     render();
   }
@@ -616,7 +623,7 @@ function runMochiGroup(cfg,doc,win){
   render();
 }
 runMochiGroup({
-  key:MOCHI_STORAGE_KEY,base:MOCHI_BASE_PATH,size:MOCHI_SIZE,frameMs:MOCHI_FRAME_MS,
+  key:MOCHI_STORAGE_KEY,base:MOCHI_BASE_PATH,size:document.body.hasAttribute("data-mochi-preview")?120:MOCHI_SIZE,frameMs:MOCHI_FRAME_MS,
   hold:HOLD_MS,followHold:FOLLOW_HOLD_MS,cancelDistance:FOLLOW_MOVE_CANCEL_DISTANCE,
   stepDistance:STEP_DISTANCE,arriveDistance:ARRIVE_DISTANCE,
   anims:MOCHI_ANIMS,dir:DIR_DATA,turn:TURN_FROM_NORMAL,walk:WALK_ANIMS,
