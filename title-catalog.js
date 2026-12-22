@@ -1,5 +1,8 @@
 'use strict';
 window.gameTitleCatalog=Object.freeze({
+"xmas26_santa":{"id":"xmas26_santa","name":"サンタ","rank":3,"secret":true,"source":"xmas26","need":1},
+"xmas26_christmas":{"id":"xmas26_christmas","name":"クリスマス","rank":4,"secret":true,"source":"xmas26","need":1},
+"xmas26_night":{"id":"xmas26_night","name":"聖夜","rank":5,"secret":true,"source":"xmas26","need":1},
 "ceras_meet1_1":{"id":"ceras_meet1_1","name":"セラス","rank":2,"source":"ceras_meet","need":1},
 "ceras_meet1_2":{"id":"ceras_meet1_2","name":"柳田","rank":2,"source":"ceras_meet","need":1},
 "ceras_meet1_3":{"id":"ceras_meet1_3","name":"リリエンフェルト","rank":2,"source":"ceras_meet","need":1},

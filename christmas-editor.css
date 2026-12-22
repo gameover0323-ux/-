@@ -1,0 +1,17 @@
+.player-choice canvas{width:88px;height:88px}
+#x26-editor{padding:12px;background:#f1f6f5;border-radius:14px;margin:12px 0}
+#x26-editor .x26-stage{display:flex;justify-content:center;align-items:center;gap:10px;margin:10px 0}
+#x26-editor canvas{display:block;background:white;border-radius:12px}
+#x26-editor canvas[data-key=stage]{width:72%;max-width:255px;touch-action:none;background:linear-gradient(150deg,#d8e6f5,#fff);border:1px solid #b6cddd}
+#x26-editor canvas[data-key=small]{width:52px}
+#x26-editor .x26-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#x26-editor .x26-tools button{padding:6px 1px;font-size:12px;margin:0}
+#x26-editor .x26-tools button[aria-pressed=true]{background:#214e48;color:#fff}
+#x26-editor img{display:block;margin:4px auto;width:100%;height:38px;object-fit:contain}
+#x26-editor small{display:block;color:inherit}
+#x26-editor fieldset{min-width:0;border:1px solid #bad0cf;border-radius:10px;margin:0;padding:8px}
+#x26-editor input[type=range]{padding:0}
+
+#snow-popup #x26-editor .x26-tools button{padding:6px 1px;font-size:12px;line-height:1.5;color:#253544;background:white}
+#snow-popup #x26-editor .x26-tools button[aria-pressed=true]{background:#214e48;color:white}
+#snow-popup #x26-editor [data-key=save]{width:100%;margin-top:10px}

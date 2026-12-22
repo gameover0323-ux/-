@@ -26,7 +26,7 @@
     [0,'……さて。少し面映ゆいけれど、これだけは言わせてほしいな。\nクリスマスに、このゲームのことを思い出してくれて、会いに来てくれて、本当にありがとう。'],
     [1,'私から、君へ。\nメリークリスマス！\nさあ、どの子が最初のサンタさんになるのかな？']
   ];
-  let received=false, generation=0;
+  let received=false, generation=0, sampleIcon=null;
   const allowed=()=>!room.hidden && panel.open;
   function clear(){
     generation++;
@@ -38,7 +38,7 @@
     clear();
   }
   function reset(){
-    close();received=false;studio.hidden=true;status.textContent='';
+    close();received=false;sampleIcon=null;$('snow-test-icon').hidden=true;studio.hidden=true;status.textContent='';
   }
   function show(html,style=''){
     clear();
@@ -58,7 +58,7 @@
       <div class="cast"><img alt="桂城泉" id="snow-portrait"></div></div>
       <div class="snow-talk"><div class="between"><b>桂城 泉</b><small id="snow-page"></small></div>
       <p id="snow-line" aria-live="polite"></p>
-      <div class="snow-nav"><button type="button" id="snow-prev">戻る</button><button type="button" id="snow-next"></button></div></div>`);
+      <div id="snow-captcha"></div><div id="snow-claim-msg" role="status"></div><div class="snow-nav"><button type="button" id="snow-prev">戻る</button><button type="button" id="snow-next"></button></div></div>`);
     bindClose();
     const next=$('snow-next'),prev=$('snow-prev');
     function render(){
@@ -73,8 +73,9 @@
     prev.onclick=()=>{if(page){page--;render();}};
     next.onclick=()=>{
       if(page<pages.length-1){page++;render();return;}
+      if(!room){claim();return;}
       if(received || !allowed())return;
-      received=true;studio.hidden=false;
+      received=true;studio.hidden=false;$('snow-test-icon').hidden=false;
       status.textContent='12月'+day+'日受取済み（テスト）　素材3点・称号3つ';
       rewards();
     };
@@ -88,6 +89,17 @@
       <h3>限定称号</h3><div class="snow-titles">${titles.map(t=>`<div><small>${t.label}</small><b class="title-rank-${t.rank}">${t.name}</b></div>`).join('')}</div>
       <button type="button" id="snow-go">もちフォトスタジオで試す</button>
       <p class="muted">管理室での試用です。実際の所持品には追加されません。</p></div>`,'prizes');
+    if(!room){
+      if(widget!==null){window.turnstile?.remove(widget);widget=null;}
+      const go=$('snow-go');
+      go.textContent='2026クリスマスもちを作る';
+      go.onclick=()=>location.href='./player-profile.html?v=x26p1#x26-editor';
+      popup.querySelector('.muted').innerHTML='アイコンを作れるのは12月25日 23:59まで（日本時間）。素材・称号・保存したアイコンはその後も使えます。<br><a href="./mochi-studio.html?v=x26p1">もちフォトスタジオを開く</a>';
+      bindClose();return;
+    }
+    const tryIcon=document.createElement('button');tryIcon.type='button';tryIcon.textContent='2026クリスマスもちを試作';
+    tryIcon.style.cssText='width:100%;margin-top:6px';tryIcon.onclick=testIcon;
+    $('snow-go').after(tryIcon);
     bindClose();$('snow-go').onclick=openStudio;
   }
   async function openStudio(){
@@ -123,7 +135,7 @@
             if(token!==generation)return;
             await new Promise((resolve,reject)=>{
               const script=d.createElement('script');script.onload=resolve;script.onerror=reject;
-              script.src='./'+file+'?v=xmas26a';d.head.append(script);
+              script.src='./'+file+'?v=x26p1';d.head.append(script);
             });
           }
           if(!d.querySelector('[data-studio-group="gifts"]'))throw Error();
@@ -142,6 +154,125 @@
     if(received){status.textContent='受取済みです。2日目の再配布はありません。';return;}
     present(day);
   }
+  // Public event. Only the server can award gifts or accept a saved design.
+  const X=window.Christmas26, box=$('x26-home'), open=$('x26-open'), note=$('x26-status');
+  const base='https://rependcvbsqttqfbflxq.supabase.co',key='sb_publishable_uMJUgGny2Kc0ahmc7ZEgbQ_TF5vR5K1';
+  let client, account, checking=false, lastCheck=0, prompted=false, sending=false, widget=null;
+  const season=()=>inSeason(Date.now());
+  function showLinks(){
+    box.hidden=false;open.hidden=true;
+    note.innerHTML='<b>🎄 プレゼント受取済み</b><br><a href="./player-profile.html?v=x26p1#x26-editor">2026クリスマスもちを作る</a> ／ <a href="./mochi-studio.html?v=x26p1">フォトスタジオ</a><br>アイコンの作成・変更は12月25日 23:59まで（日本時間）。';
+  }
+  function report(message){note.textContent=message;open.disabled=false;open.hidden=false;box.hidden=false;}
+  async function getAccount(){
+    const session=await client.auth.getSession();
+    if(session.error)throw session.error;
+    account=session.data.session?.user;
+    if(account && account.is_anonymous!==true)throw Error('Guest required');
+    return account;
+  }
+  async function refresh(manual=false){
+    if(checking||sending||popup.open)return;
+    if(!manual && Date.now()-lastCheck<15000)return;
+    checking=true;lastCheck=Date.now();
+    try{
+      if(!window.supabase)throw Error('SDK');
+      if(!client)client=await window.gameNotify074?.account()||window.supabase.createClient(base,key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'izumi-community-guest-v1'}});
+      const result=await client.rpc('xmas26_day');
+      if(result.error)throw result.error;
+      const day=result.data;
+      if(day!==24&&day!==25){box.hidden=true;return;}
+      box.hidden=false;
+      if(await getAccount()){
+        const state=await X.rpc(client,'self');
+        if(state.received){X.remember(account.id,state);showLinks();return;}
+      }
+      report('受取とアイコン作成は12月25日 23:59まで（日本時間）');
+      if(manual||(!prompted&&!document.hidden)){
+        if(document.querySelector('dialog[open]')){document.addEventListener('close',()=>setTimeout(()=>refresh(true),200),{once:true,capture:true});return;}
+        prompted=true;present(String(day));
+      }
+    }catch{
+      if(season()||manual)report('通信・イベント設定を確認できません。もう一度お試しください。');
+    }finally{checking=false;}
+  }
+  async function claim(token){
+    if(sending)return;
+    sending=true;
+    const msg=$('snow-claim-msg'), btn=$('snow-next');
+    btn.disabled=true;$('snow-prev').disabled=true;
+    try{
+      msg.textContent='受取を確認しています…';
+      if(!await getAccount()){
+        if(!token){
+          msg.textContent='初回は投稿機能と共通の匿名認証を行います。公開プロフィールの作成は不要です。';
+          btn.textContent='認証して受け取る';
+          if(!window.turnstile)await new Promise((resolve,reject)=>{
+            const script=document.createElement('script');
+            script.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+            script.onload=resolve;script.onerror=reject;document.head.append(script);
+          });
+          if(!popup.open||!msg.isConnected)return;
+          if(widget!==null)window.turnstile.remove(widget);
+          const retry=()=>{btn.disabled=false;btn.onclick=()=>claim();msg.textContent='認証をやり直してください。';};
+          widget=window.turnstile.render($('snow-captcha'),{sitekey:'0x4AAAAAAGb8K1QLt49bXdU2',size:popup.clientWidth<340?'compact':'flexible',language:'ja',
+            callback:t=>{btn.disabled=false;btn.onclick=()=>claim(t);},'error-callback':retry,'expired-callback':retry,'timeout-callback':retry});
+          popup.scrollTop=popup.scrollHeight;
+          return;
+        }
+        const login=await client.auth.signInAnonymously({options:{captchaToken:token}});
+        if(login.error||!await getAccount())throw Error('Guest required');
+      }
+      const state=await X.rpc(client,'claim');
+      if(!state.received)throw Error('Not received');
+      X.remember(account.id,state);showLinks();
+      if(popup.open && msg.isConnected)rewards();
+    }catch(e){
+      msg.textContent=e.message?.includes('Event closed')?'受取期間が終了しました。':'受け取れませんでした。通信・認証を確認して再試行してください。';
+      btn.disabled=false;btn.onclick=()=>claim();btn.textContent='再試行';
+    }finally{sending=false;}
+  }
+  if(!room){
+    open.onclick=()=>refresh(true);
+    popup.addEventListener('close',()=>{
+      if(widget!==null){window.turnstile?.remove(widget);widget=null;}
+      if(!popup.open)clear();
+    });
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+    window.addEventListener('pageshow',()=>refresh());
+    window.addEventListener('online',()=>{lastCheck=0;refresh();});
+    // A tab can remain open across midnight in Japan.
+    function midnight(){
+      const day=86400000;
+      setTimeout(()=>{lastCheck=0;refresh();midnight();},day-(Date.now()+9*3600000)%day+500);
+    }
+    midnight();refresh();
+    return;
+  }
+  function testIcon(){
+    if(!allowed()||!received)return;
+    show('<div class="snow-head" style="background:#243b52"><span>管理室限定・保存は一時的です</span><button type="button" id="snow-exit" aria-label="閉じる">×</button></div><div id="x26-editor"></div><div class="snow-talk" id="snow-preview"></div>');
+    bindClose();
+    const preview=$('snow-preview');
+    const display=code=>window.gamePlayerCard.mount(preview,{name:'テスト',mochi:code,titles:titles.map(t=>t.id)});
+    if(sampleIcon)display(sampleIcon);
+    if(['24','25'].includes($('snow-day').value)){
+      window.christmasEditor($('x26-editor'),{owned:new Set(Object.keys(window.gamePlayerCard.mochi)),value:sampleIcon,
+        save:async code=>({icon:sampleIcon=code}),selectIcon:display});
+      $('x26-editor').lastElementChild.textContent='試作専用。公開や本番保存はされません。';
+    }else $('x26-editor').textContent='期間外のため編集できません。';
+  }
+  $('snow-test-icon').onclick=testIcon;
+  $('snow-check').onclick=async()=>{
+    const output=$('snow-result');
+    output.textContent='確認中…';
+    try{
+      const res=await fetch(base+'/rest/v1/rpc/xmas26_day',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:'{}'});
+      if(!res.ok)throw Error();
+      const day=await res.json();
+      output.textContent=day===0?'開催日判定に接続できました。現在は期間外です。':'開催日判定に接続できました。12月'+day+'日開催中です。';
+    }catch{output.textContent='本番の開催日判定に接続できません。SQLの適用と通信を確認してください。';}
+  };
   $('snow-open').onclick=launch;
   $('snow-reset').onclick=()=>{reset();launch();};
   studio.onclick=openStudio;

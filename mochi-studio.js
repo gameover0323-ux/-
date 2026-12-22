@@ -8,8 +8,9 @@
  const groups={chika:['chika'],you:['you'],izumi:['izumi_smile','izumi_sleepy',...Object.keys(rewardApi.items).filter(id=>id.startsWith('izumi_'))],ceras:['ceras']};
  // The admin-only rehearsal passes temporary layers to an isolated srcdoc frame.
  const rehearsal=location.href==='about:srcdoc' && window.studioRehearsal;
- if(rehearsal){
-  groups.gifts=rehearsal.map(({id,name,src})=>{
+ function unlockGifts(gifts){
+  if(groups.gifts)return;
+  groups.gifts=gifts.map(({id,name,src})=>{
    configs[id]={name,src,assetType:'still'};
    return id;
   });
@@ -17,9 +18,11 @@
   tab.type='button';tab.className='quiet';tab.dataset.studioGroup='gifts';
   tab.textContent='クリスマス素材';tab.style.gridColumn='1 / -1';
   document.querySelector('.studio-tabs').prepend(tab);
+  if(!rehearsal){tabs.push(tab);tab.onclick=()=>{if(!loading){activeGroup='gifts';renderPicker();}};}
  }
  const groupOf=id=>Object.keys(groups).find(g=>groups[g].includes(id));
  const variantNames={izumi_smile:'通常',izumi_sleepy:'おやすみ',izumi_cry:'ふやけ泣き',izumi_gentle:'微笑み',izumi_edelfied:'Edelied'};
+ if(rehearsal)unlockGifts(rehearsal);
  const tabs=[...document.querySelectorAll('[data-studio-group]')];
  const selections=new Map();let activeGroup=rehearsal?'gifts':'izumi',previewJob=0;
  const optionKey=(character,pose)=>character+':'+pose;
@@ -46,7 +49,7 @@
   catch{if(job===previewJob){p.hidden=true;}}
  }
  function renderPicker(){
-  if(rehearsal){
+  if(groups.gifts){
    const gifts=activeGroup==='gifts';
    $('add-mochi').textContent=gifts?'＋ 素材を追加':'＋ もちを追加';
    document.querySelector('label[for=add-pose]').textContent=gifts?'プレゼント素材':'ポーズ・向き';
@@ -97,7 +100,9 @@
   $('save-photo').disabled=loading||busy||albumBusy||!background||!items.length;
   $('album-save').disabled=albumBusy||albumSaved||!outputBlob;
   $('count').textContent=items.length+' / '+MAX+' 体';
-  if(rehearsal){
+  if(groups.gifts){
+   document.querySelector('label[for=selected]').textContent='編集するもち・素材';
+   $('edit').querySelector('legend').textContent='選択中のもち・素材';
    $('count').textContent=items.length+' / '+MAX+' 点';
    $('remove').textContent='選んだものを外す';
    document.querySelector('label[for=pose]').textContent=m&&groupOf(m.character)==='gifts'?'素材を変更':'ポーズ・向き';
@@ -125,7 +130,7 @@
   if(!background||loading||items.length>=MAX||!availableCharacter(character)||!posesFor(character).some(([file])=>file===pose))return;
   const job=photoJob;loading=true;sync();
   try{const image=await frame(character,pose);if(job!==photoJob||!availableCharacter(character))return;
-   if(rehearsal&&groupOf(character)==='gifts'){
+   if(groups.gifts&&groupOf(character)==='gifts'){
     const i=groups.gifts.indexOf(character);
     placement={x:[.5,.68,.32][i],y:.27,size:i===0?36:20};
    }
@@ -187,6 +192,10 @@
   void add('izumi_smile','still',{x:.5,y:.59,size:59});
   return;
  }
- async function refreshRewards(){const b=$('mochi-reward-refresh');b.disabled=true;try{const c=await rewardApi.sessionClient(),r=await rewardApi.read(c);if(r.ready){owned.clear();for(const id of r.owned)owned.add(id);$('mochi-reward-info').textContent='報酬もちの解放状況を確認しました。';}else{$('mochi-reward-info').textContent='報酬もちを確認できません。公開プロフィールで認証してから再確認してください。';}}finally{b.disabled=false;renderPicker();sync();}}
+ async function refreshRewards(){const b=$('mochi-reward-refresh');b.disabled=true;try{const c=await rewardApi.sessionClient(),r=await rewardApi.read(c);if(c){
+   try{const state=await window.Christmas26.rpc(c,'self');if(state.received)unlockGifts(window.Christmas26.gifts);}
+   catch{$('mochi-reward-info').textContent='限定素材の確認に失敗しました。';}
+  }
+  if(r.ready){owned.clear();for(const id of r.owned)owned.add(id);$('mochi-reward-info').textContent='報酬もちの解放状況を確認しました。';}else{$('mochi-reward-info').textContent='報酬もちを確認できません。公開プロフィールで認証してから再確認してください。';}}finally{b.disabled=false;renderPicker();sync();}}
  $('mochi-reward-refresh').onclick=refreshRewards;void refreshRewards();
 })();
