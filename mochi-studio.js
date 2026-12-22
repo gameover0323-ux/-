@@ -1,7 +1,7 @@
 'use strict';
 (function studioApp(){
  const $=id=>document.getElementById(id), canvas=$('scene'),ctx=canvas.getContext('2d');
- const poses=[['mochi_nomal.png','通常'],['mochi_tap3.png','おしゃべり'],['mochi_up5.png','ジャンプ'],['mochi_idol2.png','目を閉じる'],['sita_nomal.png','正面'],['hidari_nomal.png','左向き'],['migi_nomal.png','右向き'],['ue_nomal.png','後ろ向き'],['msita_nomal.png','右ななめ前'],['hsita_nomal.png','左ななめ前'],['mue_nomal.png','右ななめ後ろ'],['hue_nomal.png','左ななめ後ろ']];
+ const poses=[['mochi_nomal.png','通常'],['mochi_tap3.png','おしゃべり'],['mochi_up5.png','ジャンプ'],['mochi_idol2.png','かがむ'],['sita_nomal.png','正面'],['hidari_nomal.png','左向き'],['migi_nomal.png','右向き'],['ue_nomal.png','後ろ向き'],['msita_nomal.png','右ななめ前'],['hsita_nomal.png','左ななめ前'],['mue_nomal.png','右ななめ後ろ'],['hue_nomal.png','左ななめ後ろ']];
  const configs={...window.mochiCharacters,izumi_smile:{name:'いずみもち',assetType:'still',src:'./assets/profile-mochi/izumi_smile.png'},izumi_sleepy:{name:'おやすみいずみもち',assetType:'still',src:'./assets/profile-mochi/izumi_sleepy.png'}}, assets=new Map(), MAX=20;
  const rewardApi=window.gameMochiRewards,owned=new Set(rewardApi.defaults);
  for(const [id,m] of Object.entries(rewardApi.items))configs[id]={...m,src:m.photoSrc||m.src,crop:m.photoCrop||m.crop,assetType:'still'};

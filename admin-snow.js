@@ -50,7 +50,7 @@
   function bindClose(){
     $('snow-exit').onclick=close;
   }
-  function present(day){
+  function present(day,replay=false){
     const pages=lines(day);
     let page=0;
     show(`<div class="winter"><div class="snow-head"><span>2026　12 / ${day}</span><button type="button" id="snow-exit" aria-label="閉じる">×</button></div>
@@ -68,11 +68,12 @@
       $('snow-line').textContent=text;
       $('snow-page').textContent=(page+1)+' / '+pages.length;
       prev.disabled=page===0;
-      next.textContent=page===pages.length-1?'プレゼントを受け取る':'次へ　›';
+      next.textContent=page===pages.length-1?(replay?'図鑑に戻る':'プレゼントを受け取る'):'次へ　›';
     }
     prev.onclick=()=>{if(page){page--;render();}};
     next.onclick=()=>{
       if(page<pages.length-1){page++;render();return;}
+      if(replay){close();return;}
       if(!room){claim();return;}
       if(received || !allowed())return;
       received=true;studio.hidden=false;$('snow-test-icon').hidden=false;
@@ -93,8 +94,8 @@
       if(widget!==null){window.turnstile?.remove(widget);widget=null;}
       const go=$('snow-go');
       go.textContent='2026クリスマスもちを作る';
-      go.onclick=()=>location.href='./player-profile.html?v=x26p1#x26-editor';
-      popup.querySelector('.muted').innerHTML='アイコンを作れるのは12月25日 23:59まで（日本時間）。素材・称号・保存したアイコンはその後も使えます。<br><a href="./mochi-studio.html?v=x26p1">もちフォトスタジオを開く</a>';
+      go.onclick=()=>location.href='./player-profile.html?v=x26p3#x26-editor';
+      popup.querySelector('.muted').innerHTML='アイコンを作れるのは12月25日 23:59まで（日本時間）。素材・称号・保存したアイコンはその後も使えます。<br><a href="./mochi-studio.html?v=x26p3">もちフォトスタジオを開く</a>';
       bindClose();return;
     }
     const tryIcon=document.createElement('button');tryIcon.type='button';tryIcon.textContent='2026クリスマスもちを試作';
@@ -161,7 +162,7 @@
   const season=()=>inSeason(Date.now());
   function showLinks(){
     box.hidden=false;open.hidden=true;
-    note.innerHTML='<b>🎄 プレゼント受取済み</b><br><a href="./player-profile.html?v=x26p1#x26-editor">2026クリスマスもちを作る</a> ／ <a href="./mochi-studio.html?v=x26p1">フォトスタジオ</a><br>アイコンの作成・変更は12月25日 23:59まで（日本時間）。';
+    note.innerHTML='<b>🎄 プレゼント受取済み</b><br><a href="./player-profile.html?v=x26p3#x26-editor">2026クリスマスもちを作る</a> ／ <a href="./mochi-studio.html?v=x26p3">フォトスタジオ</a><br>アイコンの作成・変更は12月25日 23:59まで（日本時間）。';
   }
   function report(message){note.textContent=message;open.disabled=false;open.hidden=false;box.hidden=false;}
   async function getAccount(){
@@ -171,8 +172,28 @@
     if(account && account.is_anonymous!==true)throw Error('Guest required');
     return account;
   }
+  // Store a foreground visit independently of sign-in and gift collection.
+  const visitKey='edel.xmas2026.gallery', gallery=$('event-gallery');
+  function showMemories(){
+    if(!gallery || $('x26-memories'))return;
+    const section=document.createElement('section');
+    section.id='x26-memories';
+    section.innerHTML='<h3>2026年　泉からの贈り物</h3>';
+    for(const day of ['24','25']){
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='quiet';
+      button.textContent='12月'+day+'日　クリスマス'+(day==='24'?'イブ':'');
+      button.onclick=()=>{if(!popup.open)present(day,true);};
+      section.append(button);
+    }
+    gallery.append(section);
+  }
+  function restoreMemories(){
+    try{if(['24','25'].includes(localStorage.getItem(visitKey)))showMemories();}catch{}
+  }
   async function refresh(manual=false){
-    if(checking||sending||popup.open)return;
+    if(checking||sending||popup.open||document.hidden)return;
     if(!manual && Date.now()-lastCheck<15000)return;
     checking=true;lastCheck=Date.now();
     try{
@@ -182,6 +203,9 @@
       if(result.error)throw result.error;
       const day=result.data;
       if(day!==24&&day!==25){box.hidden=true;return;}
+      if(document.hidden){lastCheck=0;return;}
+      try{localStorage.setItem(visitKey,String(day));}catch{}
+      showMemories();
       box.hidden=false;
       if(await getAccount()){
         const state=await X.rpc(client,'self');
@@ -233,6 +257,8 @@
     }finally{sending=false;}
   }
   if(!room){
+    restoreMemories();
+    window.addEventListener('storage',e=>{if(e.key===visitKey)restoreMemories();});
     open.onclick=()=>refresh(true);
     popup.addEventListener('close',()=>{
       if(widget!==null){window.turnstile?.remove(widget);widget=null;}
