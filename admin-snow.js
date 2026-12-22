@@ -39,12 +39,37 @@
       host.append(error);
       // Crown centres in 116-unit thumbnails. Each row follows nominal, then walk frames.
       // Lift, tap and idle poses use their own numbered sequences.
+      // Constrain the base to solid hair. Avoid isolated curls and white face pixels.
+      const surface=doc.createElement('canvas');
+      surface.width=surface.height=116;
+      const brush=surface.getContext('2d',{willReadFrequently:true});
+      const fitted=new Map();
+      function fitRoot(img,id,part,x,y) {
+        const key=id+':'+img.dataset.pose+':'+part;
+        if (fitted.has(key)) return fitted.get(key);
+        brush.clearRect(0,0,116,116);
+        brush.drawImage(img,0,0,116,116);
+        const pixels=brush.getImageData(0,0,116,116).data;
+        function solid(a,b) {
+          const i=(a+b*116)*4;
+          return pixels[i+3]>215 && pixels[i+2]<218;
+        }
+        let best=Infinity,result=[x,y];
+        for(let j=y-10;j<=y+12;j++)for(let i=x-12;i<=x+12;i++){
+          const cost=(x-i)**2+(y-j)**2;
+          if (cost>=best)continue;
+          if (![[-3,0],[3,0],[0,3],[0,-4],[-3,-2],[3,-2],[0,0]].every(([a,b])=>solid(i+a,j+b)))continue;
+          result=[i,j];best=cost;
+        }
+        fitted.set(key,result);
+        return result;
+      }
       const crowns = {
         chika: {
-          mochi:[[56,58]], idol:[[56,55],[56,59]], up:[[58,57],[58,54],[58,49],[58,46],[58,46]],
+          mochi:[[56,58]], idol:[[56,55],[56,59]], up:[[58,57],[57,48],[57,41],[57,40],[57,39]],
           tap:[[59,55],[58,53],[56,53]],
-          sita:[[58,58],[59,61],[59,46],[58,44]],
-          hidari:[[51,61],[52,65],[51,68],[53,55]], migi:[[65,63],[64,66],[64,70],[66,55]],
+          sita:[[58,58],[59,61],[58,57],[58,54]],
+          hidari:[[51,62],[52,67],[51,70],[51,55]], migi:[[65,63],[64,67],[64,70],[68,56]],
           hsita:[[56,62],[54,65],[55,64],[52,54]], msita:[[60,62],[62,65],[61,64],[64,54]],
           hue:[[53,61],[54,63],[54,69],[56,52]], mue:[[63,61],[62,63],[62,69],[60,52]],
           ue:[[58,62],[58,66],[58,70],[58,54]]
@@ -54,7 +79,7 @@
           tap:[[57,57],[58,57],[59,57],[59,57]],
           sita:[[58,57],[58,58],[58,62],[58,57]],
           hidari:[[61,59],[59,64],[58,66],[58,55]], migi:[[55,59],[57,64],[58,66],[58,55]],
-          hsita:[[61,60],[59,65],[58,62],[55,54],[57,66]], msita:[[55,60],[57,65],[58,62],[61,54],[59,66]],
+          hsita:[[61,60],[59,65],[58,62],[52,54],[57,66]], msita:[[55,60],[57,65],[58,65],[64,57],[59,66]],
           hue:[[56,59],[55,62],[54,65],[56,53]], mue:[[60,59],[61,62],[62,65],[60,53]],
           ue:[[58,59],[58,62],[58,66],[58,53]]
         }
@@ -89,7 +114,7 @@
         hat.style.cssText='width:auto;flex:1;min-width:104px;margin:0';
         hat.setAttribute('aria-label',stage.contentWindow.mochiCharacters[id].name+'の衣装');
         for(const name of ['なし','サンタ帽','トナカイ']) hat.add(new Option(name));
-        hat.selectedIndex=id==='chika'?1:2;
+        hat.selectedIndex=id==='chika'?2:1;
         visible.style.width="auto";
         row.append(visible,hat); host.append(row);
         function dress(img) {
@@ -106,6 +131,7 @@
             spare.delete(item);
             item.alt=''; item.className='gear '+part;
             const hatPart=part==='santa';
+            if (!hatPart) [cx,cy]=fitRoot(img,id,part,cx,cy);
             const ax=hatPart ? .38 : part==="left" ? .7 : .3;
             const ay=hatPart ? .81 : .98;
             const height=w*(hatPart?152/260:part==='left'?210/162:210/166);
@@ -120,20 +146,38 @@
             item.src='./assets/mochi-xmas/'+part+'.png';
             root.append(item);
           }
+          const chika=id==='chika';
+          // Keep the original question mark clear of the hat during the tap reaction.
+          const tapped=hat.selectedIndex===1 && /^mochi_tap[123]/.test(img.dataset.pose);
+          const mark=root.querySelector('.reaction');
+          if (tapped) {
+            const cut=chika && img.dataset.pose==='mochi_tap1.png' ? 37.5 : 40;
+            const layer=mark || doc.createElement('img');
+            layer.className='reaction';
+            layer.alt='';
+            layer.style.cssText='position:absolute;left:-34%;top:-6%;width:100%;height:100%;pointer-events:none;clip-path:inset(0 0 '+(100-cut)+'% 0)';
+            layer.src=img.src;
+            img.style.clipPath='inset('+cut+'% 0 0 0)';
+            if (!mark)root.append(layer);
+          } else {
+            mark?.remove();
+            img.style.clipPath='';
+          }
           if (hat.selectedIndex===1) {
-            const w=id==='chika'?(back?83:76):72;
-            put('santa',x+(side?sign*2:back&&id==='chika'?4:0),y+(back?11:side?11:10),
-              w,-sign*(side?15:9),sign>0 || view==='ue');
+            const width=chika && back ? 83 : 78;
+            const dx=side ? -sign*(chika?2:0) : back && chika ? 3 : sign*(chika?-1:1);
+            const dy=side ? (chika?5:7) : back ? 12 : sign ? 8 : 9;
+            put('santa',x+dx,y+dy,width,-sign*(side?11:6),sign>0 || view==='ue');
           }
           if (hat.selectedIndex===2) {
             if (side) {
-              put(sign>0?'left':'right',x-sign*6,y+16,24,-sign*29);
+              put(sign>0?'left':'right',x-sign*(chika?15:8),y+(chika?9:11),23,-sign*24);
             } else {
-              const spread=sign?15:23;
+              const spread=sign ? 15 : back || /_up/.test(img.dataset.pose) ? 16 : 19;
               for (const s of [-1,1]) {
                 const far=sign && s===sign;
-                put(s<0?'left':'right',x+sign*(back?-4:2)+s*spread,
-                  y+(far?12:sign?16:14),far?18:23,s*(far?8:21));
+                put(s<0?'left':'right',x+sign*(back?-2:3)+s*spread,
+                  y+(far?11:12),far?19:23,s*(far?12:19));
               }
             }
           }
