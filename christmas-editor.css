@@ -15,3 +15,9 @@
 #snow-popup #x26-editor .x26-tools button{padding:6px 1px;font-size:12px;line-height:1.5;color:#253544;background:white}
 #snow-popup #x26-editor .x26-tools button[aria-pressed=true]{background:#214e48;color:white}
 #snow-popup #x26-editor [data-key=save]{width:100%;margin-top:10px}
+#x26-editor [hidden]{display:none!important}
+#x26-editor [data-key=flip][aria-pressed=true]{background:#214e48;color:white}
+#x26-editor [data-key=reset]:only-child,#x26-editor [data-key=front][hidden]~[data-key=reset]{grid-column:1/-1}
+#x26-editor [data-key=pick]{width:100%;margin-bottom:8px}
+#x26-editor input[type=range]{width:100%;display:block;accent-color:#24665c}
+#x26-editor details{padding:5px 0;margin:0}

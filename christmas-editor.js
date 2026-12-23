@@ -5,20 +5,25 @@ window.christmasEditor=function(root,{owned,value,save,selectIcon}){
  <p>12月25日 23:59まで（日本時間）。もち1体に好きな飾りをつけよう。最後に保存した1体は、26日以降も選べます。</p>
  <label>もとにするもち<select data-key="base"></select></label>
  <label data-key="poseLabel" hidden>ポーズ・向き<select data-key="pose"></select></label>
- <div class="x26-stage"><canvas data-key="stage" width="480" height="480" aria-label="飾りをドラッグして移動"></canvas>
+ <div class="x26-stage"><canvas data-key="stage" width="480" height="480" aria-label="選択したもち・飾りをドラッグして移動"></canvas>
  <div><canvas data-key="small" width="144" height="144"></canvas><small>仕上がり</small></div></div>
  <div class="x26-tools" data-key="tools"></div>
- <p class="muted">飾りをタップして追加・選択。選んだ飾りを指で動かせます。</p>
+ <p class="muted">飾りは合計12個まで。動かしたいものを下で選び、画像を指でスライドしてね。</p>
+ <label>動かすもの<select data-key="pick"></select></label>
  <fieldset data-key="controls"><legend data-key="caption"></legend>
  <label>大きさ<input type="range" min="8" max="90" data-key="w"></label>
- <label>回転<input type="range" min="-180" max="180" data-key="a"></label>
+ <details><summary>位置を微調整</summary>
+ <label>左右<input type="range" min="0" max="100" data-key="x"></label>
+ <label>上下<input type="range" min="0" max="100" data-key="y"></label></details>
+ <label data-key="rotation">回転<input type="range" min="-180" max="180" data-key="a"></label>
+ <button type="button" class="quiet" data-key="flip">左右反転</button>
  <div class="x26-tools"><button type="button" class="quiet" data-key="front">手前へ</button><button type="button" class="quiet" data-key="remove">外す</button><button type="button" class="quiet" data-key="reset">位置戻し</button></div></fieldset>
  <button type="button" class="primary" data-key="save">この1体を保存して選択</button>
  <p role="status" data-key="note"></p><small>保存すると前のデザインを上書きします。公開するには下の「審査に送る」も押してください。送信するのは素材と配置の情報です。</small>`;
  const $=key=>root.querySelector('[data-key="'+key+'"]'),stage=$('stage');
- const initial=part=>({part,x:[0,47,73,25][part],y:[0,29,24,24][part],w:part===1?56:25,a:0});
- const m=X.parse(value)||{base:'izumi_smile',layers:[initial(1)]};
- let part=m.layers.at(-1).part,busy=false,drag=null;
+ const initial=part=>({part,x:[0,47,73,25][part],y:[0,29,24,24][part],w:part===1?56:25,a:0,flip:false});
+ const m=X.parse(value)||{base:'izumi_smile',body:X.defaultBody(),layers:[initial(1)]};
+ let selected=m.layers.at(-1),busy=false,drag=null;
  for(const [id,item] of Object.entries(window.gamePlayerCard.mochi))if(owned.has(id))$('base').add(new Option(item.name,id));
  for(const [id,name] of Object.entries(X.studioBases))$('base').add(new Option(name,id));
  const choices=new Map();
@@ -35,44 +40,74 @@ window.christmasEditor=function(root,{owned,value,save,selectIcon}){
   }else m.base=character;
  }
  updatePoses();
- const current=()=>m.layers.find(l=>l.part===part);
- function render(){
-  const l=current();
-  $('controls').hidden=!l;$('save').disabled=!l||busy;
-  if(l){$('caption').textContent=X.gifts[part-1].name;$('w').value=l.w;$('a').value=l.a;}
-  [...$('tools').children].forEach((b,i)=>{b.setAttribute('aria-pressed',String(i+1===part));b.querySelector('small').textContent=m.layers.some(l=>l.part===i+1)?'配置済み':'＋ 追加';});
-  Promise.all([X.draw(stage,m,part),X.draw($('small'),m)]).catch(e=>{$('note').textContent=e.message;$('save').disabled=true;});
+ const all=()=>[m.body,...m.layers];
+ const label=l=>l===m.body?'もち本体':X.gifts[l.part-1].name+' '+(m.layers.filter(t=>t.part===l.part).indexOf(l)+1)+(l.flip?'（反転）':'');
+ function list(){
+  $('pick').replaceChildren(...all().map((l,i)=>new Option(label(l),String(i))));
+  $('pick').value=String(all().indexOf(selected));
  }
- function changed(){ $('note').textContent='未保存';render(); }
+ let revision=0;
+ function render(){
+  const l=selected,body=l===m.body,seq=++revision;
+  $('save').disabled=!m.layers.length||busy;
+  $('caption').textContent=label(l);
+  $('w').min=body?20:8;$('w').max=body?160:90;
+  for(const k of ['x','y','w','a'])$(k).value=l[k];
+  for(const k of ['rotation','front','remove'])$(k).hidden=body;
+  $('front').disabled=l===m.layers.at(-1);
+  $('flip').hidden=l.part!==1;
+  $('flip').setAttribute('aria-pressed',String(!!l.flip));
+  $('flip').textContent=l.flip?'左右反転を戻す':'左右反転';
+  for(const b of $('tools').children)b.disabled=m.layers.length>=X.maxLayers;
+  Promise.all([X.draw(stage,m,l),X.draw($('small'),m)]).catch(e=>{if(seq===revision){$('note').textContent=e.message;$('save').disabled=true;}});
+ }
+ function changed(rebuild=false){if(rebuild)list();$('note').textContent=m.layers.length?'未保存':'飾りを1つ以上追加してください。';render();}
  X.gifts.forEach(({src,name},i)=>{
   const b=document.createElement('button');b.type='button';b.className='quiet';
-  b.innerHTML='<img alt="" src="'+src+'">'+name+'<small></small>';
-  b.onclick=()=>{part=i+1;if(!current()){m.layers.push(initial(part));changed();}else render();};
+  b.innerHTML='<img alt="" src="'+src+'">＋<br>'+name;
+  b.onclick=()=>{
+   if(m.layers.length>=X.maxLayers)return;
+   const l=initial(i+1);
+   for(let j=1;j<=16&&m.layers.some(t=>Math.hypot(t.x-l.x,t.y-l.y)<12);j++){
+    l.x=17+((j-1)%4)*22;l.y=20+Math.floor((j-1)/4)*20;
+   }
+   selected=l;m.layers.push(l);changed(true);
+  };
   $('tools').append(b);
  });
- $('base').onchange=()=>{updatePoses();changed();};
- $('pose').onchange=()=>{m.base=$('pose').value;choices.set($('base').value,m.base);changed();};
- for(const k of ['a','w'])$(k).oninput=()=>{current()[k]=Number($(k).value);changed();};
- $('reset').onclick=()=>{Object.assign(current(),initial(part));changed();};
- $('remove').onclick=()=>{m.layers=m.layers.filter(l=>l.part!==part);part=m.layers.at(-1)?.part||0;changed();};
- $('front').onclick=()=>{const l=current();m.layers=m.layers.filter(v=>v!==l);m.layers.push(l);changed();};
+ list();
+ $('pick').onchange=()=>{selected=all()[Number($('pick').value)];render();};
+ $('base').onchange=()=>{updatePoses();selected=m.body;changed(true);};
+ $('pose').onchange=()=>{m.base=$('pose').value;choices.set($('base').value,m.base);selected=m.body;changed(true);};
+ for(const k of ['a','w','x','y'])$(k).oninput=()=>{selected[k]=Number($(k).value);changed();};
+ $('flip').onclick=()=>{if(selected.part===1){selected.flip=!selected.flip;changed(true);}};
+ $('reset').onclick=()=>{Object.assign(selected,selected.part?initial(selected.part):X.defaultBody());changed(true);};
+ $('remove').onclick=()=>{if(selected.part){m.layers.splice(m.layers.indexOf(selected),1);selected=m.layers.at(-1)||m.body;changed(true);}};
+ $('front').onclick=()=>{if(selected.part){m.layers.splice(m.layers.indexOf(selected),1);m.layers.push(selected);changed(true);}};
  function point(e){const r=stage.getBoundingClientRect();return [(e.clientX-r.left)*100/r.width,(e.clientY-r.top)*100/r.height];}
  stage.onpointerdown=e=>{
   if(!e.isPrimary||busy)return;
   const [x,y]=point(e);
-  const l=[...m.layers].reverse().find(t=>Math.hypot(t.x-x,t.y-y)<t.w*.53)||current();
-  if(!l)return;
-  part=l.part;drag={id:e.pointerId,dx:x-l.x,dy:y-l.y};stage.setPointerCapture(e.pointerId);render();
+  drag={id:e.pointerId,x,y,dx:x-selected.x,dy:y-selected.y};stage.setPointerCapture(e.pointerId);
  };
  stage.onpointermove=e=>{
-  if(drag?.id!==e.pointerId||!current())return;
+  if(drag?.id!==e.pointerId)return;
   const [x,y]=point(e),limit=n=>Math.max(0,Math.min(100,Math.round(n)));
-  Object.assign(current(),{x:limit(x-drag.dx),y:limit(y-drag.dy)});changed();
+  if(!drag.moved&&Math.hypot(x-drag.x,y-drag.y)<1)return;
+  drag.moved=true;
+  Object.assign(selected,{x:limit(x-drag.dx),y:limit(y-drag.dy)});changed();
+ };
+ stage.onpointerup=e=>{
+  if(drag?.id!==e.pointerId||drag.moved)return;
+  const {x,y}=drag;
+  selected=[...m.layers].reverse().find(t=>Math.hypot(t.x-x,t.y-y)<t.w*.48)||m.body;
+  list();render();
  };
  stage.onlostpointercapture=()=>{drag=null;};
  $('save').onclick=async()=>{
-  if(busy||!current())return;
+  if(busy||!m.layers.length)return;
   const code=X.encode(m);
+  if(!X.parse(code))return;
   if(value&&code!==value&&!confirm('保存済みの2026クリスマスもちを上書きしますか？'))return;
   busy=true;root.inert=true;$('note').textContent='保存中…';
   try{

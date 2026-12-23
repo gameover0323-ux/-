@@ -37,20 +37,35 @@ window.Christmas26=(()=>{
   out.getContext('2d').drawImage(tile,-l,-t);
   tiles.set(id,out);return out;
  }
+ const defaultBody=()=>({part:0,x:50,y:60,w:75,a:0});
+ const maxLayers=12;
+ // Optional leading 0 row positions the base. 4 is a mirrored hat.
  function parse(value){
-  if(typeof value!=='string'||value.length>100)return null;
+  if(typeof value!=='string'||value.length>300)return null;
   const [prefix,base,...rows]=value.split(':');
-  if(prefix!=='x26'||(!baseIds.includes(base)&&!frames.has(base))||!rows.length||rows.length>3)return null;
-  const layers=[];
-  for(const row of rows){
-   if(!/^[123],\d{1,3},\d{1,3},\d{1,2},-?\d{1,3}$/.test(row))return null;
-   const [part,x,y,w,a]=row.split(',').map(Number);
-   if(layers.some(l=>l.part===part)||x>100||y>100||w<8||w>90||Math.abs(a)>180)return null;
-   layers.push({part,x,y,w,a});
+  if(prefix!=='x26'||(!baseIds.includes(base)&&!frames.has(base)))return null;
+  const body=defaultBody(),layers=[];
+  if(rows[0]?.startsWith('0,')){
+   const row=rows.shift();
+   if(!/^0,\d{1,3},\d{1,3},\d{1,3},0$/.test(row))return null;
+   const [,x,y,w]=row.split(',').map(Number);
+   if(x>100||y>100||w<20||w>160)return null;
+   Object.assign(body,{x,y,w});
   }
-  return {base,layers};
+  if(!rows.length||rows.length>maxLayers)return null;
+  for(const row of rows){
+   if(!/^[1234],\d{1,3},\d{1,3},\d{1,2},-?\d{1,3}$/.test(row))return null;
+   const [part,x,y,w,a]=row.split(',').map(Number);
+   if(x>100||y>100||w<8||w>90||Math.abs(a)>180)return null;
+   layers.push({part:part===4?1:part,x,y,w,a,flip:part===4});
+  }
+  return {base,body,layers};
  }
- const encode=({base,layers})=>['x26',base,...layers.map(l=>[l.part,l.x,l.y,l.w,l.a].join(','))].join(':');
+ function encode({base,body,layers}){
+  const rows=['x26',base];
+  if(body&&(body.x!==50||body.y!==60||body.w!==75))rows.push([0,body.x,body.y,body.w,0].join(','));
+  return rows.concat(layers.map(l=>[l.part===1&&l.flip?4:l.part,l.x,l.y,l.w,l.a].join(','))).join(':');
+ }
  const cache=new Map();
  function asset(m){
   if(!cache.has(m.src))cache.set(m.src,new Promise((resolve,reject)=>{
@@ -64,7 +79,7 @@ window.Christmas26=(()=>{
  const jobs=new WeakMap();
  async function draw(canvas,model,active=0){
   const job={};jobs.set(canvas,job);
-  const parts=[{part:0,x:50,y:60,w:75,a:0},...model.layers];
+  const parts=[model.body||defaultBody(),...model.layers];
   const images=await Promise.all(parts.map(l=>l.part?asset(gifts[l.part-1]):baseImage(model.base)));
   if(jobs.get(canvas)!==job)return;
   const c=canvas.getContext('2d');
@@ -73,8 +88,9 @@ window.Christmas26=(()=>{
   parts.forEach(({part,x,y,w,a},i)=>{
    const img=images[i],s=w/Math.max(img.width,img.height),dw=img.width*s,dh=img.height*s;
    c.save();c.translate(x,y);c.rotate(a*Math.PI/180);
+   if(parts[i].flip)c.scale(-1,1);
    c.drawImage(img,-dw/2,-dh/2,dw,dh);
-   if(active&&part===active){c.strokeStyle='#215572';c.lineWidth=.55;c.setLineDash([1.5,1]);c.strokeRect(-dw/2,-dh/2,dw,dh);}
+   if(parts[i]===active){c.strokeStyle='#215572';c.lineWidth=.55;c.setLineDash([1.5,1]);c.strokeRect(-dw/2,-dh/2,dw,dh);}
    c.restore();
   });
   c.restore();
@@ -94,5 +110,5 @@ window.Christmas26=(()=>{
   if(!uid||!state?.received)return;
   try{localStorage.setItem('edel_xmas26_'+uid,JSON.stringify({received:true,icon:state.icon||null}));}catch{}
  }
- return {studioBases,frames,gifts,name,parse,encode,image,draw,rpc,remember};
+ return {defaultBody,maxLayers,studioBases,frames,gifts,name,parse,encode,image,draw,rpc,remember};
 })();

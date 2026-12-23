@@ -32,28 +32,34 @@ begin
  return public.xmas26_self();
 end;$$;
 
--- x26:owned_base:part,x,y,size,angle[:...]  1=帽子 2=右 3=左。各1個まで。
+-- x26:owned_base:part,x,y,size,angle[:...]  先頭に任意の0=本体、1=帽子 2=右 3=左 4=反転帽子。飾りは合計12個まで。
 create or replace function public.xmas26_save(p_icon text) returns jsonb
 language plpgsql security definer set search_path='' as $$
-declare u uuid:=auth.uid(); a text[]; fields int[]; used int[]:='{}'; i int;
+declare u uuid:=auth.uid(); a text[]; fields int[]; first_layer int:=3; i int;
 begin
  if u is null or (auth.jwt()->>'is_anonymous') is distinct from 'true' then raise exception 'Guest required'; end if;
  perform 1 from public.christmas_2026 where user_id=u for update;
  if not found then raise exception 'Gift required'; end if;
  if public.xmas26_day()=0 then raise exception 'Event closed'; end if;
- if p_icon is null or length(p_icon)>100 then raise exception 'Invalid icon';end if;
+ if p_icon is null or length(p_icon)>300 then raise exception 'Invalid icon';end if;
  a:=string_to_array(p_icon,':');
- if cardinality(a) not between 3 and 5 or a[1]<>'x26' then raise exception 'Invalid base';end if;
+ if cardinality(a) not between 3 and 15 or a[1]<>'x26' then raise exception 'Invalid base';end if;
  -- The studio's two standard mochi are always available. Reward mochi still require ownership.
  if a[2] !~ '^(chika|you)_(mochi_nomal|mochi_tap3|mochi_up5|mochi_idol2|(sita|hidari|migi|ue|msita|hsita|mue|hue)_nomal)$'
  and (a[2] not in ('izumi_smile','izumi_sleepy','izumi_cry','izumi_gentle','ceras','izumi_edelfied')
  or not coalesce(a[2]=any(public.mochi_reward_sync_v055(u)),false)) then raise exception 'Invalid base'; end if;
- for i in 3..cardinality(a) loop
-  if a[i] !~ '^[123],[0-9]{1,3},[0-9]{1,3},[0-9]{1,2},-?[0-9]{1,3}$' then raise exception 'Invalid layer'; end if;
+ if a[3] like '0,%' then
+  if a[3] !~ '^0,[0-9]{1,3},[0-9]{1,3},[0-9]{1,3},0$' then raise exception 'Invalid body';end if;
+  fields:=string_to_array(a[3],',')::int[];
+  if fields[2]>100 or fields[3]>100 or fields[4] not between 20 and 160 then raise exception 'Invalid body';end if;
+  first_layer:=4;
+ end if;
+ if (cardinality(a)-first_layer+1) not between 1 and 12 then raise exception 'Invalid layer count';end if;
+ for i in first_layer..cardinality(a) loop
+  if a[i] !~ '^[1234],[0-9]{1,3},[0-9]{1,3},[0-9]{1,2},-?[0-9]{1,3}$' then raise exception 'Invalid layer'; end if;
   fields:=string_to_array(a[i],',')::int[];
-  if fields[1]=any(used) or fields[2]>100 or fields[3]>100 or fields[4] not between 8 and 90
+  if fields[2]>100 or fields[3]>100 or fields[4] not between 8 and 90
     or abs(fields[5])>180 then raise exception 'Invalid placement'; end if;
-  used:=array_append(used,fields[1]);
  end loop;
  update public.christmas_2026 set icon=p_icon,edited_at=clock_timestamp() where user_id=u and public.xmas26_day()<>0;
  if not found then raise exception 'Event closed';end if;
