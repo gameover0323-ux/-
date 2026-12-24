@@ -207,7 +207,7 @@
     $('prev').disabled=page===1;
     $('next').disabled=page===pages;
     $('events').innerHTML=rows.slice(50*(page-1),50*page).map(r=>
-      '<tr><td>'+stamp(r.sec)+'</td>'+r.count.map((c,i)=>'<td>'+c+'（'+r.total[i]+'）</td>').join('')+'</tr>'
+      '<tr><td>'+stamp(r.sec)+'</td>'+r.count.map((c,i)=>'<td>'+c+'（'+r.total[i]+'）'+(r.chain[i]>=3?'<br><span>'+r.chain[i]+'連</span>':'')+'</td>').join('')+'</tr>'
     ).join('')||'<tr><td colspan="3">両者とも跳びませんでした。</td></tr>';
   }
   $('prev').onclick=()=>logPage(page-1);
@@ -229,7 +229,7 @@
       $('result').textContent=reason+'\n'+(i?'自分':'相手')+'の残留勝ち！'+(i?'　もちレベル '+(stats[pair[0]][10]-1)+' → '+stats[pair[0]][10]:'');
       comment('leave',i);
     }
-    $('summary').textContent='経過 '+at+(Number.isFinite(match.limit)?' ／ 制限 '+stamp(match.limit/1000):' ／ 時間無制限')+'\n'+reason;
+    $('summary').textContent='経過 '+at+(Number.isFinite(match.limit)?' ／ 制限 '+stamp(match.limit/1000):' ／ 時間無制限')+'\n'+reason+'\n最長連続ジャンプ　自分 '+match.sides[0].best+'回 ／ 相手 '+match.sides[1].best+'回';
     logPage(1);
   }
   function customFrame(target,now){
@@ -264,7 +264,8 @@
       else if(elapsed>=3600000&&rand(2)===0)comment('hour',leader);
       else if(+$('speed').value>=10&&rand(2)===0)comment('fast',leader);
       else if(last&&last!==announced){
-        comment(last.double?'double':players[leader].score>=100?'many':'jump',last.i);
+        if(last.chain>=3)chainCall(last.i,last.chain);
+        else comment(last.chain===2?'double':players[leader].score>=100?'many':'jump',last.i);
         announced=last;
       } else comment(elapsed>=3600000?'hour':elapsed>60000?'long':last?'chat':'still',leader);
       wallCall=now+3100;
@@ -286,22 +287,28 @@
     const who=pair[0]===pair[1]?(i?'右':'左')+'の'+names[pair[i]]:names[pair[i]];
     $('speech').textContent=window.mochiComment(type,who,players[i].score).replaceAll("％地",match?.exit?.place||"沼津");
   }
+  function chainCall(i,count){
+    $('speech').textContent=(i?'右':'左')+'の'+names[pair[i]]+'、'+count+'連続！　'+(count===3?'おや、まだ跳ぶつもりかい？':'私も一緒に数えようじゃないか！');
+  }
   function begin(p,i,motion,again=false){
     p.motion=motion;
     p.start=elapsed;
-    p.again=again;
+    p.chain=again?p.chain+1:1;
     if(motion!==jump)return;
     p.box.textContent=++p.score;
     const diff=p.score-players[1-i].score;
-    comment(again?'double':diff===0?'tie':diff===1&&p.score>1?'lead':'jump',i);
+    if(p.chain>=3)chainCall(i,p.chain);
+    else comment(again?'double':diff===0?'tie':diff===1&&p.score>1?'lead':'jump',i);
     nextCall=elapsed+2600;
   }
   function step(p,i){
     if(elapsed>=p.next){
       p.next+=5000;
-      const roll=Math.random();
-      if(roll<.3)begin(p,i,blink);
-      else if(roll<.6)begin(p,i,jump);
+      if(!p.motion){
+        const roll=Math.random();
+        if(roll<.3)begin(p,i,blink);
+        else if(roll<.6)begin(p,i,jump);
+      }
     }
     if(!p.motion)return;
     let t=(elapsed-p.start)*60/1000;
@@ -309,7 +316,7 @@
       if(t<duration){draw(p.canvas,pair[i],f);return;}
       t-=duration;
     }
-    if(p.motion===jump&&!p.again&&Math.random()<.5){
+    if(p.motion===jump&&Math.random()<.3){
       begin(p,i,jump,true);
       draw(p.canvas,pair[i],1);
     } else {

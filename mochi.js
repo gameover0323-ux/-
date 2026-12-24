@@ -295,6 +295,13 @@ function createMochiInstance(cfg,doc,win,id,state,offset,onSave,onError){
   function stopIdle(){
     cancelInterval(idleMotion);cancelInterval(idleText);idleMotion=idleText=null;
   }
+  function idleJump(){
+    play(cfg.anims.idleJump,null,()=>{
+      if(mode!=='idle')return;
+      if(Math.random()<0.3)idleJump();
+      else normal();
+    });
+  }
   function startIdle(){
     if(!root||!state.enabled)return;
     stopIdle();mode='idle';normal();
@@ -302,13 +309,7 @@ function createMochiInstance(cfg,doc,win,id,state,offset,onSave,onError){
       if(mode!=='idle'||frameTimer!==null||press||world)return;
       const r=Math.random();
       if(r<0.3)play(cfg.anims.idleBlink,null,()=>{if(mode==='idle')normal();});
-      else if(r<0.6) {
-        play(cfg.anims.idleJump,null,()=>{
-          if(mode!=='idle')return;
-          if(Math.random()<0.5)play(cfg.anims.idleJump,null,()=>{if(mode==='idle')normal();});
-          else normal();
-        });
-      }
+      else if(r<0.6)idleJump();
     },5000);
     idleText=interval(()=>{
       if(mode==='idle'&&!press&&!world&&Math.random()<0.3)say(cfg.idleTexts);

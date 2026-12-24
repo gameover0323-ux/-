@@ -7,8 +7,8 @@
 <link rel="stylesheet" href="mochi-battle.css?v=3">
 <script defer src="mochi-characters.js?v=008"></script>
 <script defer src="mochi-commentary.js?v=3"></script>
-<script defer src="mochi-match.js?v=3"></script>
-<script defer src="mochi-battle.js?v=3"></script>
+<script defer src="mochi-match.js?v=4"></script>
+<script defer src="mochi-battle.js?v=4"></script>
 <main>
 <header><a href="./index.html#mochi">‹ もちへ</a><b>EDEL ORDER　/　ARCADE</b></header>
 <h1>もち<span>バトル</span></h1>
@@ -51,7 +51,7 @@
 <section id="history" hidden>
 <h2>MATCH LOG</h2>
 <p id="summary"></p>
-<small>跳んだ秒ごとの回数（累計）・試合開始からの経過時間</small>
+<small>経過時間と秒ごとの回数（累計）<br>3連以上はその秒に到達した最大の連続数も表示</small>
 <table><thead><tr><th>時：分：秒</th><th id="left"></th><th id="right"></th></tr></thead><tbody id="events"></tbody></table>
 <div class="modes"><button id="prev">‹ 前</button><input type="number" aria-label="ページ" id="page" min="1"><small id="pages"></small><button id="next">次 ›</button></div>
 </section>

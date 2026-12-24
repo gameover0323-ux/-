@@ -9,7 +9,7 @@ window.MochiMatch = class MochiMatch {
     this.tempo=Math.max(1,frequency/4);
     this.random=rng;
     this.time=0;
-    this.sides=[0,1].map(()=>({score:0, start:0, action:'rest', second:Infinity}));
+    this.sides=[0,1].map(()=>({score:0, start:0, action:'rest', landing:Infinity, chain:0, best:0}));
     this.log=[];
     this.roll=1;
     this.end=limit;
@@ -26,33 +26,39 @@ window.MochiMatch = class MochiMatch {
       }
     }
   }
-  jump(i,t,double){
+  jump(i,t,continued){
     const p=this.sides[i];
     p.start=t;
     p.action='jump';
     p.score++;
+    p.chain=continued?p.chain+1:1;
+    p.best=Math.max(p.best,p.chain);
     const sec=Math.floor(t/1000);
     let row=this.log.at(-1);
     if(!row||row.sec!==sec){
-      row={sec,count:[0,0],total:this.sides.map(s=>s.score)};
+      row={sec,chain:[0,0],count:[0,0],total:this.sides.map(s=>s.score)};
       this.log.push(row);
     }
     row.count[i]++;
     row.total[i]=p.score;
-    p.second=!double&&this.random()<.5?t+550/this.tempo:Infinity;
-    this.last={i,t,double};
+    row.chain[i]=Math.max(row.chain[i],p.chain);
+    p.landing=t+550/this.tempo;
+    this.last={i,t,chain:p.chain};
   }
   advance(target){
     this.time=Math.min(this.end,Math.max(this.time,target));
     for(;;){
       const next=this.roll*this.interval;
-      const t=Math.min(next,this.sides[0].second,this.sides[1].second);
+      const t=Math.min(next,this.sides[0].landing,this.sides[1].landing);
       if(t>this.time||t>=this.end)break;
       if(t===next)this.roll++;
       for(let i=0;i<2;i++){
         const p=this.sides[i];
-        if(p.second===t)this.jump(i,t,true);
-        else if(t===next){
+        // Landing takes priority over an overlapping idle roll.
+        if(p.landing===t){
+          if(this.random()<.3)this.jump(i,t,true);
+          else {p.landing=Infinity;p.action='rest';}
+        } else if(t===next&&p.landing===Infinity){
           const r=this.random();
           if(r<.3){p.start=t;p.action='blink';}
           else if(r<.6)this.jump(i,t,false);
