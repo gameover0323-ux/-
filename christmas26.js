@@ -5,6 +5,8 @@ window.Christmas26=(()=>{
   src:'./assets/mochi-xmas/'+part+'.png'
  }));
  const name='2026クリスマスもち';
+ const slotName=slot=>name+(slot===24?'イヴ':'');
+ const iconName=code=>slotName(code.startsWith('x26d:')?25:24);
  const baseIds=['izumi_smile','izumi_sleepy','izumi_cry','izumi_gentle','ceras','izumi_edelfied'];
  const poses=[['mochi_nomal.png','通常'],['mochi_tap3.png','おしゃべり'],['mochi_up5.png','ジャンプ'],['mochi_idol2.png','かがむ'],['sita_nomal.png','正面'],['hidari_nomal.png','左向き'],['migi_nomal.png','右向き'],['ue_nomal.png','後ろ向き'],['msita_nomal.png','右ななめ前'],['hsita_nomal.png','左ななめ前'],['mue_nomal.png','右ななめ後ろ'],['hue_nomal.png','左ななめ後ろ']];
  // Fixed IDs persist in saved profiles. Never use a profile field as a URL.
@@ -43,7 +45,7 @@ window.Christmas26=(()=>{
  function parse(value){
   if(typeof value!=='string'||value.length>300)return null;
   const [prefix,base,...rows]=value.split(':');
-  if(prefix!=='x26'||(!baseIds.includes(base)&&!frames.has(base)))return null;
+  if(!['x26','x26d'].includes(prefix)||(!baseIds.includes(base)&&!frames.has(base)))return null;
   const body=defaultBody(),layers=[];
   if(rows[0]?.startsWith('0,')){
    const row=rows.shift();
@@ -59,10 +61,10 @@ window.Christmas26=(()=>{
    if(x>100||y>100||w<8||w>90||Math.abs(a)>180)return null;
    layers.push({part:part===4?1:part,x,y,w,a,flip:part===4});
   }
-  return {base,body,layers};
+  return {base,body,layers,slot:prefix==='x26d'?25:24};
  }
- function encode({base,body,layers}){
-  const rows=['x26',base];
+ function encode({base,body,layers,slot}){
+  const rows=[slot===25?'x26d':'x26',base];
   if(body&&(body.x!==50||body.y!==60||body.w!==75))rows.push([0,body.x,body.y,body.w,0].join(','));
   return rows.concat(layers.map(l=>[l.part===1&&l.flip?4:l.part,l.x,l.y,l.w,l.a].join(','))).join(':');
  }
@@ -97,7 +99,7 @@ window.Christmas26=(()=>{
  }
  function image(value,cls){
   const c=document.createElement('canvas');c.width=c.height=256;
-  c.setAttribute('role','img');c.setAttribute('aria-label',name);if(cls)c.className=cls;
+  c.setAttribute('role','img');c.setAttribute('aria-label',iconName(value));if(cls)c.className=cls;
   draw(c,parse(value)).catch(()=>{c.replaceWith(document.createTextNode('🎄'));});
   return c;
  }
@@ -108,7 +110,7 @@ window.Christmas26=(()=>{
  }
  function remember(uid,state){
   if(!uid||!state?.received)return;
-  try{localStorage.setItem('edel_xmas26_'+uid,JSON.stringify({received:true,icon:state.icon||null}));}catch{}
+  try{localStorage.setItem('edel_xmas26_'+uid,JSON.stringify({received:true,icon:state.icon||null,icon25:state.icon25||null}));}catch{}
  }
- return {defaultBody,maxLayers,studioBases,frames,gifts,name,parse,encode,image,draw,rpc,remember};
+ return {slotName,iconName,defaultBody,maxLayers,studioBases,frames,gifts,name,parse,encode,image,draw,rpc,remember};
 })();

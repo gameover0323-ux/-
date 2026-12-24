@@ -1,8 +1,8 @@
 'use strict';
-window.christmasEditor=function(root,{owned,value,save,selectIcon}){
+window.christmasEditor=function(root,{owned,value,save,selectIcon,slot=24}){
  const X=window.Christmas26;
- root.innerHTML=`<h3>🎄 2026クリスマスもち</h3>
- <p>12月25日 23:59まで（日本時間）。もち1体に好きな飾りをつけよう。最後に保存した1体は、26日以降も選べます。</p>
+ root.innerHTML=`<h3>🎄 ${X.slotName(slot)}</h3>
+ <p>12月25日 23:59まで（日本時間）。もち1体に好きな飾りをつけよう。保存したもちは26日以降も選べます。</p>
  <label>もとにするもち<select data-key="base"></select></label>
  <label data-key="poseLabel" hidden>ポーズ・向き<select data-key="pose"></select></label>
  <div class="x26-stage"><canvas data-key="stage" width="480" height="480" aria-label="選択したもち・飾りをドラッグして移動"></canvas>
@@ -19,10 +19,11 @@ window.christmasEditor=function(root,{owned,value,save,selectIcon}){
  <button type="button" class="quiet" data-key="flip">左右反転</button>
  <div class="x26-tools"><button type="button" class="quiet" data-key="front">手前へ</button><button type="button" class="quiet" data-key="remove">外す</button><button type="button" class="quiet" data-key="reset">位置戻し</button></div></fieldset>
  <button type="button" class="primary" data-key="save">この1体を保存して選択</button>
- <p role="status" data-key="note"></p><small>保存すると前のデザインを上書きします。公開するには下の「審査に送る」も押してください。送信するのは素材と配置の情報です。</small>`;
+ <p role="status" data-key="note"></p><small>保存するとこの枠だけを上書きします。公開するには下の「審査に送る」も押してください。送信するのは素材と配置の情報です。</small>`;
  const $=key=>root.querySelector('[data-key="'+key+'"]'),stage=$('stage');
  const initial=part=>({part,x:[0,47,73,25][part],y:[0,29,24,24][part],w:part===1?56:25,a:0,flip:false});
  const m=X.parse(value)||{base:'izumi_smile',body:X.defaultBody(),layers:[initial(1)]};
+ m.slot=slot;
  let selected=m.layers.at(-1),busy=false,drag=null;
  for(const [id,item] of Object.entries(window.gamePlayerCard.mochi))if(owned.has(id))$('base').add(new Option(item.name,id));
  for(const [id,name] of Object.entries(X.studioBases))$('base').add(new Option(name,id));
@@ -108,7 +109,7 @@ window.christmasEditor=function(root,{owned,value,save,selectIcon}){
   if(busy||!m.layers.length)return;
   const code=X.encode(m);
   if(!X.parse(code))return;
-  if(value&&code!==value&&!confirm('保存済みの2026クリスマスもちを上書きしますか？'))return;
+  if(value&&code!==value&&!confirm('保存済みの「'+X.slotName(slot)+'」を上書きしますか？'))return;
   busy=true;root.inert=true;$('note').textContent='保存中…';
   try{
    const state=await save(code);

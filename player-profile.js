@@ -14,32 +14,88 @@
  function preview(){card.mount($('preview'),draft(),'ペンネーム');}
  $('profile-form').addEventListener('input',preview);$('profile-form').addEventListener('change',preview);
  const X=window.Christmas26;
- let expiry;
- function monitorExpiry(){
-  clearTimeout(expiry);
-  const editor=$('x26-editor');
-  if(!editor.querySelector('canvas[data-key=stage]'))return;
-  expiry=setTimeout(async()=>{
-   try{
-    const event=await X.rpc(client,'self');
-    if(!event.day){
-     editor.textContent='2026クリスマスもちの編集は終了しました。保存済みのアイコンは引き続き選べます。';
-     return;
-    }
-   }catch{}
-   monitorExpiry();
-  },60000);
- }
- function putIcon(code,select){
-  const old=$('x26-choice');
+ let expiry,watchVersion=0;
+ function putIcon(slot,code,select){
+  const id=slot===24?'x26-choice':'x26-choice25',old=$(id);
   if(old){owned.delete(old.querySelector('input').value);old.remove();}
-  if(!X.parse(code))return;
+  if(X.parse(code)?.slot!==slot)return;
   const label=document.createElement('label'),radio=document.createElement('input');
-  label.className='player-choice';label.id='x26-choice';
+  label.className='player-choice';label.id=id;
   radio.type='radio';radio.name='mochi';radio.value=code;
-  label.append(card.image(code),document.createTextNode(X.name),radio);
+  label.append(card.image(code),document.createTextNode(X.slotName(slot)),radio);
   $('choices').prepend(label);owned.add(code);
   if(select){radio.checked=true;preview();}
+ }
+ function mountSlots(event){
+  const root=$('x26-editor'),version=++watchVersion;
+  clearTimeout(expiry);
+  document.onvisibilitychange=null;
+  putIcon(24,event?.icon,false);putIcon(25,event?.icon25,false);
+  if(!event)return;
+  function finish(){
+   root.hidden=!root.querySelector('canvas')&&!event.icon&&!event.icon25;
+   root.textContent=event.cached?'端末の保存版を表示中です。通信を確認して再読み込みしてください。':'🎄 編集期間は終了しました。保存済みのもちを下から選べます。';
+  }
+  if(!event.received||!event.day){finish();return;}
+  root.hidden=false;
+  const tabs=document.createElement('div'),info=document.createElement('p');
+  tabs.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:6px';
+  info.className='muted';info.setAttribute('role','status');
+  root.append(tabs,info);
+  const panes=new Map(),buttons=new Map();
+  let active;
+  function switchTo(slot){
+   active=slot;
+   for(const [i,pane] of panes){
+    pane.hidden=i!==slot;
+    buttons.get(i).className=i===slot?'primary':'quiet';
+    buttons.get(i).setAttribute('aria-pressed',String(i===slot));
+   }
+  }
+  function add(slot,value){
+   const pane=document.createElement('div'),button=document.createElement('button');
+   button.type='button';button.textContent=slot===24?'24日　イヴ':'25日　クリスマス';
+   button.onclick=()=>switchTo(slot);
+   tabs.append(button);buttons.set(slot,button);panes.set(slot,pane);
+   pane.hidden=true;root.append(pane);
+   const key=slot===24?'icon':'icon25';
+   window.christmasEditor(pane,{owned,value,slot,selectIcon:code=>putIcon(slot,code,true),
+    save:async code=>{
+     const result=await X.rpc(client,'save',{p_icon:code});
+     X.remember(session.user.id,result);
+     return {icon:result[key]};
+    }});
+  }
+  function unlock(state){
+   if(state.day===25&&'icon25' in state){
+    if(!panes.has(25)){
+     if(state.icon25&&!$('x26-choice25'))putIcon(25,state.icon25,false);
+     add(25,state.icon25);
+     switchTo(active||25);
+    }
+    info.textContent='2体を別々に保存できます。名前の横に表示する1体は下で選んでね。';
+   }else info.textContent=state.day===24?'12月25日 午前0時（日本時間）に2枠目が開きます。':'2枠目の準備中です。';
+  }
+  add(24,event.icon);unlock(event);if(!active)switchTo(24);
+  let checking=false;
+  function schedule(){
+   clearTimeout(expiry);
+   const untilMidnight=86400000-(Date.now()+9*3600000)%86400000;
+   expiry=setTimeout(check,Math.min(60000,untilMidnight+250));
+  }
+  async function check(){
+   if(checking||version!==watchVersion)return;
+   checking=true;
+   try{
+    const fresh=await X.rpc(client,'self');
+    if(version!==watchVersion)return;
+    if(!fresh.day){clearTimeout(expiry);document.onvisibilitychange=null;finish();return;}
+    unlock(fresh);
+   }catch{}finally{checking=false;}
+   if(version===watchVersion)schedule();
+  }
+  document.onvisibilitychange=()=>{if(!document.hidden)check();};
+  schedule();
  }
  async function load(){
   const state=await rpc('title_self_v035'),p=state.draft||state.approved||{};
@@ -49,26 +105,19 @@
   let event;
   try{event=await X.rpc(client,'self');X.remember(session.user.id,event);}catch{}
   if(!event){
-   try{const cached=JSON.parse(localStorage.getItem('edel_xmas26_'+session.user.id));if(X.parse(cached?.icon))event={icon:cached.icon,cached:true};}catch{}
+   try{const cached=JSON.parse(localStorage.getItem('edel_xmas26_'+session.user.id));if(X.parse(cached?.icon)||X.parse(cached?.icon25))event={...cached,day:0,cached:true};}catch{}
+   if(!event&&X.parse(p.mochi))event={[X.parse(p.mochi).slot===25?'icon25':'icon']:p.mochi,cached:true};
   }
-  putIcon(event?.icon,false);
-  if(event?.received && event.day){
-   editor.hidden=false;
-   window.christmasEditor(editor,{owned,value:event.icon,selectIcon:code=>putIcon(code,true),
-    save:async code=>{const result=await X.rpc(client,'save',{p_icon:code});X.remember(session.user.id,result);return result;}});
-  }else if(event?.icon){
-   editor.hidden=false;editor.textContent=event.cached?'通信の確認ができないため端末の保存版を表示中です。再読み込みしてください。':'🎄 編集期間は終了しました。保存した2026クリスマスもちを選べます。';
-  }else if(!event && X.parse(p.mochi)){
-   putIcon(p.mochi,false);
-  }
+  mountSlots(event);
   let local='';try{local=localStorage.getItem('izumi_yoshinoya_username_v1')||'';}catch{}
   $('name').value=p.name||local;$('bio').value=p.bio||'';
-  const id=X.parse(p.mochi)&&event?.icon?event.icon:owned.has(p.mochi)?p.mochi:'izumi_smile';for(const r of document.querySelectorAll('input[name=mochi]'))r.checked=r.value===id;
+  const slot=X.parse(p.mochi)?.slot;
+  const id=owned.has(p.mochi)?p.mochi:(slot===25?event?.icon25:slot===24?event?.icon:null)||'izumi_smile';for(const r of document.querySelectorAll('input[name=mochi]'))r.checked=r.value===id;
   let localTitles={owned:[],progress:{}};try{localTitles=await window.gameTitles.read();}catch{note('個人写真の読み込みに失敗しました。端末称号を確認してください。');}
   picker.set([...new Set([...(state.titles||[]),...localTitles.owned])],localTitles.progress,card.slots(p));
   $('state').textContent=({new:'未設定',pending:'審査待ち（以前の承認済みプロフィールがあれば引き続き公開）',approved:'承認済み',rejected:'変更申請が見送られました',hidden:'非公開'}[state.state]||'未設定')+(state.approved?' ／ 公開中のプロフィールあり':'');
   loaded=true;$('profile-form').hidden=false;preview();controls();
-  monitorExpiry();
+
   if(location.hash==='#x26-editor'&&!editor.hidden)editor.scrollIntoView({block:'start'});
  }
  $('retry').onclick=reset;

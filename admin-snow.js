@@ -26,7 +26,7 @@
     [0,'……さて。少し面映ゆいけれど、これだけは言わせてほしいな。\nクリスマスに、このゲームのことを思い出してくれて、会いに来てくれて、本当にありがとう。'],
     [1,'私から、君へ。\nメリークリスマス！\nさあ、どの子が最初のサンタさんになるのかな？']
   ];
-  let received=false, generation=0, sampleIcon=null;
+  let received=false, generation=0, samples={};
   const allowed=()=>!room.hidden && panel.open;
   function clear(){
     generation++;
@@ -38,7 +38,7 @@
     clear();
   }
   function reset(){
-    close();received=false;sampleIcon=null;$('snow-test-icon').hidden=true;studio.hidden=true;status.textContent='';
+    close();received=false;samples={};$('snow-test-icon').hidden=true;studio.hidden=true;status.textContent='';
   }
   function show(html,style=''){
     clear();
@@ -94,7 +94,7 @@
       if(widget!==null){window.turnstile?.remove(widget);widget=null;}
       const go=$('snow-go');
       go.textContent='2026クリスマスもちを作る';
-      go.onclick=()=>location.href='./player-profile.html?v=x26p3#x26-editor';
+      go.onclick=()=>location.href='./player-profile.html?v=x26p5#x26-editor';
       popup.querySelector('.muted').innerHTML='アイコンを作れるのは12月25日 23:59まで（日本時間）。素材・称号・保存したアイコンはその後も使えます。<br><a href="./mochi-studio.html?v=x26p3">もちフォトスタジオを開く</a>';
       bindClose();return;
     }
@@ -160,9 +160,12 @@
   const base='https://rependcvbsqttqfbflxq.supabase.co',key='sb_publishable_uMJUgGny2Kc0ahmc7ZEgbQ_TF5vR5K1';
   let client, account, checking=false, lastCheck=0, prompted=false, sending=false, widget=null;
   const season=()=>inSeason(Date.now());
-  function showLinks(){
+  function showLinks(state){
     box.hidden=false;open.hidden=true;
-    note.innerHTML='<b>🎄 プレゼント受取済み</b><br><a href="./player-profile.html?v=x26p3#x26-editor">2026クリスマスもちを作る</a> ／ <a href="./mochi-studio.html?v=x26p3">フォトスタジオ</a><br>アイコンの作成・変更は12月25日 23:59まで（日本時間）。';
+    const second=state.day===25&&'icon25' in state;
+    const message=state.day===25&&!second?'2枠目は準備中です。':second?'桂城 泉「やぁ、メリークリスマス！　ふふっ、サンタさんがふたりいたって、いいじゃないか。今日はもうひとつ、君のために枠を用意したよ。」':'12月25日 午前0時に、もう1体作れるようになります。';
+
+    note.innerHTML='<b>🎄 プレゼント受取済み</b><br>'+message+'<br><a href="./player-profile.html?v=x26p5#x26-editor">'+(second?'2026クリスマスもちを作る（2枠目）':'2026クリスマスもちイヴを作る')+'</a> ／ <a href="./mochi-studio.html?v=x26p3">フォトスタジオ</a><br>アイコンの作成・変更は12月25日 23:59まで（日本時間）。';
   }
   function report(message){note.textContent=message;open.disabled=false;open.hidden=false;box.hidden=false;}
   async function getAccount(){
@@ -209,7 +212,7 @@
       box.hidden=false;
       if(await getAccount()){
         const state=await X.rpc(client,'self');
-        if(state.received){X.remember(account.id,state);showLinks();return;}
+        if(state.received){X.remember(account.id,state);showLinks(state);return;}
       }
       report('受取とアイコン作成は12月25日 23:59まで（日本時間）');
       if(manual||(!prompted&&!document.hidden)){
@@ -249,7 +252,7 @@
       }
       const state=await X.rpc(client,'claim');
       if(!state.received)throw Error('Not received');
-      X.remember(account.id,state);showLinks();
+      X.remember(account.id,state);showLinks(state);
       if(popup.open && msg.isConnected)rewards();
     }catch(e){
       msg.textContent=e.message?.includes('Event closed')?'受取期間が終了しました。':'受け取れませんでした。通信・認証を確認して再試行してください。';
@@ -281,10 +284,11 @@
     bindClose();
     const preview=$('snow-preview');
     const display=code=>window.gamePlayerCard.mount(preview,{name:'テスト',mochi:code,titles:titles.map(t=>t.id)});
-    if(sampleIcon)display(sampleIcon);
+    const slot=Number($('snow-day').value)===25?25:24;
+    if(samples[slot])display(samples[slot]);
     if(['24','25'].includes($('snow-day').value)){
-      window.christmasEditor($('x26-editor'),{owned:new Set(Object.keys(window.gamePlayerCard.mochi)),value:sampleIcon,
-        save:async code=>({icon:sampleIcon=code}),selectIcon:display});
+      window.christmasEditor($('x26-editor'),{owned:new Set(Object.keys(window.gamePlayerCard.mochi)),value:samples[slot],slot,
+        save:async code=>({icon:samples[slot]=code}),selectIcon:display});
       $('x26-editor').lastElementChild.textContent='試作専用。公開や本番保存はされません。';
     }else $('x26-editor').textContent='期間外のため編集できません。';
   }

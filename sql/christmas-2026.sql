@@ -6,6 +6,8 @@ create table if not exists public.christmas_2026 (
   icon text,
   edited_at timestamptz
 );
+-- Preserve existing Eve icons verbatim, including approved profiles.
+alter table public.christmas_2026 add column if not exists icon25 text;
 alter table public.christmas_2026 enable row level security;
 revoke all on public.christmas_2026 from public,anon,authenticated;
 
@@ -20,7 +22,7 @@ declare u uuid:=auth.uid(); r public.christmas_2026%rowtype;
 begin
  if u is null or (auth.jwt()->>'is_anonymous') is distinct from 'true' then raise exception 'Guest required'; end if;
  select * into r from public.christmas_2026 where user_id=u;
- return jsonb_build_object('day',public.xmas26_day(),'received',r.user_id is not null,'icon',r.icon);
+ return jsonb_build_object('day',public.xmas26_day(),'received',r.user_id is not null,'icon',r.icon,'icon25',r.icon25);
 end;$$;
 create or replace function public.xmas26_claim() returns jsonb
 language plpgsql security definer set search_path='' as $$
@@ -43,7 +45,7 @@ begin
  if public.xmas26_day()=0 then raise exception 'Event closed'; end if;
  if p_icon is null or length(p_icon)>300 then raise exception 'Invalid icon';end if;
  a:=string_to_array(p_icon,':');
- if cardinality(a) not between 3 and 15 or a[1]<>'x26' then raise exception 'Invalid base';end if;
+ if cardinality(a) not between 3 and 15 or a[1] not in ('x26','x26d') then raise exception 'Invalid base';end if;
  -- The studio's two standard mochi are always available. Reward mochi still require ownership.
  if a[2] !~ '^(chika|you)_(mochi_nomal|mochi_tap3|mochi_up5|mochi_idol2|(sita|hidari|migi|ue|msita|hsita|mue|hue)_nomal)$'
  and (a[2] not in ('izumi_smile','izumi_sleepy','izumi_cry','izumi_gentle','ceras','izumi_edelfied')
@@ -61,7 +63,11 @@ begin
   if fields[2]>100 or fields[3]>100 or fields[4] not between 8 and 90
     or abs(fields[5])>180 then raise exception 'Invalid placement'; end if;
  end loop;
- update public.christmas_2026 set icon=p_icon,edited_at=clock_timestamp() where user_id=u and public.xmas26_day()<>0;
+ if a[1]='x26d' then
+  update public.christmas_2026 set icon25=p_icon,edited_at=clock_timestamp() where user_id=u and public.xmas26_day()=25;
+ else
+  update public.christmas_2026 set icon=p_icon,edited_at=clock_timestamp() where user_id=u and public.xmas26_day() in (24,25);
+ end if;
  if not found then raise exception 'Event closed';end if;
  return public.xmas26_self();
 end;$$;
@@ -93,7 +99,7 @@ declare u uuid:=auth.uid(); previous public.player_profiles_v033%rowtype; doc js
 begin
  if u is null or (auth.jwt()->>'is_anonymous') is distinct from 'true' then raise exception 'Guest required';end if;
  if p_name is null or char_length(btrim(p_name)) not between 1 and 20 or p_name~'[[:cntrl:]]' or char_length(coalesce(p_bio,''))>200 then raise exception 'Invalid text';end if;
- perform 1 from public.christmas_2026 where user_id=u and icon=p_mochi for update;
+ perform 1 from public.christmas_2026 where user_id=u and (icon=p_mochi or icon25=p_mochi) for update;
  if not found then raise exception 'Icon not saved';end if;
  checked:=public.title_validate_v035(u,p_titles);
  doc:=jsonb_build_object('name',btrim(p_name),'bio',coalesce(p_bio,''),'mochi',p_mochi,'title',null,'titles',to_jsonb(checked));

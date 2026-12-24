@@ -15,7 +15,7 @@
   if(!dialog){dialog=node('dialog',undefined,'player-popup');dialog.setAttribute('aria-label','公開プロフィール');document.body.append(dialog);}
   const close=node('button','閉じる','quiet');close.type='button';close.onclick=()=>dialog.close();
   const header=node('div',undefined,'player-popup-head'),text=node('div');header.append(image(p.mochi,'player-big-icon'),text);
-  const line=node('p',undefined,'player-title');line.append(titleLine(p.titles));text.append(node('strong',p.name),line,node('small',special(p.mochi)?window.Christmas26.name:mochi[p.mochi].name));
+  const line=node('p',undefined,'player-title');line.append(titleLine(p.titles));text.append(node('strong',p.name),line,node('small',special(p.mochi)?window.Christmas26.iconName(p.mochi):mochi[p.mochi].name));
   const bio=node('p',p.bio||'自己紹介はまだありません。','player-bio');
   dialog.replaceChildren(header,node('h3','自己紹介'),bio);
   if(options.report){const report=node('button','プロフィール・投稿を通報する','quiet');report.type='button';report.onclick=()=>{dialog.close();options.report();};dialog.append(report);}
