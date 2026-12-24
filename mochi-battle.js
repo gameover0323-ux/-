@@ -24,6 +24,40 @@
     catch { document.querySelector('footer').textContent='保存できません。この画面を閉じると変更が消えます。'; }
   }
 
+  const bestKey='edel.mochiBattle.best.v1';
+  const rewards=Object.values(window.gameTitleCatalog).filter(t=>['mb_level','mb_chain'].includes(t.source));
+  let best=0;
+  function syncBest(){
+    try{
+      const n=Number(localStorage.getItem(bestKey));
+      if(Number.isSafeInteger(n))best=Math.max(best,n);
+    }catch{}
+  }
+  function highest(){return Math.max(stats[0][10],stats[1][10]);}
+  const value=t=>t.source==='mb_level'?highest():best;
+  const badge=t=>(t.rank===6?'猛者☆':'☆'.repeat(t.rank))+t.name;
+  function collection(){
+    const unlocked=rewards.filter(t=>value(t)>=t.need);
+    $('rewardCount').textContent='もちバトル称号　'+unlocked.length+' / '+rewards.length;
+    $('rewardList').textContent='最高 Lv.'+highest()+'　最長 '+best+'連（両者対象）\n'+rewards.map(t=>
+      (value(t)>=t.need?'✓ ':'○ ')+(t.source==='mb_level'?'Lv.'+t.need:t.need+'連')+'　'+badge(t)).join('\n');
+  }
+  function award(won){
+    syncBest();
+    const locked=rewards.filter(t=>value(t)<t.need);
+    if(won){stats[pair[0]][10]++;save();}
+    const streak=Math.max(...(custom?match.sides:players).map(p=>p.best||0));
+    if(streak>best){
+      best=streak;
+      try{localStorage.setItem(bestKey,String(best));}catch{document.querySelector('footer').textContent='最長連続記録を保存できませんでした。';}
+    }
+    const earned=locked.filter(t=>value(t)>=t.need);
+    $('reward').hidden=!earned.length;
+    $('reward').textContent='称号獲得！\n'+earned.map(badge).join('\n')+(earned.some(t=>t.source==='mb_chain')?'\n獲得賞金　0円':'');
+    collection();
+  }
+  syncBest();
+  collection();
   const files = ['nomal','up1','up2','up3','up4','up5','idol1','idol2','tap1','tap2','tap3'].map(s=>'mochi_'+s+'.png');
   const frames = [[],[]];
   async function load(url){
@@ -295,6 +329,7 @@
     p.start=elapsed;
     p.chain=again?p.chain+1:1;
     if(motion!==jump)return;
+    p.best=Math.max(p.best||0,p.chain);
     p.box.textContent=++p.score;
     const diff=p.score-players[1-i].score;
     if(p.chain>=3)chainCall(i,p.chain);
@@ -328,7 +363,7 @@
     running=false;
     const diff=custom?match.outcome:players[0].score-players[1].score;
     const level=stats[pair[0]][10];
-    if(diff>0){stats[pair[0]][10]++;save();}
+    award(diff>0);
     $('phase').textContent=diff>0?'VICTORY':diff<0?'DEFEAT':'DRAW';
     $('result').textContent=diff>0?names[pair[0]]+'の勝利！　もちレベル '+level+' → '+(level+1):diff<0?'敗北…　何も変わらなかった。':'引き分け！　何も変わらなかった。';
     $('actions').hidden=false;
@@ -381,6 +416,8 @@
     screen('arena');
     if(custom)$('arena').scrollIntoView({block:'start'});
     $('actions').hidden=true;
+    $('reward').hidden=true;
+    $('collection').open=false;
     $('result').textContent='';
     $('phase').textContent='ROUND '+String(++round).padStart(2,'0');
     $('clock').textContent=custom?(Number.isFinite(match.limit)?stamp(match.limit/1000):'経過 00:00:00'):'30';

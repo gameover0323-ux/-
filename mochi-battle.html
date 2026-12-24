@@ -8,7 +8,8 @@
 <script defer src="mochi-characters.js?v=008"></script>
 <script defer src="mochi-commentary.js?v=3"></script>
 <script defer src="mochi-match.js?v=4"></script>
-<script defer src="mochi-battle.js?v=4"></script>
+<script defer src="title-catalog.js?v=mb5"></script>
+<script defer src="mochi-battle.js?v=5"></script>
 <main>
 <header><a href="./index.html#mochi">‹ もちへ</a><b>EDEL ORDER　/　ARCADE</b></header>
 <h1>もち<span>バトル</span></h1>
@@ -44,6 +45,7 @@
 <progress id="bar"></progress>
 </div>
 <p id="result" role="status"></p>
+<aside hidden id="reward" role="status" style="white-space:pre-line;margin:12px 0;min-height:0;color:#ffe453"></aside>
 <div id="actions" hidden><button id="again" class="go">再戦　▶</button><button id="back">選び直す</button></div>
 </section>
 <label id="switch"><input type="checkbox" id="mic" checked> 桂城泉の実況</label>
@@ -66,6 +68,9 @@
 <div id="stats"></div>
 <small>能力は勝敗に一切影響しません。<br>もちレベルは自分のもちが勝つと＋1。</small>
 </section>
+<details id="collection" style="margin-top:24px"><summary id="rewardCount" style="cursor:pointer;color:#ffe453">もちバトル称号</summary>
+<div id="rewardList" style="white-space:pre-line;text-align:left;line-height:2;margin:12px auto;width:fit-content;font-size:14px"></div>
+<a href="./titles.html?v=mb5">称号図鑑で試着する ›</a></details>
 <footer>育成・勝利数はこのブラウザに保存されます。</footer>
 </main>
 </html>

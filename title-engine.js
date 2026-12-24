@@ -1,7 +1,7 @@
 'use strict';
 (() => {
  const catalog=window.gameTitleCatalog;
- const localSources=new Set(['photo','photo_all','order_count','order_all','friendship']);
+ const localSources=new Set(['photo','photo_all','order_count','order_all','friendship','mb_level','mb_chain']);
  // Match main.js: 10 per visit, 5 for adopted proposal, 5 for a matching meal photo per visit.
  function friendshipLevel(visits=[],photos=[],extraPoints=0){
   const photoVisits=new Set(photos.filter(p=>p.kind==='meal'&&visits.some(v=>v.id===p.visitId&&v.items.some(i=>i.menuId===p.menuId))).map(p=>p.visitId));
@@ -13,7 +13,20 @@
   for(const v of visits||[])for(const i of v.items||[])if(Number(i.qty)>0)ordered.add(i.menuId);
   for(const p of photos||[])if(p.kind==='meal'&&p.menuId)pictures.add(p.menuId);
   const owned=[],progress={},lv=friendshipLevel(visits||[],photos||[],extraPoints);
+  let level=1,best=0;
+  try{
+   const stats=JSON.parse(localStorage.getItem('edel.mochiBattle.v1')||'{}').stats;
+   for(const side of stats||[])if(Number.isSafeInteger(side?.[10]))level=Math.max(level,side[10]);
+   const n=Number(localStorage.getItem('edel.mochiBattle.best.v1'));
+   if(Number.isSafeInteger(n)&&n>0)best=n;
+  }catch{}
   for(const t of Object.values(catalog)){
+   if(t.source==='mb_level'||t.source==='mb_chain'){
+    const count=t.source==='mb_level'?level:best;
+    progress[t.id]={count,need:t.need};
+    if(count>=t.need)owned.push(t.id);
+    continue;
+   }
    if(t.source==='default'){owned.push(t.id);continue;}
    if(t.source==='friendship'){progress[t.id]={count:lv,need:t.need};if(lv>=t.need)owned.push(t.id);continue;}
    if(!localSources.has(t.source))continue;
