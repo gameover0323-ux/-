@@ -23,13 +23,20 @@
  const groupOf=id=>Object.keys(groups).find(g=>groups[g].includes(id));
  const variantNames={izumi_smile:'通常',izumi_sleepy:'おやすみ',izumi_cry:'ふやけ泣き',izumi_gentle:'微笑み',izumi_edelfied:'Edelied'};
  if(rehearsal)unlockGifts(rehearsal);
+ if(!rehearsal&&owned.has('ny27')){
+  groups.ny27=['ny27'];
+  const tab=document.createElement('button');
+  tab.type='button';tab.className='quiet';tab.dataset.studioGroup='ny27';
+  tab.textContent=configs.ny27.name;tab.style.gridColumn='1 / -1';
+  document.querySelector('.studio-tabs').prepend(tab);
+ }
  const tabs=[...document.querySelectorAll('[data-studio-group]')];
  const selections=new Map();let activeGroup=rehearsal?'gifts':'izumi',previewJob=0;
  const optionKey=(character,pose)=>character+':'+pose;
  const availableCharacter=id=>!Object.hasOwn(rewardApi.items,id)||owned.has(id);
  const posesFor=character=>configs[character]?.assetType==='still'?[['still','通常']]:poses;
  function groupOptions(group){
-  return (groups[group]||[]).flatMap(character=>posesFor(character).map(([pose,label])=>({character,pose,key:optionKey(character,pose),label:group==='gifts'?configs[character].name:group==='izumi'?variantNames[character]||configs[character].name:label,unlocked:availableCharacter(character),unlock:configs[character].unlock||''})));
+  return (groups[group]||[]).flatMap(character=>posesFor(character).map(([pose,label])=>({character,pose,key:optionKey(character,pose),label:group==='gifts'||group==='ny27'?configs[character].name:group==='izumi'?variantNames[character]||configs[character].name:label,unlocked:availableCharacter(character),unlock:configs[character].unlock||''})));
  }
  function setOptions(select,rows,value){
   select.replaceChildren(...rows.map(row=>{const o=new Option(row.label+(row.unlocked?'':'（未解放）'),row.key);o.disabled=!row.unlocked;return o;}));

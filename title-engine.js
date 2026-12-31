@@ -1,7 +1,7 @@
 'use strict';
 (() => {
  const catalog=window.gameTitleCatalog;
- const localSources=new Set(['photo','photo_all','order_count','order_all','friendship','mb_level','mb_chain']);
+ const localSources=new Set(['ny27','photo','photo_all','order_count','order_all','friendship','mb_level','mb_chain']);
  // Match main.js: 10 per visit, 5 for adopted proposal, 5 for a matching meal photo per visit.
  function friendshipLevel(visits=[],photos=[],extraPoints=0){
   const photoVisits=new Set(photos.filter(p=>p.kind==='meal'&&visits.some(v=>v.id===p.visitId&&v.items.some(i=>i.menuId===p.menuId))).map(p=>p.visitId));
@@ -21,6 +21,7 @@
    if(Number.isSafeInteger(n)&&n>0)best=n;
   }catch{}
   for(const t of Object.values(catalog)){
+   if(t.source==='ny27'){if(window.newYear27?.owned())owned.push(t.id);continue;}
    if(t.source==='mb_level'||t.source==='mb_chain'){
     const count=t.source==='mb_level'?level:best;
     progress[t.id]={count,need:t.need};

@@ -1,6 +1,11 @@
 'use strict';
 window.gameMochiRewards=(function rewardsFactory(items){
  const defaults=['izumi_smile','izumi_sleepy'];
+ if(window.newYear27){
+  const {name,src,owned}=window.newYear27;
+  items.ny27={name,src,unlock:'2027年1月1日〜3日にアプリを開く'};
+  if(owned())defaults.push('ny27');
+ }
  function normalize(values){return [...new Set([...defaults,...(Array.isArray(values)?values.filter(x=>Object.hasOwn(items,x)):[])])];}
  async function read(client){if(!client)return {owned:defaults,ready:false};try{const r=await client.rpc('mochi_reward_self_v055');if(r.error||!Array.isArray(r.data))return {owned:defaults,ready:false};return {owned:normalize(r.data),ready:true};}catch{return {owned:defaults,ready:false};}}
  async function sessionClient(){if(!window.supabase)return null;try{const c=window.supabase.createClient('https://rependcvbsqttqfbflxq.supabase.co','sb_publishable_uMJUgGny2Kc0ahmc7ZEgbQ_TF5vR5K1',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'izumi-community-guest-v1'}});const s=await c.auth.getSession();if(s.error||!s.data.session)return null;const u=await c.auth.getUser();return !u.error&&u.data.user?.is_anonymous===true&&u.data.user.id===s.data.session.user.id?c:null;}catch{return null;}}

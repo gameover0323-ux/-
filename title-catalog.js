@@ -1,5 +1,9 @@
 'use strict';
 window.gameTitleCatalog=Object.freeze({
+...Object.fromEntries((window.newYear27?.rewards||[]).map(([name,rank],i)=>{
+ const id='ny27_'+(i+1);
+ return [id,{id,name,rank,source:'ny27',secret:true,need:1}];
+})),
 "mb_lv_10":{"id":"mb_lv_10","name":"傍観者","rank":2,"source":"mb_level","need":10},
 "mb_lv_20":{"id":"mb_lv_20","name":"野次馬","rank":2,"source":"mb_level","need":20},
 "mb_lv_30":{"id":"mb_lv_30","name":"監督","rank":2,"source":"mb_level","need":30},
