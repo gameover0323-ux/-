@@ -8,7 +8,9 @@
  ];
  const name='新年ようちかもち2027', src='./assets/profile-mochi/ny27.png';
  const owned=()=>{try{return localStorage.getItem(key)==='1';}catch{return false;}};
- window.newYear27={owned,rewards,name,src};
+ const friendshipPoints=()=>owned()?100:0;
+ const notifyFriendship=()=>window.dispatchEvent(new Event('edel:newyear27-received'));
+ window.newYear27={owned,rewards,name,src,friendshipPoints};
  const gallery=document.getElementById('event-gallery');
  if(!gallery)return;
  const lines=[
@@ -38,7 +40,7 @@
    next.textContent=i===lines.length-1?'お年玉を見る':'次へ';
    next.onclick=()=>show(i+1);
   }else{
-   body.innerHTML=`<strong>${name}</strong><br>もちアイコン・もちフォト素材・称号5種を獲得済み
+   body.innerHTML=`<strong>${name}</strong><br>もちアイコン・もちフォト素材・称号5種を獲得済み<br>友好度 +100pt（Lv.1分）
    <div style="margin:10px 0">${rewards.map(([text,rank])=>`<div><small>${ranks[rank]}　</small><span class="title-rank title-rank-${rank}">${text}</span></div>`).join('')}</div>
    <a href="./mochi-studio.html?v=ny27">もちフォト</a> ／ <a href="./player-profile.html?v=ny27">プロフィール</a> ／ <a href="./titles.html?v=ny27">称号図鑑</a>`;
    next.textContent='もう一度';next.onclick=()=>show();
@@ -69,11 +71,12 @@
    document.getElementById('home').prepend(note);return;
   }
   document.getElementById('ny27-error')?.remove();
+  notifyFriendship();
   gallery.append(replay);show();
  }
  document.body.append(dialog);
  document.addEventListener('visibilitychange',check);
  window.addEventListener('pageshow',check);
- window.addEventListener('storage',e=>{if(e.key===key&&owned())check();});
+ window.addEventListener('storage',e=>{if(e.key===key){notifyFriendship();if(owned())check();}});
  check();
 })();
