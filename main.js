@@ -48,7 +48,7 @@ const friendship = () =>
     sum + 10 + (
       window.menuCourses.adopted(v)
       ? 5 : 0
-    ), 0)+5*photoVisitIds().size+extraMealPoints;
+    ), 0)+5*photoVisitIds().size+extraMealPoints+(window.newYear27?.friendshipPoints?.()||0);
 
 const level = () =>
   Math.floor(friendship() / 100) + 1;
@@ -262,6 +262,8 @@ function updateStats() {
     ).size} 種類`;
 }
 
+
+window.addEventListener('edel:newyear27-received',updateStats);
 
 // Menu dictionary
 
