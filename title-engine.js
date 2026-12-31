@@ -2,11 +2,11 @@
 (() => {
  const catalog=window.gameTitleCatalog;
  const localSources=new Set(['ny27','photo','photo_all','order_count','order_all','friendship','mb_level','mb_chain']);
- // Match main.js: 10 per visit, 5 for adopted proposal, 5 for a matching meal photo per visit.
+ // Match main.js, including the once-only 100pt New Year gift.
  function friendshipLevel(visits=[],photos=[],extraPoints=0){
   const photoVisits=new Set(photos.filter(p=>p.kind==='meal'&&visits.some(v=>v.id===p.visitId&&v.items.some(i=>i.menuId===p.menuId))).map(p=>p.visitId));
   const adopted=v=>{const proposed=Array.isArray(v.proposalItems)&&v.proposalItems.length?v.proposalItems:v.proposalId?[{menuId:v.proposalId,qty:1}]:[];return proposed.length>0&&proposed.every(p=>v.items.filter(i=>i.menuId===p.menuId).reduce((sum,i)=>sum+i.qty,0)>=p.qty);};
-  return Math.floor((visits.reduce((sum,v)=>sum+10+(adopted(v)?5:0),0)+5*photoVisits.size+extraPoints)/100)+1;
+  return Math.floor((visits.reduce((sum,v)=>sum+10+(adopted(v)?5:0),0)+5*photoVisits.size+extraPoints+(window.newYear27?.friendshipPoints?.()||0))/100)+1;
  }
  function evaluate(visits,photos,extraPoints=0){
   const ordered=new Set(),pictures=new Set();
